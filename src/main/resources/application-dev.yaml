@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/hth_restaurant_db
-    username: postgres
-    password: root123
+    url: jdbc:postgresql://localhost:${DB_PORT:5432}/${DB_DATABASE:hth_restaurant_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:root123}
     driver-class-name: org.postgresql.Driver
     hikari:
       pool-name: HthRestaurantDevPool
@@ -10,7 +10,7 @@ spring:
       minimum-idle: 2
 
   jpa:
-    database-platform: org.hibernate.dialect.PostgresSQLDialect
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
     show-sql: true
