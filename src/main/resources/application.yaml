@@ -3,6 +3,8 @@ spring:
     name: restaurant-management-backend
   profiles:
     active: dev
+  jackson:
+    default-property-inclusion: non_null
 
 server:
   port: 8080
