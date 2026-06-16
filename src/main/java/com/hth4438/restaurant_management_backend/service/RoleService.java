@@ -58,12 +58,12 @@ public class RoleService {
     @Transactional(readOnly = true)
     public RoleResponse getRole(String name) {
         return roleMapper.toRoleResponse(roleRepository.findById(name)
-                .orElseThrow(() -> new AppException(ErrorCode.ROLE_DOES_NOT_EXIST)));
+                .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND)));
     }
 
     public RoleResponse assignPermissions(AssignPermissionsRequest request) {
         var role = roleRepository.findById(request.getRole())
-                .orElseThrow(() -> new AppException(ErrorCode.ROLE_DOES_NOT_EXIST));
+                .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
         var newPermissions = fetchPermissions(request.getPermissions());
         role.getPermissions().addAll(newPermissions);
         role.setUpdatedAt(Instant.now());
@@ -74,7 +74,7 @@ public class RoleService {
 
     public RoleResponse removePermissions(RemovePermissionsRequest request) {
         var role = roleRepository.findById(request.getRole())
-                .orElseThrow(() -> new AppException(ErrorCode.ROLE_DOES_NOT_EXIST));
+                .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
         var removePermissions = fetchPermissions(request.getPermissions());
         role.getPermissions().removeAll(removePermissions);
         role.setUpdatedAt(Instant.now());
@@ -88,7 +88,7 @@ public class RoleService {
             return new HashSet<>();
         var permissions = permissionRepository.findAllById(permissionNames);
         if (permissions.size() != permissionNames.size())
-            throw new AppException(ErrorCode.PERMISSION_DOES_NOT_EXIST);
+            throw new AppException(ErrorCode.PERMISSION_NOT_FOUND);
         return new HashSet<>(permissions);
     }
 }

@@ -11,7 +11,7 @@ import java.util.Set;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserCreateRequest {
-    String userName;
+    String username;
     String password;
     String fullName;
     Set<String> roles;

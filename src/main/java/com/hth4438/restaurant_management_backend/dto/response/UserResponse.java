@@ -14,7 +14,7 @@ import java.util.Set;
 public class UserResponse {
     String id;
 
-    String userName;
+    String username;
     String fullName;
     String status;
 

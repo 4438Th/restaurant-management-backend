@@ -47,6 +47,6 @@ public class PermissionService {
     @Transactional(readOnly = true)
     public PermissionResponse getPermission(String name) {
         return permissionMapper.toPermissionResponse(permissionRepository.findById(name)
-                .orElseThrow(() -> new AppException(ErrorCode.PERMISSION_DOES_NOT_EXIST)));
+                .orElseThrow(() -> new AppException(ErrorCode.PERMISSION_NOT_FOUND)));
     }
 }

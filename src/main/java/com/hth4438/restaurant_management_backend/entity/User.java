@@ -29,7 +29,7 @@ public class User extends AuditEntity {
     @EqualsAndHashCode.Include
     String id;
     @Column(unique = true, nullable = false)
-    String userName;
+    String username;
     String password;
     String fullName;
     @Builder.Default

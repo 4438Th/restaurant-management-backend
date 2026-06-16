@@ -30,10 +30,12 @@ public class UserController {
     @GetMapping
     ApiResponse<PageResponse<UserResponse>> getAll(
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(value = "search", required = false) String search,
+            @RequestParam(value = "status", required = false) String status
     ) {
         return ApiResponse.<PageResponse<UserResponse>>builder()
-                .result(userService.getAll(page, size))
+                .result(userService.getAll(page, size, search, status))
                 .build();
     }
 
@@ -52,11 +54,37 @@ public class UserController {
                 .result("User has been deleted")
                 .build();
     }
+
     @PostMapping("/{id}")
     ApiResponse<String> restore(@PathVariable String id) {
         userService.restore(id);
         return ApiResponse.<String>builder()
                 .result("User has been restored")
+                .build();
+    }
+
+    @GetMapping("/trash")
+    public ApiResponse<PageResponse<UserResponse>> getTrash(
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size,
+            @RequestParam(value = "search", required = false) String search
+    ) {
+        return ApiResponse.<PageResponse<UserResponse>>builder()
+                .result(userService.getTrash(page, size, search))
+                .build();
+    }
+
+    @PatchMapping("/{id}/activate")
+    ApiResponse<UserResponse> activate(@PathVariable String id) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.activate(id))
+                .build();
+    }
+
+    @PatchMapping("/{id}/block")
+    ApiResponse<UserResponse> block(@PathVariable String id) {
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.block(id))
                 .build();
     }
 

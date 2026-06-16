@@ -15,11 +15,15 @@ import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.mapper.UserMapper;
 import com.hth4438.restaurant_management_backend.repository.RoleRepository;
 import com.hth4438.restaurant_management_backend.repository.UserRepository;
+import com.hth4438.restaurant_management_backend.repository.specification.UserSpecification;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,26 +45,28 @@ public class UserService {
     PasswordEncoder passwordEncoder;
 
     public UserResponse create(UserCreateRequest request) {
-        if (userRepository.existsByUserName(request.getUserName()))
+        if (userRepository.existsByUsername(request.getUsername()))
             throw new AppException(ErrorCode.USER_ALREADY_EXIST);
         var user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         var roles = fetchRoles(request.getRoles());
         if (roles.isEmpty()) {
             var defaultRole = roleRepository.findById(InitRole.USER_ROLE)
-                    .orElseThrow(() -> new AppException(ErrorCode.ROLE_DOES_NOT_EXIST));
+                    .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
             roles.add(defaultRole);
         }
         user.setRoles(roles);
-        return userMapper.toUserResponse(
-                userRepository.save(user)
-        );
+        return userMapper.toUserResponse(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> getAll(int page, int size) {
-        Page<User> userPage = userRepository.findAll(PageRequest.of(page - 1, size));
-        List<UserResponse> userResponses = userPage.getContent().stream()
+    public PageResponse<UserResponse> getAll(int page, int size, String search, String status) {
+        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
+        Specification<User> spec = Specification.where(UserSpecification.hasStatus(status))
+                .and(UserSpecification.hasSearchText(search));
+        Page<User> userPage = userRepository.findAll(spec, pageable);
+        List<UserResponse> userResponses = userPage.getContent()
+                .stream()
                 .map(userMapper::toUserResponse)
                 .toList();
         return PageResponse.of(userPage, userResponses);
@@ -68,30 +74,8 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public UserResponse getUser(String userName) {
-        return userMapper.toUserResponse(userRepository.findByUserName(userName)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_DOES_NOT_EXIST)));
-    }
-
-    public void delete(String id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_DOES_NOT_EXIST));
-        String currentModifier = "ADMIN";
-        user.setDeletedAt(Instant.now());
-        user.setDeletedBy(currentModifier);
-        user.setStatus(UserStatus.INACTIVE);
-        userRepository.save(user);
-
-    }
-    public void restore(String id) {
-        User user = userRepository.findByIdIncludeDeleted(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_DOES_NOT_EXIST));
-        if (user.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.USER_NOT_DELETED_YET);
-        }
-        user.setDeletedAt(null);
-        user.setDeletedBy(null);
-        user.setStatus(UserStatus.ACTIVE);
-        userRepository.save(user);
+        return userMapper.toUserResponse(userRepository.findByUsername(userName)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND)));
     }
 
     public UserResponse update(String id, UserUpdateRequest request) {
@@ -99,39 +83,89 @@ public class UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_ALREADY_EXIST));
         userMapper.updateUser(request, user);
         user.setUpdatedAt(Instant.now());
-        return userMapper.toUserResponse(
-                userRepository.save(user)
-        );
+        return userMapper.toUserResponse(userRepository.save(user));
+    }
+
+    public void delete(String id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        if (user.getStatus() == UserStatus.ACTIVE) {
+            throw new AppException(ErrorCode.USER_CANNOT_BE_DELETED);
+        }
+        String currentModifier = "ADMIN";
+        user.setDeletedAt(Instant.now());
+        user.setDeletedBy(currentModifier);
+        userRepository.save(user);
+    }
+
+    public void restore(String id) {
+        User user = userRepository.findByIdIncludeDeleted(id)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        if (user.getDeletedAt() == null) {
+            throw new AppException(ErrorCode.USER_NOT_DELETED);
+        }
+        user.setDeletedAt(null);
+        user.setDeletedBy(null);
+        user.setStatus(UserStatus.ACTIVE);
+        userRepository.save(user);
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> getTrash(int page, int size, String search) {
+        Pageable pageable = PageRequest.of(page - 1, size);
+        Page<User> trashPage = userRepository.findTrashWithFilter(search, pageable);
+        List<UserResponse> userResponses = trashPage.getContent()
+                .stream()
+                .map(userMapper::toUserResponse)
+                .toList();
+        return PageResponse.of(trashPage, userResponses);
+    }
+
+    public UserResponse activate(String id) {
+        var user = userRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        if (user.getDeletedAt() != null) {
+            throw new AppException(ErrorCode.USER_ALREADY_DELETED);
+        }
+        if (user.getStatus() == UserStatus.ACTIVE) {
+            throw new AppException(ErrorCode.USER_CANNOT_BE_ACTIVATED);
+        }
+        user.setStatus(UserStatus.ACTIVE);
+        return userMapper.toUserResponse(userRepository.save(user));
+    }
+
+    public UserResponse block(String id) {
+        var user = userRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        if (user.getStatus() == UserStatus.INACTIVE) {
+            throw new AppException(ErrorCode.USER_ALREADY_BLOCKED);
+        }
+        user.setStatus(UserStatus.INACTIVE);
+        return userMapper.toUserResponse(userRepository.save(user));
     }
 
     public UserResponse assignRoles(AssignRolesRequest request) {
-        var user = userRepository.findByUserName(request.getUser())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_DOES_NOT_EXIST));
+        var user = userRepository.findByUsername(request.getUser())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         var newRoles = fetchRoles(request.getRoles());
         user.getRoles().addAll(newRoles);
         user.setUpdatedAt(Instant.now());
-        return userMapper.toUserResponse(
-                userRepository.save(user)
-        );
+        return userMapper.toUserResponse(userRepository.save(user));
     }
 
     public UserResponse removeRoles(RemoveRolesRequest request) {
-        var user = userRepository.findByUserName(request.getUser())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_DOES_NOT_EXIST));
+        var user = userRepository.findByUsername(request.getUser())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
         var removeRoles = fetchRoles(request.getRoles());
         user.getRoles().removeAll(removeRoles);
         user.setUpdatedAt(Instant.now());
-        return userMapper.toUserResponse(
-                userRepository.save(user)
-        );
+        return userMapper.toUserResponse(userRepository.save(user));
     }
 
     private Set<Role> fetchRoles(Set<String> roleNames) {
-        if (CollectionUtils.isEmpty(roleNames))
-            return new HashSet<>();
+        if (CollectionUtils.isEmpty(roleNames)) return new HashSet<>();
         var roles = roleRepository.findAllById(roleNames);
         if (roles.size() != roleNames.size())
-            throw new AppException(ErrorCode.ROLE_DOES_NOT_EXIST);
+            throw new AppException(ErrorCode.ROLE_NOT_FOUND);
         return new HashSet<>(roles);
     }
 }
