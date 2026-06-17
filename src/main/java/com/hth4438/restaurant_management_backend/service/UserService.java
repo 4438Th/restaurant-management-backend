@@ -46,7 +46,7 @@ public class UserService {
 
     public UserResponse create(UserCreateRequest request) {
         if (userRepository.existsByUsername(request.getUsername()))
-            throw new AppException(ErrorCode.USER_ALREADY_EXIST);
+            throw new AppException(ErrorCode.USER_ALREADY_EXISTS);
         var user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         var roles = fetchRoles(request.getRoles());
@@ -56,7 +56,7 @@ public class UserService {
             roles.add(defaultRole);
         }
         user.setRoles(roles);
-        return userMapper.toUserResponse(userRepository.save(user));
+        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 
     @Transactional(readOnly = true)
@@ -80,10 +80,10 @@ public class UserService {
 
     public UserResponse update(String id, UserUpdateRequest request) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_ALREADY_EXIST));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_ALREADY_EXISTS));
         userMapper.updateUser(request, user);
         user.setUpdatedAt(Instant.now());
-        return userMapper.toUserResponse(userRepository.save(user));
+        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 
     public void delete(String id) {
@@ -95,7 +95,7 @@ public class UserService {
         String currentModifier = "ADMIN";
         user.setDeletedAt(Instant.now());
         user.setDeletedBy(currentModifier);
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
     }
 
     public void restore(String id) {
@@ -107,7 +107,7 @@ public class UserService {
         user.setDeletedAt(null);
         user.setDeletedBy(null);
         user.setStatus(UserStatus.ACTIVE);
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
     }
 
     @Transactional(readOnly = true)
@@ -130,7 +130,7 @@ public class UserService {
             throw new AppException(ErrorCode.USER_CANNOT_BE_ACTIVATED);
         }
         user.setStatus(UserStatus.ACTIVE);
-        return userMapper.toUserResponse(userRepository.save(user));
+        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 
     public UserResponse block(String id) {
@@ -140,7 +140,7 @@ public class UserService {
             throw new AppException(ErrorCode.USER_ALREADY_BLOCKED);
         }
         user.setStatus(UserStatus.INACTIVE);
-        return userMapper.toUserResponse(userRepository.save(user));
+        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 
     public UserResponse assignRoles(AssignRolesRequest request) {
@@ -149,7 +149,7 @@ public class UserService {
         var newRoles = fetchRoles(request.getRoles());
         user.getRoles().addAll(newRoles);
         user.setUpdatedAt(Instant.now());
-        return userMapper.toUserResponse(userRepository.save(user));
+        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 
     public UserResponse removeRoles(RemoveRolesRequest request) {
@@ -158,7 +158,7 @@ public class UserService {
         var removeRoles = fetchRoles(request.getRoles());
         user.getRoles().removeAll(removeRoles);
         user.setUpdatedAt(Instant.now());
-        return userMapper.toUserResponse(userRepository.save(user));
+        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 
     private Set<Role> fetchRoles(Set<String> roleNames) {

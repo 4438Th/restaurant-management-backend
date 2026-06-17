@@ -12,6 +12,7 @@ import java.util.Optional;
 
 @Configuration
 @EnableJpaAuditing
+@SuppressWarnings({"unused"})
 public class AuditConfig {
     @Bean
     public AuditorAware<String> auditorProvider() {

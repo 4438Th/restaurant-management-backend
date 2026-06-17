@@ -28,7 +28,7 @@ public class PermissionService {
 
     public PermissionResponse create(PermissionCreateRequest request) {
         if (permissionRepository.existsById(request.getName()))
-            throw new AppException(ErrorCode.PERMISSION_ALREADY_EXIST);
+            throw new AppException(ErrorCode.PERMISSION_ALREADY_EXISTS);
         var permission = permissionMapper.toPermission(request);
         return permissionMapper.toPermissionResponse(
                 permissionRepository.save(permission)

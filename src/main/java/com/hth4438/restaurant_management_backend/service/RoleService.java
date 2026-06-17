@@ -37,7 +37,7 @@ public class RoleService {
 
     public RoleResponse create(RoleCreateRequest request) {
         if (roleRepository.existsById(request.getName()))
-            throw new AppException(ErrorCode.ROLE_ALREADY_EXIST);
+            throw new AppException(ErrorCode.ROLE_ALREADY_EXISTS);
         var role = roleMapper.toRole(request);
         role.setPermissions(fetchPermissions(request.getPermissions()));
         var savedRole = roleRepository.save(role);
