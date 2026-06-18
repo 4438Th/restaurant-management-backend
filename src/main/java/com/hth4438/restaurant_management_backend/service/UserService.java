@@ -92,9 +92,6 @@ public class UserService {
         if (user.getStatus() == UserStatus.ACTIVE) {
             throw new AppException(ErrorCode.USER_CANNOT_BE_DELETED);
         }
-        String currentModifier = "ADMIN";
-        user.setDeletedAt(Instant.now());
-        user.setDeletedBy(currentModifier);
         userRepository.saveAndFlush(user);
     }
 

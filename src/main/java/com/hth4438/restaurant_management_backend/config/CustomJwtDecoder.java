@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.config;
 
-import com.hth4438.restaurant_management_backend.repository.InvalidTokenRepository;
+import com.hth4438.restaurant_management_backend.repository.InvalidatedTokenRepository;
 import com.nimbusds.jwt.SignedJWT;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -15,13 +15,14 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.spec.SecretKeySpec;
+import java.util.Date;
 import java.util.Objects;
 
 @Component
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequiredArgsConstructor
 public class CustomJwtDecoder implements JwtDecoder {
-    InvalidTokenRepository invalidTokenRepository;
+    InvalidatedTokenRepository invalidTokenRepository;
 
     @NonFinal
     @Value("${jwt.signerKey}")
@@ -33,12 +34,19 @@ public class CustomJwtDecoder implements JwtDecoder {
     public Jwt decode(String token) throws JwtException {
         try {
             SignedJWT signedJWT = SignedJWT.parse(token);
-            String tokenId = signedJWT.getJWTClaimsSet().getJWTID();
-            if (invalidTokenRepository.existsById(tokenId)) {
-                throw new JwtException("Token has been logged out");
+            var claimsSet = signedJWT.getJWTClaimsSet();
+            Date expirationTime = claimsSet.getExpirationTime();
+            if (expirationTime != null && expirationTime.before(new Date())) {
+                throw new JwtException("TOKEN_EXPIRED");
             }
+            String tokenId = claimsSet.getJWTID();
+            if (invalidTokenRepository.existsById(tokenId)) {
+                throw new JwtException("UNAUTHENTICATED");
+            }
+        } catch (JwtException e) {
+            throw e;
         } catch (Exception e) {
-            throw new JwtException("Invalid token structure or blacklisted: " + e.getMessage());
+            throw new JwtException("UNAUTHENTICATED");
         }
         if (Objects.isNull(nimbusJwtDecoder)) {
             SecretKeySpec secretKeySpec = new SecretKeySpec(SIGNER_KEY.getBytes(), "HS512");

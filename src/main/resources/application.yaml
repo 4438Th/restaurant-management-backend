@@ -13,3 +13,4 @@ server:
 jwt:
   signerKey: "ih0w2v4u1s1hGJbjoo7Bqh5zBgRofT+vJ5CEkcsF6uWsSscl0MvllszWsCq14iB1"
   valid-duration: 20
+  refreshable-duration: 60

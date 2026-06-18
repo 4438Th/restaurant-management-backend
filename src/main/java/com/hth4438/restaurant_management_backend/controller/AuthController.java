@@ -4,8 +4,9 @@ import com.hth4438.restaurant_management_backend.dto.base.ApiResponse;
 import com.hth4438.restaurant_management_backend.dto.request.IntrospectRequest;
 import com.hth4438.restaurant_management_backend.dto.request.LoginRequest;
 import com.hth4438.restaurant_management_backend.dto.request.LogoutRequest;
+import com.hth4438.restaurant_management_backend.dto.request.RefreshTokenRequest;
+import com.hth4438.restaurant_management_backend.dto.response.AuthenticationResponse;
 import com.hth4438.restaurant_management_backend.dto.response.IntrospectResponse;
-import com.hth4438.restaurant_management_backend.dto.response.LoginResponse;
 import com.hth4438.restaurant_management_backend.service.AuthService;
 import com.nimbusds.jose.JOSEException;
 import lombok.AccessLevel;
@@ -26,8 +27,8 @@ public class AuthController {
     AuthService authService;
 
     @PostMapping("/login")
-    ApiResponse<LoginResponse> login(@RequestBody LoginRequest request) {
-        return ApiResponse.<LoginResponse>builder()
+    ApiResponse<AuthenticationResponse> login(@RequestBody LoginRequest request) {
+        return ApiResponse.<AuthenticationResponse>builder()
                 .result(authService.authenticate(request))
                 .build();
     }
@@ -45,6 +46,14 @@ public class AuthController {
             throws ParseException, JOSEException {
         authService.logout(request);
         return ApiResponse.<Void>builder()
+                .build();
+    }
+
+    @PostMapping("/refreshToken")
+    ApiResponse<AuthenticationResponse> refreshToken(@RequestBody RefreshTokenRequest request)
+            throws ParseException, JOSEException {
+        return ApiResponse.<AuthenticationResponse>builder()
+                .result(authService.refreshToken(request))
                 .build();
     }
 }

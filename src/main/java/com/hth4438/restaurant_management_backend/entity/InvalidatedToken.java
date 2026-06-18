@@ -14,7 +14,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class InvalidToken {
+public class InvalidatedToken {
     @Id
     String tokenId;
     Date expiryTime;

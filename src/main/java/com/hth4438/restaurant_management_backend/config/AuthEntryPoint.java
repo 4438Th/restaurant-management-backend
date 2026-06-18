@@ -31,6 +31,11 @@ public class AuthEntryPoint implements AuthenticationEntryPoint {
             @Nonnull AuthenticationException authException
     ) throws IOException, ServletException {
         ErrorCode errorCode = ErrorCode.UNAUTHENTICATED;
+        Throwable cause = authException.getCause();
+
+        if (cause != null && "TOKEN_EXPIRED".equals(cause.getMessage())) {
+            errorCode = ErrorCode.TOKEN_EXPIRED;
+        }
 
         response.setStatus(errorCode.getStatusCode().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
