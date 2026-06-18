@@ -12,10 +12,12 @@ import org.springframework.http.HttpStatus;
 public enum ErrorCode {
     //    GLOBAL & SYSTEM ERRORS (1000 - 1999)
     UNCATEGORIZED_EXCEPTION(1001, "Uncategorized system error", HttpStatus.INTERNAL_SERVER_ERROR), INVALID_KEY(1002, "Invalid error key configuration", HttpStatus.BAD_REQUEST), INVALID_ARGUMENT(1003, "Invalid request payload format or validation failed", HttpStatus.BAD_REQUEST),
+    DATABASE_CONNECTION_ERROR(1005, "Database service is temporarily unavailable. Please try again later.", HttpStatus.SERVICE_UNAVAILABLE),
     //    AUTHENTICATION & SECURITY ERRORS (4000 - 4199)
     //    AUTHENTICATION (40xx)
-    UNAUTHENTICATED(4001, "Username or password incorrect", HttpStatus.UNAUTHORIZED),
+    UNAUTHENTICATED(4001, "Authentication is required to access this resource", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED_ACCESS(4002, "You do not have permission to access this resource", HttpStatus.FORBIDDEN),
+    BAD_CREDENTIALS(4001, "Username or password incorrect", HttpStatus.BAD_REQUEST),
     //    TOKEN LIFE CIRCLE (41xx)
     TOKEN_INVALID(4101, "Token is invalid, malformed or has been blacklisted", HttpStatus.UNAUTHORIZED),
     TOKEN_EXPIRED(4102, "Access token has expired, please refresh token", HttpStatus.UNAUTHORIZED),

@@ -28,7 +28,7 @@ import javax.crypto.spec.SecretKeySpec;
 @EnableMethodSecurity
 @SuppressWarnings({"unused", "RedundantThrows"})
 public class SecurityConfig {
-    static String[] PUBLIC_ENDPOINT = {"/users","/auth/login", "/auth/introspect", "/auth/logout", "/auth/refresh"};
+    static String[] PUBLIC_ENDPOINT = {"/auth/login", "/auth/introspect", "/auth/logout", "/auth/refresh"};
     AuthEntryPoint authEntryPoint;
     CustomJwtDecoder customJwtDecoder;
     @NonFinal

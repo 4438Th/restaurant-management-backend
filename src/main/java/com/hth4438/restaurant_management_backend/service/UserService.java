@@ -51,7 +51,7 @@ public class UserService {
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         var roles = fetchRoles(request.getRoles());
         if (roles.isEmpty()) {
-            var defaultRole = roleRepository.findById(InitRole.USER_ROLE)
+            var defaultRole = roleRepository.findById(InitRole.USER)
                     .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
             roles.add(defaultRole);
         }
