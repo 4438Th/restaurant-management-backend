@@ -90,6 +90,7 @@ public class DataSeedingConfig {
                 User adminUser = User.builder()
                         .username(admin)
                         .password(passwordEncoder.encode("admin123"))
+                        .fullName("System Administrator")
                         .status(UserStatus.ACTIVE)
                         .roles(Set.of(adminRole))
                         .build();
