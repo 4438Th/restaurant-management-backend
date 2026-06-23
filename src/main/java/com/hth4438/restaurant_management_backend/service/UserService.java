@@ -24,6 +24,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -89,9 +92,18 @@ public class UserService {
     public void delete(String id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        if (user.getStatus() == UserStatus.ACTIVE) {
+        if (user.getStatus() == UserStatus.DELETED) {
             throw new AppException(ErrorCode.USER_CANNOT_BE_DELETED);
         }
+        user.setStatus(UserStatus.DELETED);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String currentModifier = (authentication != null &&
+                authentication.isAuthenticated() &&
+                !(authentication instanceof AnonymousAuthenticationToken))
+                ? authentication.getName()
+                : "ANONYMOUS";
+        user.setDeletedAt(Instant.now());
+        user.setDeletedBy(currentModifier);
         userRepository.saveAndFlush(user);
     }
 

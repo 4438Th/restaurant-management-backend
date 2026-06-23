@@ -11,7 +11,8 @@ import lombok.experimental.FieldDefaults;
 public enum UserStatus {
     PENDING("PENDING","Awaiting activation"),
     ACTIVE("ACTIVE", "Account is active"),
-    INACTIVE("INACTIVE", "Account is deactivated")
+    INACTIVE("INACTIVE", "Account is deactivated"),
+    DELETED("DELETED", "Account is deleted"),
     ;
     String status;
     String description;

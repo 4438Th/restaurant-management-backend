@@ -1,10 +1,7 @@
 package com.hth4438.restaurant_management_backend.service;
 
 import com.hth4438.restaurant_management_backend.dto.base.TokenInfo;
-import com.hth4438.restaurant_management_backend.dto.request.IntrospectRequest;
 import com.hth4438.restaurant_management_backend.dto.request.LoginRequest;
-import com.hth4438.restaurant_management_backend.dto.request.LogoutRequest;
-import com.hth4438.restaurant_management_backend.dto.request.RefreshTokenRequest;
 import com.hth4438.restaurant_management_backend.dto.response.AuthenticationResponse;
 import com.hth4438.restaurant_management_backend.dto.response.IntrospectResponse;
 import com.hth4438.restaurant_management_backend.entity.InvalidatedToken;
@@ -69,10 +66,10 @@ public class AuthService {
                 .build();
     }
 
-    public IntrospectResponse introspect(IntrospectRequest request) {
+    public IntrospectResponse introspect(String token) {
         var isValid = true;
         try {
-            verifyToken(request.getToken(), false);
+            verifyToken(token, false);
         } catch (Exception e) {
             isValid = false;
         }
@@ -81,9 +78,9 @@ public class AuthService {
                 .build();
     }
 
-    public void logout(LogoutRequest request) {
+    public void logout(String token) {
         try {
-            var signedToken = verifyToken(request.getToken(), false);
+            var signedToken = verifyToken(token, false);
             String jti = signedToken.getJWTClaimsSet().getJWTID();
             Date expiryTime = signedToken.getJWTClaimsSet().getExpirationTime();
             var invalidatedToken = InvalidatedToken.builder()
@@ -102,9 +99,9 @@ public class AuthService {
         }
     }
 
-    public AuthenticationResponse refreshToken(RefreshTokenRequest request) {
+    public AuthenticationResponse refreshToken(String token) {
         try {
-            var signedToken = verifyToken(request.getToken(), true);
+            var signedToken = verifyToken(token, true);
             String jti = signedToken.getJWTClaimsSet().getJWTID();
             Date expiryTime = signedToken.getJWTClaimsSet().getExpirationTime();
             var invalidatedToken = InvalidatedToken.builder()
@@ -115,11 +112,11 @@ public class AuthService {
             var username = signedToken.getJWTClaimsSet().getSubject();
             var user = userRepository.findByUsername(username)
                     .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-            var token = generateToken(user);
+            var newToken = generateToken(user);
             return AuthenticationResponse.builder()
-                    .token(token.getTokenValue())
+                    .token(newToken.getTokenValue())
                     .authenticated(true)
-                    .expiryTime(token.getExpiryTime())
+                    .expiryTime(newToken.getExpiryTime())
                     .build();
         } catch (ParseException | JOSEException e) {
             throw new AppException(ErrorCode.TOKEN_INVALID);
