@@ -8,6 +8,7 @@ import com.hth4438.restaurant_management_backend.dto.request.UserCreateRequest;
 import com.hth4438.restaurant_management_backend.dto.request.UserUpdateRequest;
 import com.hth4438.restaurant_management_backend.dto.response.UserResponse;
 import com.hth4438.restaurant_management_backend.service.UserService;
+import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -21,7 +22,7 @@ public class UserController {
     UserService userService;
 
     @PostMapping
-    ApiResponse<UserResponse> create(@RequestBody UserCreateRequest request) {
+    ApiResponse<UserResponse> create(@Valid @RequestBody UserCreateRequest request) {
         return ApiResponse.<UserResponse>builder()
                 .result(userService.create(request))
                 .build();
@@ -41,7 +42,7 @@ public class UserController {
 
 
     @PatchMapping("/{id}")
-    ApiResponse<UserResponse> update(@PathVariable String id, @RequestBody UserUpdateRequest request) {
+    ApiResponse<UserResponse> update(@PathVariable String id,@Valid @RequestBody UserUpdateRequest request) {
         return ApiResponse.<UserResponse>builder()
                 .result(userService.update(id, request))
                 .build();
@@ -55,7 +56,7 @@ public class UserController {
                 .build();
     }
 
-    @PostMapping("/{id}")
+    @PostMapping("/{id}/restore")
     ApiResponse<String> restore(@PathVariable String id) {
         userService.restore(id);
         return ApiResponse.<String>builder()
@@ -71,34 +72,6 @@ public class UserController {
     ) {
         return ApiResponse.<PageResponse<UserResponse>>builder()
                 .result(userService.getTrash(page, size, search))
-                .build();
-    }
-
-    @PatchMapping("/{id}/activate")
-    ApiResponse<UserResponse> activate(@PathVariable String id) {
-        return ApiResponse.<UserResponse>builder()
-                .result(userService.activate(id))
-                .build();
-    }
-
-    @PatchMapping("/{id}/block")
-    ApiResponse<UserResponse> block(@PathVariable String id) {
-        return ApiResponse.<UserResponse>builder()
-                .result(userService.block(id))
-                .build();
-    }
-
-    @PostMapping("/assign-roles")
-    ApiResponse<UserResponse> assignRoles(@RequestBody AssignRolesRequest request) {
-        return ApiResponse.<UserResponse>builder()
-                .result(userService.assignRoles(request))
-                .build();
-    }
-
-    @PostMapping("/remove-roles")
-    ApiResponse<UserResponse> removeRoles(@RequestBody RemoveRolesRequest request) {
-        return ApiResponse.<UserResponse>builder()
-                .result(userService.removeRoles(request))
                 .build();
     }
 }

@@ -11,12 +11,14 @@ import org.springframework.http.HttpStatus;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum ErrorCode {
     //    GLOBAL & SYSTEM ERRORS (1000 - 1999)
-    UNCATEGORIZED_EXCEPTION(1001, "Uncategorized system error", HttpStatus.INTERNAL_SERVER_ERROR), INVALID_KEY(1002, "Invalid error key configuration", HttpStatus.BAD_REQUEST), INVALID_ARGUMENT(1003, "Invalid request payload format or validation failed", HttpStatus.BAD_REQUEST),
+    UNCATEGORIZED(1001, "Uncategorized system error", HttpStatus.INTERNAL_SERVER_ERROR),
+    INVALID_KEY(1002, "Invalid error key configuration", HttpStatus.BAD_REQUEST),
+    INVALID_ARGUMENT(1003, "Invalid request payload format or validation failed", HttpStatus.BAD_REQUEST),
     DATABASE_CONNECTION_ERROR(1005, "Database service is temporarily unavailable. Please try again later.", HttpStatus.SERVICE_UNAVAILABLE),
     //    AUTHENTICATION & SECURITY ERRORS (4000 - 4199)
     //    AUTHENTICATION (40xx)
     UNAUTHENTICATED(4001, "Authentication is required to access this resource", HttpStatus.UNAUTHORIZED),
-    UNAUTHORIZED_ACCESS(4002, "You do not have permission to access this resource", HttpStatus.FORBIDDEN),
+    UNAUTHORIZED(4002, "You do not have permission to access this resource", HttpStatus.FORBIDDEN),
     BAD_CREDENTIALS(4001, "Username or password incorrect", HttpStatus.BAD_REQUEST),
     //    TOKEN LIFE CIRCLE (41xx)
     TOKEN_INVALID(4101, "Token is invalid, malformed or has been blacklisted", HttpStatus.UNAUTHORIZED),
@@ -32,11 +34,21 @@ public enum ErrorCode {
     USER_CANNOT_BE_DELETED(2103, "Active user with ongoing duties cannot be deleted directly", HttpStatus.BAD_REQUEST),
     USER_ALREADY_BLOCKED(2104, "User account is already suspended or blocked", HttpStatus.BAD_REQUEST),
     USER_CANNOT_BE_ACTIVATED(2105, "User current status does not allow activation", HttpStatus.BAD_REQUEST),
+    USER_SYSTEM_PROTECTED(2106, "It is not possible to delete or change the system's account", HttpStatus.BAD_REQUEST),
     //    ROLE & PERMISSION ERRORS (3000 - 3199)
     PERMISSION_ALREADY_EXISTS(3001, "Permission name already exists", HttpStatus.BAD_REQUEST),
     PERMISSION_NOT_FOUND(3002, "Requested permission does not exist", HttpStatus.NOT_FOUND),
     ROLE_ALREADY_EXISTS(3003, "Role name already exists", HttpStatus.BAD_REQUEST),
     ROLE_NOT_FOUND(3004, "Requested role does not exist", HttpStatus.NOT_FOUND),
+    //    VALIDATION ERRORS (5000 - 5199)
+    FIELD_REQUIRED(5001, "Trường này không được để trống", HttpStatus.BAD_REQUEST),
+    USERNAME_INVALID_SIZE(5002, "Tên đăng nhập phải có độ dài từ {min} đến {max} ký tự", HttpStatus.BAD_REQUEST),
+    USERNAME_INVALID_PATTERN(5003, "Tên đăng nhập chỉ được chứa chữ cái, số và các ký tự . _ -", HttpStatus.BAD_REQUEST),
+    PASSWORD_INVALID_SIZE(5004, "Mật khẩu phải có ít nhất {min} ký tự", HttpStatus.BAD_REQUEST),
+    EMAIL_INVALID_FORMAT(5005, "Định dạng email không hợp lệ", HttpStatus.BAD_REQUEST),
+    PHONE_INVALID_FORMAT(5006, "Số điện thoại bắt buộc phải có đúng 10 chữ số", HttpStatus.BAD_REQUEST),
+    DOB_INVALID_PAST(5007, "Ngày sinh phải là một ngày trong quá khứ", HttpStatus.BAD_REQUEST),
+    ROLES_CANNOT_BE_EMPTY(5008, "Tài khoản phải được gán ít nhất một vai trò hợp lệ", HttpStatus.BAD_REQUEST),
     ;
     int code;
     String message;

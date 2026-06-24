@@ -4,6 +4,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Set;
 
 @Data
@@ -17,6 +18,9 @@ public class UserResponse {
     String username;
     String fullName;
     String status;
+    String email;
+    String phoneNumber;
+    LocalDate dob;
 
     Set<String> roles;
     Set<String> permissions;

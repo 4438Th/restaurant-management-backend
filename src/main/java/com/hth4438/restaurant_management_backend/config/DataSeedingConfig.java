@@ -2,6 +2,7 @@ package com.hth4438.restaurant_management_backend.config;
 
 import com.hth4438.restaurant_management_backend.common.constant.InitPermission;
 import com.hth4438.restaurant_management_backend.common.constant.InitRole;
+import com.hth4438.restaurant_management_backend.common.constant.SystemAccount;
 import com.hth4438.restaurant_management_backend.common.status.UserStatus;
 import com.hth4438.restaurant_management_backend.entity.Permission;
 import com.hth4438.restaurant_management_backend.entity.Role;
@@ -84,19 +85,21 @@ public class DataSeedingConfig {
             seedEmptyRoleIfNotExist(roleRepository, InitRole.BAR, "Bartender Staff - drink preparation");
             seedEmptyRoleIfNotExist(roleRepository, InitRole.USER, "Standard Customer Account");
             //  SEED ADMIN
-            String admin = "admin";
-            if (!userRepository.existsByUsername(admin)) {
+            var adminInfo = SystemAccount.ADMIN;
+            if (!userRepository.existsByUsername(adminInfo.getUsername())) {
                 Role adminRole = roleRepository.findById(InitRole.ADMIN).orElseThrow();
                 User adminUser = User.builder()
-                        .username(admin)
-                        .password(passwordEncoder.encode("admin123"))
-                        .fullName("System Administrator")
+                        .username(adminInfo.getUsername())
+                        .password(passwordEncoder.encode(adminInfo.getPassword()))
+                        .fullName(adminInfo.getFullName())
+                        .dob(adminInfo.getDob())
+                        .email(adminInfo.getEmail())
                         .status(UserStatus.ACTIVE)
                         .roles(Set.of(adminRole))
                         .build();
                 userRepository.save(adminUser);
                 log.info("[SEED] Admin created successfully");
-                log.info(">>>>>> CREDENTIALS: Username: '{}' | Password: 'admin123' <<<<<<", admin);
+                log.info(">>>>>> CREDENTIALS: Username: '{}' | Password: '{}' <<<<<<", adminInfo.getUsername(), adminInfo.getPassword());
             }
 
             log.info("============== DATABASE SEEDING COMPLETED SUCCESSFULLY ==============");

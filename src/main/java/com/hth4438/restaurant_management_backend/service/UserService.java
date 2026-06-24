@@ -1,10 +1,9 @@
 package com.hth4438.restaurant_management_backend.service;
 
 import com.hth4438.restaurant_management_backend.common.constant.InitRole;
+import com.hth4438.restaurant_management_backend.common.constant.SystemAccount;
 import com.hth4438.restaurant_management_backend.common.status.UserStatus;
 import com.hth4438.restaurant_management_backend.dto.base.PageResponse;
-import com.hth4438.restaurant_management_backend.dto.request.AssignRolesRequest;
-import com.hth4438.restaurant_management_backend.dto.request.RemoveRolesRequest;
 import com.hth4438.restaurant_management_backend.dto.request.UserCreateRequest;
 import com.hth4438.restaurant_management_backend.dto.request.UserUpdateRequest;
 import com.hth4438.restaurant_management_backend.dto.response.UserResponse;
@@ -85,6 +84,12 @@ public class UserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_ALREADY_EXISTS));
         userMapper.updateUser(request, user);
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+        var roles = fetchRoles(request.getRoles());
+        user.getRoles().clear();
+        user.getRoles().addAll(roles);
         user.setUpdatedAt(Instant.now());
         return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
@@ -92,9 +97,10 @@ public class UserService {
     public void delete(String id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        if (user.getStatus() == UserStatus.DELETED) {
+        if (user.getUsername().equals(SystemAccount.ADMIN.getUsername()))
+            throw new AppException(ErrorCode.USER_SYSTEM_PROTECTED);
+        if (user.getStatus() == UserStatus.DELETED)
             throw new AppException(ErrorCode.USER_CANNOT_BE_DELETED);
-        }
         user.setStatus(UserStatus.DELETED);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String currentModifier = (authentication != null &&
@@ -130,45 +136,6 @@ public class UserService {
         return PageResponse.of(trashPage, userResponses);
     }
 
-    public UserResponse activate(String id) {
-        var user = userRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        if (user.getDeletedAt() != null) {
-            throw new AppException(ErrorCode.USER_ALREADY_DELETED);
-        }
-        if (user.getStatus() == UserStatus.ACTIVE) {
-            throw new AppException(ErrorCode.USER_CANNOT_BE_ACTIVATED);
-        }
-        user.setStatus(UserStatus.ACTIVE);
-        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
-    }
-
-    public UserResponse block(String id) {
-        var user = userRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        if (user.getStatus() == UserStatus.INACTIVE) {
-            throw new AppException(ErrorCode.USER_ALREADY_BLOCKED);
-        }
-        user.setStatus(UserStatus.INACTIVE);
-        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
-    }
-
-    public UserResponse assignRoles(AssignRolesRequest request) {
-        var user = userRepository.findByUsername(request.getUser())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        var newRoles = fetchRoles(request.getRoles());
-        user.getRoles().addAll(newRoles);
-        user.setUpdatedAt(Instant.now());
-        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
-    }
-
-    public UserResponse removeRoles(RemoveRolesRequest request) {
-        var user = userRepository.findByUsername(request.getUser())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-        var removeRoles = fetchRoles(request.getRoles());
-        user.getRoles().removeAll(removeRoles);
-        user.setUpdatedAt(Instant.now());
-        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
-    }
 
     private Set<Role> fetchRoles(Set<String> roleNames) {
         if (CollectionUtils.isEmpty(roleNames)) return new HashSet<>();

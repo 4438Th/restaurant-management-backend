@@ -146,7 +146,7 @@ public class AuthService {
                     .build();
         } catch (JOSEException e) {
             log.error("Critical error: Cannot sign JWT token due to key or algorithm issue", e);
-            throw new AppException(ErrorCode.UNCATEGORIZED_EXCEPTION);
+            throw new AppException(ErrorCode.UNCATEGORIZED);
         }
     }
 

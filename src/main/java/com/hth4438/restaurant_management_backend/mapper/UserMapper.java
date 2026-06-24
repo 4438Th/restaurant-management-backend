@@ -16,14 +16,19 @@ import java.util.stream.Collectors;
 public interface UserMapper {
     @Mapping(target = "roles", ignore = true)
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "status", ignore = true)
     User toUser(UserCreateRequest request);
 
     @Mapping(target = "permissions", source = "roles", qualifiedByName = "extractPermissions")
+    @Mapping(target = "roles", source = "roles", qualifiedByName = "mapRolesToNames")
     UserResponse toUserResponse(User user);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "password", ignore = true)
+    @Mapping(target = "roles", ignore = true)
     void updateUser(UserUpdateRequest request, @MappingTarget User user);
 
+    @Named("mapRolesToNames")
     default String mapRoleToString(Role role) {
         if (role == null) {
             return null;

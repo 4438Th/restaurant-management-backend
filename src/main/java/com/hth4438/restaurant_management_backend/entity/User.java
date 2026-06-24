@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -32,6 +33,9 @@ public class User extends AuditEntity {
     String username;
     String password;
     String fullName;
+    String phoneNumber;
+    String email;
+    LocalDate dob;
     @Builder.Default
     @Enumerated(EnumType.STRING)
     UserStatus status = UserStatus.PENDING;
