@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.config;
 
-import com.hth4438.restaurant_management_backend.repository.InvalidatedTokenRepository;
+import com.hth4438.restaurant_management_backend.modules.auth.InvalidatedTokenRepository;
 import com.nimbusds.jwt.SignedJWT;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
