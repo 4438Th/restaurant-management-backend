@@ -1,20 +1,11 @@
 package com.hth4438.restaurant_management_backend.common.constant;
 
-import com.hth4438.restaurant_management_backend.common.status.UserStatus;
-import com.hth4438.restaurant_management_backend.entity.Role;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.ManyToMany;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.HashSet;
-import java.util.Set;
 
 @Getter
 @AllArgsConstructor
@@ -25,7 +16,7 @@ public enum SystemAccount {
             "SYSTEM ADMINISTRATOR",
             "0123456789",
             "hth.admin123@gmail.com",
-            SystemAccount.parseDate("01/01/2000"))
+           LocalDate.of(2000,1,1))
     ;
     String username;
     String password;
@@ -33,8 +24,4 @@ public enum SystemAccount {
     String phoneNumber;
     String email;
     LocalDate dob;
-    private static LocalDate parseDate(String dateStr) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        return LocalDate.parse(dateStr, formatter);
-    }
 }

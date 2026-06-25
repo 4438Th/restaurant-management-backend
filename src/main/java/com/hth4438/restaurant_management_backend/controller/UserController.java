@@ -2,8 +2,6 @@ package com.hth4438.restaurant_management_backend.controller;
 
 import com.hth4438.restaurant_management_backend.dto.base.ApiResponse;
 import com.hth4438.restaurant_management_backend.dto.base.PageResponse;
-import com.hth4438.restaurant_management_backend.dto.request.AssignRolesRequest;
-import com.hth4438.restaurant_management_backend.dto.request.RemoveRolesRequest;
 import com.hth4438.restaurant_management_backend.dto.request.UserCreateRequest;
 import com.hth4438.restaurant_management_backend.dto.request.UserUpdateRequest;
 import com.hth4438.restaurant_management_backend.dto.response.UserResponse;

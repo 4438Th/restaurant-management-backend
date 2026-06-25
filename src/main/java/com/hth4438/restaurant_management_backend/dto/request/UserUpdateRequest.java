@@ -14,10 +14,11 @@ import java.util.Set;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserUpdateRequest {
-    @Size(min = 6, message = "PASSWORD_INVALID_SIZE")
+    @Pattern(regexp = "^$|^.{6,}$", message = "PASSWORD_INVALID_SIZE")
     String password;
     @NotBlank(message = "FIELD_REQUIRED")
     String fullName;
+    @NotBlank(message = "FIELD_REQUIRED")
     @Pattern(regexp = "^[0-9]{10}$", message = "PHONE_INVALID_FORMAT")
     String phoneNumber;
     @NotBlank(message = "FIELD_REQUIRED")

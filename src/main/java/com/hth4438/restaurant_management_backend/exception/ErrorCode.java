@@ -26,29 +26,32 @@ public enum ErrorCode {
     REFRESH_TOKEN_EXPIRED(4103, "Refresh session has expired, please log in again", HttpStatus.UNAUTHORIZED),
     //    USER MANAGEMENT ERRORS (2000 - 2199)
     //    IDENTIFIER (20xx)
-    USER_ALREADY_EXISTS(2001, "Username or email already registered in the system", HttpStatus.BAD_REQUEST),
+    USER_ALREADY_EXISTS(2001, "Username already registered in the system", HttpStatus.BAD_REQUEST),
     USER_NOT_FOUND(2002, "User not found or has been permanently deleted", HttpStatus.NOT_FOUND),
+    PHONE_ALREADY_EXISTS(2003, "Phone number already registered in the system", HttpStatus.BAD_REQUEST),
+    EMAIL_ALREADY_EXISTS(2004, "Email already registered in the system", HttpStatus.BAD_REQUEST),
     //    STATUS & ACTION (21xx)
     USER_ALREADY_DELETED(2101, "User has already been soft-deleted", HttpStatus.BAD_REQUEST),
     USER_NOT_DELETED(2102, "User is currently active and has not been deleted", HttpStatus.BAD_REQUEST),
     USER_CANNOT_BE_DELETED(2103, "Active user with ongoing duties cannot be deleted directly", HttpStatus.BAD_REQUEST),
     USER_ALREADY_BLOCKED(2104, "User account is already suspended or blocked", HttpStatus.BAD_REQUEST),
     USER_CANNOT_BE_ACTIVATED(2105, "User current status does not allow activation", HttpStatus.BAD_REQUEST),
-    USER_SYSTEM_PROTECTED(2106, "It is not possible to delete or change the system's account", HttpStatus.BAD_REQUEST),
+    USER_SYSTEM_PROTECTED(2106, "It is not possible to delete the system's account", HttpStatus.BAD_REQUEST),
+
     //    ROLE & PERMISSION ERRORS (3000 - 3199)
     PERMISSION_ALREADY_EXISTS(3001, "Permission name already exists", HttpStatus.BAD_REQUEST),
     PERMISSION_NOT_FOUND(3002, "Requested permission does not exist", HttpStatus.NOT_FOUND),
     ROLE_ALREADY_EXISTS(3003, "Role name already exists", HttpStatus.BAD_REQUEST),
     ROLE_NOT_FOUND(3004, "Requested role does not exist", HttpStatus.NOT_FOUND),
     //    VALIDATION ERRORS (5000 - 5199)
-    FIELD_REQUIRED(5001, "Trường này không được để trống", HttpStatus.BAD_REQUEST),
-    USERNAME_INVALID_SIZE(5002, "Tên đăng nhập phải có độ dài từ {min} đến {max} ký tự", HttpStatus.BAD_REQUEST),
-    USERNAME_INVALID_PATTERN(5003, "Tên đăng nhập chỉ được chứa chữ cái, số và các ký tự . _ -", HttpStatus.BAD_REQUEST),
-    PASSWORD_INVALID_SIZE(5004, "Mật khẩu phải có ít nhất {min} ký tự", HttpStatus.BAD_REQUEST),
-    EMAIL_INVALID_FORMAT(5005, "Định dạng email không hợp lệ", HttpStatus.BAD_REQUEST),
-    PHONE_INVALID_FORMAT(5006, "Số điện thoại bắt buộc phải có đúng 10 chữ số", HttpStatus.BAD_REQUEST),
-    DOB_INVALID_PAST(5007, "Ngày sinh phải là một ngày trong quá khứ", HttpStatus.BAD_REQUEST),
-    ROLES_CANNOT_BE_EMPTY(5008, "Tài khoản phải được gán ít nhất một vai trò hợp lệ", HttpStatus.BAD_REQUEST),
+    FIELD_REQUIRED(5001, "This field is required", HttpStatus.BAD_REQUEST),
+    USERNAME_INVALID_SIZE(5002, "Username must be between {min} and {max} characters long", HttpStatus.BAD_REQUEST),
+    USERNAME_INVALID_PATTERN(5003, "Username can only contain letters, numbers, and characters: . _ -", HttpStatus.BAD_REQUEST),
+    PASSWORD_INVALID_SIZE(5004, "Password must be at least {min} characters long", HttpStatus.BAD_REQUEST),
+    EMAIL_INVALID_FORMAT(5005, "Invalid email format", HttpStatus.BAD_REQUEST),
+    PHONE_INVALID_FORMAT(5006, "Phone number must be exactly 10 digits", HttpStatus.BAD_REQUEST),
+    DOB_INVALID_PAST(5007, "Date of birth must be a date in the past", HttpStatus.BAD_REQUEST),
+    ROLES_CANNOT_BE_EMPTY(5008, "The account must be assigned at least one valid role", HttpStatus.BAD_REQUEST),
     ;
     int code;
     String message;

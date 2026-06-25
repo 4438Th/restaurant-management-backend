@@ -49,16 +49,17 @@ public class UserService {
     public UserResponse create(UserCreateRequest request) {
         if (userRepository.existsByUsername(request.getUsername()))
             throw new AppException(ErrorCode.USER_ALREADY_EXISTS);
+        if (userRepository.existsByEmail(request.getEmail()))
+            throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+        if (userRepository.existsByPhoneNumber(request.getPhoneNumber()))
+            throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
         var user = userMapper.toUser(request);
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         var roles = fetchRoles(request.getRoles());
-        if (roles.isEmpty()) {
-            var defaultRole = roleRepository.findById(InitRole.USER)
-                    .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
-            roles.add(defaultRole);
-        }
+        if (roles.isEmpty())
+            throw new AppException(ErrorCode.ROLE_NOT_FOUND);
         user.setRoles(roles);
-        return userMapper.toUserResponse(userRepository.saveAndFlush(user));
+        return userMapper.toUserResponse(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
@@ -82,14 +83,16 @@ public class UserService {
 
     public UserResponse update(String id, UserUpdateRequest request) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_ALREADY_EXISTS));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+        if (userRepository.existsByEmailAndIdNot(request.getEmail(), id))
+            throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+        if (userRepository.existsByPhoneNumberAndIdNot(request.getPhoneNumber(), id))
+            throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
         userMapper.updateUser(request, user);
-        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+        if (request.getPassword() != null && !request.getPassword().isBlank())
             user.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
-        var roles = fetchRoles(request.getRoles());
-        user.getRoles().clear();
-        user.getRoles().addAll(roles);
+        var newRoles = fetchRoles(request.getRoles());
+        user.setRoles(newRoles);
         user.setUpdatedAt(Instant.now());
         return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
@@ -121,7 +124,7 @@ public class UserService {
         }
         user.setDeletedAt(null);
         user.setDeletedBy(null);
-        user.setStatus(UserStatus.ACTIVE);
+        user.setStatus(UserStatus.PENDING);
         userRepository.saveAndFlush(user);
     }
 

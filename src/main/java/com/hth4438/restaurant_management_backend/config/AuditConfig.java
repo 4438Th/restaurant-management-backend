@@ -21,7 +21,7 @@ public class AuditConfig {
             if (authentication == null ||
                     !authentication.isAuthenticated() ||
                     authentication instanceof AnonymousAuthenticationToken) {
-                return Optional.of("ANONYMOUS");
+                return Optional.of("SYSTEM");
             }
             return Optional.of(authentication.getName());
         };

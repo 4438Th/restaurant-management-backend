@@ -14,13 +14,14 @@ import java.util.stream.Collectors;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface UserMapper {
+
     @Mapping(target = "roles", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "status", ignore = true)
     User toUser(UserCreateRequest request);
 
     @Mapping(target = "permissions", source = "roles", qualifiedByName = "extractPermissions")
-    @Mapping(target = "roles", source = "roles", qualifiedByName = "mapRolesToNames")
+    @Mapping(target = "roles", source = "roles", qualifiedByName = "mapRolesSetToNamesSet")
     UserResponse toUserResponse(User user);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -28,12 +29,14 @@ public interface UserMapper {
     @Mapping(target = "roles", ignore = true)
     void updateUser(UserUpdateRequest request, @MappingTarget User user);
 
-    @Named("mapRolesToNames")
-    default String mapRoleToString(Role role) {
-        if (role == null) {
-            return null;
+    @Named("mapRolesSetToNamesSet")
+    default Set<String> mapRolesSetToNamesSet(Set<Role> roles) {
+        if (roles == null) {
+            return new HashSet<>();
         }
-        return role.getName();
+        return roles.stream()
+                .map(Role::getName)
+                .collect(Collectors.toSet());
     }
 
     @Named("extractPermissions")

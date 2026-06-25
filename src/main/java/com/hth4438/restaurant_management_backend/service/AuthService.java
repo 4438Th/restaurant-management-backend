@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.text.ParseException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
@@ -44,10 +45,10 @@ public class AuthService {
     InvalidatedTokenRepository invalidatedTokenRepository;
     @NonFinal
     @Value("${jwt.valid-duration}")
-    protected long VALID_DURATION;
+    protected Duration VALID_DURATION;
     @NonFinal
     @Value("${jwt.refreshable-duration}")
-    protected long REFRESHABLE_DURATION;
+    protected Duration REFRESHABLE_DURATION;
     @NonFinal
     @Value("${jwt.signerKey}")
     protected String SIGNER_KEY;
@@ -125,8 +126,9 @@ public class AuthService {
 
     private TokenInfo generateToken(User user) {
         JWSHeader header = new JWSHeader(JWSAlgorithm.HS512);
-        Date issueTime = new Date();
-        Date expiryTime = new Date(Instant.now().plus(VALID_DURATION, ChronoUnit.HOURS).toEpochMilli());
+        Instant now = Instant.now();
+        Date issueTime = Date.from(now);
+        Date expiryTime = Date.from(now.plus(VALID_DURATION));
         JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
                 .subject(user.getUsername())
                 .issuer("hth4438.com")
@@ -158,16 +160,13 @@ public class AuthService {
         if (!verified) {
             throw new AppException(ErrorCode.TOKEN_INVALID);
         }
-        Date expiryTime = (isRefresh)
-                ? new Date(signedJWT.getJWTClaimsSet().getIssueTime().toInstant()
-                .plus(REFRESHABLE_DURATION, ChronoUnit.SECONDS).toEpochMilli())
+        Date expiryTime = isRefresh
+                ? Date.from(signedJWT.getJWTClaimsSet().getIssueTime().toInstant().plus(REFRESHABLE_DURATION))
                 : signedJWT.getJWTClaimsSet().getExpirationTime();
         if (!expiryTime.after(new Date())) {
-            if (isRefresh) {
-                throw new AppException(ErrorCode.REFRESH_TOKEN_EXPIRED);
-            } else {
-                throw new AppException(ErrorCode.TOKEN_EXPIRED);
-            }
+            throw new AppException(isRefresh
+                    ? ErrorCode.REFRESH_TOKEN_EXPIRED
+                    : ErrorCode.TOKEN_EXPIRED);
         }
         if (invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())) {
             throw new AppException(ErrorCode.TOKEN_INVALID);

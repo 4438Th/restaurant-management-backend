@@ -25,4 +25,12 @@ public interface UserRepository extends JpaRepository<User, String>, JpaSpecific
                     "AND (:search IS NULL OR u.full_name ILIKE %:search% OR u.username ILIKE %:search%)",
             nativeQuery = true)
     Page<User> findTrashWithFilter(@Param("search") String search, Pageable pageable);
+
+    boolean existsByEmail(String email);
+
+    boolean existsByPhoneNumber(String phoneNumber);
+
+    boolean existsByEmailAndIdNot(String email, String id);
+
+    boolean existsByPhoneNumberAndIdNot(String phoneNumber, String id);
 }

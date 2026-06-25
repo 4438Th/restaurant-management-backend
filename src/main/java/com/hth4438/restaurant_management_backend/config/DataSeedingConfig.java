@@ -83,7 +83,6 @@ public class DataSeedingConfig {
             seedEmptyRoleIfNotExist(roleRepository, InitRole.CASHIER, "Cashier Counter Staff - billing processing");
             seedEmptyRoleIfNotExist(roleRepository, InitRole.CHEF, "Kitchen Main Chef - dish management");
             seedEmptyRoleIfNotExist(roleRepository, InitRole.BAR, "Bartender Staff - drink preparation");
-            seedEmptyRoleIfNotExist(roleRepository, InitRole.USER, "Standard Customer Account");
             //  SEED ADMIN
             var adminInfo = SystemAccount.ADMIN;
             if (!userRepository.existsByUsername(adminInfo.getUsername())) {
@@ -93,6 +92,7 @@ public class DataSeedingConfig {
                         .password(passwordEncoder.encode(adminInfo.getPassword()))
                         .fullName(adminInfo.getFullName())
                         .dob(adminInfo.getDob())
+                        .phoneNumber(adminInfo.getPhoneNumber())
                         .email(adminInfo.getEmail())
                         .status(UserStatus.ACTIVE)
                         .roles(Set.of(adminRole))

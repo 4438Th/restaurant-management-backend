@@ -7,5 +7,4 @@ public interface InitRole {
     String CASHIER = "CASHIER";
     String CHEF    = "CHEF";
     String BAR     = "BAR";
-    String USER    = "USER";
 }
