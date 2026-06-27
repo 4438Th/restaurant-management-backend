@@ -1,6 +1,8 @@
 package com.hth4438.restaurant_management_backend.modules.auth;
 
 import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
+import com.hth4438.restaurant_management_backend.exception.AppException;
+import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.nimbusds.jose.JOSEException;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -34,14 +36,22 @@ public class AuthController {
     @PostMapping("/logout")
     ApiResponse<Void> logout(@RequestHeader("Authorization") String authorizationHeader)
             throws ParseException, JOSEException {
-        authService.logout(authorizationHeader.substring(7));
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            throw new AppException(ErrorCode.TOKEN_INVALID);
+        }
+        String token = authorizationHeader.substring(7);
+        authService.logout(token);
         return ApiResponse.<Void>builder()
                 .build();
     }
 
     @PostMapping("/refreshToken")
-    ApiResponse<AuthenticationResponse> refreshToken(@RequestBody String token)
+    ApiResponse<AuthenticationResponse> refreshToken(@RequestHeader("Authorization") String authorizationHeader)
             throws ParseException, JOSEException {
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            throw new AppException(ErrorCode.TOKEN_INVALID);
+        }
+        String token = authorizationHeader.substring(7);
         return ApiResponse.<AuthenticationResponse>builder()
                 .result(authService.refreshToken(token))
                 .build();

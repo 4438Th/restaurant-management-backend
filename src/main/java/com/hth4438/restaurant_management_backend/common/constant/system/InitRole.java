@@ -1,4 +1,4 @@
-package com.hth4438.restaurant_management_backend.common.constant;
+package com.hth4438.restaurant_management_backend.common.constant.system;
 
 public interface InitRole {
     String ADMIN   = "ADMIN";

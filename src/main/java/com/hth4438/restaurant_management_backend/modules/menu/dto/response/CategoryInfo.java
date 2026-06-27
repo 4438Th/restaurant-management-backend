@@ -1,4 +1,4 @@
-package com.hth4438.restaurant_management_backend.modules.auth;
+package com.hth4438.restaurant_management_backend.modules.menu.dto.response;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -8,6 +8,7 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class RefreshTokenRequest {
-    String token;
+public class CategoryInfo {
+    String id;
+    String categoryName;
 }

@@ -1,15 +1,15 @@
 package com.hth4438.restaurant_management_backend.modules.identity.service;
 
-import com.hth4438.restaurant_management_backend.common.constant.SystemAccount;
-import com.hth4438.restaurant_management_backend.common.status.UserStatus;
+import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
+import com.hth4438.restaurant_management_backend.common.constant.system.SystemAccount;
 import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.exception.AppException;
+import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.UserCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.UserUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.response.UserResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.entity.Role;
 import com.hth4438.restaurant_management_backend.modules.identity.entity.User;
-import com.hth4438.restaurant_management_backend.exception.AppException;
-import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.identity.mapper.UserMapper;
 import com.hth4438.restaurant_management_backend.modules.identity.repository.RoleRepository;
 import com.hth4438.restaurant_management_backend.modules.identity.repository.UserRepository;
@@ -74,12 +74,6 @@ public class UserService {
         return PageResponse.of(userPage, userResponses);
     }
 
-    @Transactional(readOnly = true)
-    public UserResponse getUser(String userName) {
-        return userMapper.toUserResponse(userRepository.findByUsername(userName)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND)));
-    }
-
     public UserResponse update(String id, UserUpdateRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
@@ -102,7 +96,7 @@ public class UserService {
         if (user.getUsername().equals(SystemAccount.ADMIN.getUsername()))
             throw new AppException(ErrorCode.USER_SYSTEM_PROTECTED);
         if (user.getStatus() == UserStatus.DELETED)
-            throw new AppException(ErrorCode.USER_CANNOT_BE_DELETED);
+            throw new AppException(ErrorCode.USER_ALREADY_DELETED);
         user.setStatus(UserStatus.DELETED);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String currentModifier = (authentication != null &&

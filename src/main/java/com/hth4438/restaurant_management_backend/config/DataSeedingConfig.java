@@ -1,9 +1,9 @@
 package com.hth4438.restaurant_management_backend.config;
 
-import com.hth4438.restaurant_management_backend.common.constant.InitPermission;
-import com.hth4438.restaurant_management_backend.common.constant.InitRole;
-import com.hth4438.restaurant_management_backend.common.constant.SystemAccount;
-import com.hth4438.restaurant_management_backend.common.status.UserStatus;
+import com.hth4438.restaurant_management_backend.common.constant.system.InitPermission;
+import com.hth4438.restaurant_management_backend.common.constant.system.InitRole;
+import com.hth4438.restaurant_management_backend.common.constant.system.SystemAccount;
+import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
 import com.hth4438.restaurant_management_backend.modules.identity.entity.Permission;
 import com.hth4438.restaurant_management_backend.modules.identity.entity.Role;
 import com.hth4438.restaurant_management_backend.modules.identity.entity.User;

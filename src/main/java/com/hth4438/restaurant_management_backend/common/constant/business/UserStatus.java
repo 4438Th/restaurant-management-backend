@@ -1,4 +1,4 @@
-package com.hth4438.restaurant_management_backend.common.status;
+package com.hth4438.restaurant_management_backend.common.constant.business;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

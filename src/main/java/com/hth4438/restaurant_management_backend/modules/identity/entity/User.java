@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.identity.entity;
 
-import com.hth4438.restaurant_management_backend.common.status.UserStatus;
+import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -25,8 +25,8 @@ import java.util.Set;
 public class User extends AuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @EqualsAndHashCode.Include
     String id;
+    @EqualsAndHashCode.Include
     @Column(unique = true, nullable = false)
     String username;
     String password;
