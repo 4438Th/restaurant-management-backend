@@ -21,5 +21,5 @@ public class MenuItemResponse {
     String unit;
     MenuItemStatus status;
     MenuItemType type;
-    CategoryInfo category;
+    MenuCategoryInfo category;
 }

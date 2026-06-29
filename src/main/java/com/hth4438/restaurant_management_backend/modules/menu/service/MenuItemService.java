@@ -9,7 +9,7 @@ import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuIt
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.MenuItemResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.entity.MenuItem;
 import com.hth4438.restaurant_management_backend.modules.menu.mapper.MenuItemMapper;
-import com.hth4438.restaurant_management_backend.modules.menu.repository.CategoryRepository;
+import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategoryRepository;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuItemRepository;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuItemSpecification;
 import lombok.AccessLevel;
@@ -38,7 +38,7 @@ import java.util.List;
 public class MenuItemService {
     MenuItemRepository menuItemRepository;
     MenuItemMapper menuItemMapper;
-    CategoryRepository categoryRepository;
+    MenuCategoryRepository categoryRepository;
 
     public MenuItemResponse create(MenuItemCreateRequest request) {
         if (menuItemRepository.existsByItemName(request.getItemName()))

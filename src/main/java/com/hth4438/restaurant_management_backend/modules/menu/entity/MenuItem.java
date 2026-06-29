@@ -40,6 +40,6 @@ public class MenuItem extends AuditEntity {
     @Enumerated(EnumType.STRING)
     MenuItemStatus status = MenuItemStatus.ARCHIVED;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "category_id")
-    Category category;
+    @JoinColumn(name = "category_id", nullable = false)
+    MenuCategory category;
 }
