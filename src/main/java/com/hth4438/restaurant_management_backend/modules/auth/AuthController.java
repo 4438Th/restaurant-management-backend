@@ -46,14 +46,10 @@ public class AuthController {
     }
 
     @PostMapping("/refreshToken")
-    ApiResponse<AuthenticationResponse> refreshToken(@RequestHeader("Authorization") String authorizationHeader)
+    ApiResponse<AuthenticationResponse> refreshToken(@RequestBody RefreshTokenRequest request)
             throws ParseException, JOSEException {
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            throw new AppException(ErrorCode.TOKEN_INVALID);
-        }
-        String token = authorizationHeader.substring(7);
         return ApiResponse.<AuthenticationResponse>builder()
-                .result(authService.refreshToken(token))
+                .result(authService.refreshToken(request))
                 .build();
     }
 }

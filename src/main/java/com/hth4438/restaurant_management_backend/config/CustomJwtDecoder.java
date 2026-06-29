@@ -2,6 +2,7 @@ package com.hth4438.restaurant_management_backend.config;
 
 import com.hth4438.restaurant_management_backend.modules.auth.InvalidatedTokenRepository;
 import com.nimbusds.jwt.SignedJWT;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -13,6 +14,8 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.crypto.spec.SecretKeySpec;
 import java.util.Date;
@@ -35,10 +38,20 @@ public class CustomJwtDecoder implements JwtDecoder {
         try {
             SignedJWT signedJWT = SignedJWT.parse(token);
             var claimsSet = signedJWT.getJWTClaimsSet();
+            ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+            boolean isRefreshRequest = false;
+
+            if (attributes != null) {
+                HttpServletRequest request = attributes.getRequest();
+                if (request.getRequestURI().contains("/auth/refreshToken")) {
+                    isRefreshRequest = true;
+                }
+            }
             Date expirationTime = claimsSet.getExpirationTime();
-            if (expirationTime != null && expirationTime.before(new Date())) {
+            if (!isRefreshRequest && expirationTime != null && expirationTime.before(new Date())) {
                 throw new JwtException("TOKEN_EXPIRED");
             }
+
             String tokenId = claimsSet.getJWTID();
             if (invalidTokenRepository.existsById(tokenId)) {
                 throw new JwtException("UNAUTHENTICATED");

@@ -33,7 +33,7 @@ import java.util.List;
 @EnableMethodSecurity
 @SuppressWarnings({"unused", "RedundantThrows"})
 public class SecurityConfig {
-    static String[] PUBLIC_ENDPOINT = {"/auth/login", "/auth/introspect", "/auth/logout", "/auth/refresh"};
+    static String[] PUBLIC_ENDPOINT = {"/auth/login", "/auth/introspect", "/auth/logout", "/auth/refreshToken"};
     AuthEntryPoint authEntryPoint;
     CustomJwtDecoder customJwtDecoder;
     @NonFinal
@@ -57,6 +57,7 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable);
         return http.build();
     }
+
     @Bean
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
@@ -73,15 +74,6 @@ public class SecurityConfig {
         return new CorsFilter(urlBasedCorsConfigurationSource);
     }
 
-
-    @Bean
-    public JwtDecoder jwtDecoder() {
-        SecretKeySpec secretKeySpec = new SecretKeySpec(SIGNER_KEY.getBytes(), "HS512");
-        return NimbusJwtDecoder
-                .withSecretKey(secretKeySpec)
-                .macAlgorithm(MacAlgorithm.HS512)
-                .build();
-    }
 
     @Bean
     JwtAuthenticationConverter converter() {

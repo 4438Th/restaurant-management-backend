@@ -1,9 +1,9 @@
 package com.hth4438.restaurant_management_backend.modules.auth;
 
 import com.hth4438.restaurant_management_backend.common.dto.TokenInfo;
-import com.hth4438.restaurant_management_backend.modules.identity.entity.User;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
+import com.hth4438.restaurant_management_backend.modules.identity.entity.User;
 import com.hth4438.restaurant_management_backend.modules.identity.repository.UserRepository;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
@@ -94,11 +94,11 @@ public class AuthService {
         }
     }
 
-    public AuthenticationResponse refreshToken(String token) {
+    public AuthenticationResponse refreshToken(RefreshTokenRequest request) {
         try {
-            var signedToken = verifyToken(token, true);
+            var signedToken = verifyToken(request.getToken(), true);
             String jti = signedToken.getJWTClaimsSet().getJWTID();
-            Date expiryTime = signedToken.getJWTClaimsSet().getExpirationTime();
+            var expiryTime = signedToken.getJWTClaimsSet().getExpirationTime();
             var invalidatedToken = InvalidatedToken.builder()
                     .tokenId(jti)
                     .expiryTime(expiryTime)
@@ -107,6 +107,11 @@ public class AuthService {
             var username = signedToken.getJWTClaimsSet().getSubject();
             var user = userRepository.findByUsername(username)
                     .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+            var issueTime = signedToken.getJWTClaimsSet().getIssueTime().toInstant();
+            var refreshableTime = Date.from(issueTime.plus(REFRESHABLE_DURATION));
+            if (refreshableTime.before(Date.from(Instant.now()))) {
+                throw new AppException(ErrorCode.REFRESH_TOKEN_EXPIRED);
+            }
             var newToken = generateToken(user);
             return AuthenticationResponse.builder()
                     .token(newToken.getTokenValue())

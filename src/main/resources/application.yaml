@@ -12,5 +12,5 @@ server:
     context-path: /api/v1
 jwt:
   signerKey: "ih0w2v4u1s1hGJbjoo7Bqh5zBgRofT+vJ5CEkcsF6uWsSscl0MvllszWsCq14iB1"
-  valid-duration: 5m
+  valid-duration: 30s
   refreshable-duration: 7d
