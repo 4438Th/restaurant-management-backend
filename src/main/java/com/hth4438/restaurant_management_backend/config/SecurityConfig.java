@@ -13,9 +13,6 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
@@ -23,7 +20,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 
-import javax.crypto.spec.SecretKeySpec;
 import java.util.List;
 
 @Configuration
@@ -33,7 +29,19 @@ import java.util.List;
 @EnableMethodSecurity
 @SuppressWarnings({"unused", "RedundantThrows"})
 public class SecurityConfig {
-    static String[] PUBLIC_ENDPOINT = {"/auth/login", "/auth/introspect", "/auth/logout", "/auth/refreshToken"};
+    static String[] PUBLIC_ENDPOINT = {
+            "/api-docs",
+            "/docs",
+            "/auth/login",
+            "/auth/introspect",
+            "/auth/logout",
+            "/auth/refreshToken"};
+    static String[] DOCS_ENDPOINT = {
+            "/api-docs",
+            "/docs",
+            "/api-docs/**",
+            "/swagger-ui/**",
+            "/swagger-ui.html"};
     AuthEntryPoint authEntryPoint;
     CustomJwtDecoder customJwtDecoder;
     @NonFinal
@@ -46,6 +54,7 @@ public class SecurityConfig {
         http.cors(Customizer.withDefaults());
         http.authorizeHttpRequests(request ->
                 request.requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT).permitAll()
+                        .requestMatchers(HttpMethod.GET, DOCS_ENDPOINT).permitAll()
                         .anyRequest().authenticated());
         http.oauth2ResourceServer(oauth2 ->
                 oauth2.jwt(jwtConfigurer -> jwtConfigurer

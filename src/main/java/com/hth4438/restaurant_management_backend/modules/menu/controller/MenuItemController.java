@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
-@RequestMapping("/menu-items")
+@RequestMapping("/menu/items")
 public class MenuItemController {
     MenuItemService menuItemService;
 
