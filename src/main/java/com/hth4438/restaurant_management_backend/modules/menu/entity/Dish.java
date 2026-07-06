@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @SQLRestriction("deleted_at IS NULL")
-public class MenuItem extends AuditEntity {
+public class Dish extends AuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     String id;

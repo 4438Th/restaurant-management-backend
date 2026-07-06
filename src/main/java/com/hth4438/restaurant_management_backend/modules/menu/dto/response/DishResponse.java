@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class MenuItemResponse {
+public class DishResponse {
     String id;
     String itemName;
     String description;

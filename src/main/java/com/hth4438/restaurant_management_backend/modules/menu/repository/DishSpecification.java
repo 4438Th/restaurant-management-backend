@@ -1,17 +1,17 @@
 package com.hth4438.restaurant_management_backend.modules.menu.repository;
 
-import com.hth4438.restaurant_management_backend.modules.menu.entity.MenuItem;
+import com.hth4438.restaurant_management_backend.modules.menu.entity.Dish;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
-public class MenuItemSpecification {
-    public static Specification<MenuItem> hasStatus(String status) {
+public class DishSpecification {
+    public static Specification<Dish> hasStatus(String status) {
         return (root, query, criteriaBuilder) -> {
             if (!StringUtils.hasText(status)) return null;
             return criteriaBuilder.equal(root.get("status"), status);
         };
     }
-    public static Specification<MenuItem> hasSearchText(String search) {
+    public static Specification<Dish> hasSearchText(String search) {
         return (root, query, criteriaBuilder) -> {
             if (!StringUtils.hasText(search)) return null;
             String likePattern = "%" + search.toLowerCase() + "%";

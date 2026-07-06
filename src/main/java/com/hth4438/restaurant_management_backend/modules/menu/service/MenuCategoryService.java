@@ -99,10 +99,10 @@ public class MenuCategoryService {
     public PageResponse<MenuCategoryResponse> getTrash(int page, int size, String search) {
         Pageable pageable = PageRequest.of(page - 1, size);
         Page<MenuCategory> trashPage = menuCategoryRepository.findTrashWithFilter(search, pageable);
-        List<MenuCategoryResponse> MenuCategoryResponses = trashPage.getContent()
+        List<MenuCategoryResponse> responses = trashPage.getContent()
                 .stream()
                 .map(menuCategoryMapper::toMenuCategoryResponse)
                 .toList();
-        return PageResponse.of(trashPage, MenuCategoryResponses);
+        return PageResponse.of(trashPage, responses);
     }
 }

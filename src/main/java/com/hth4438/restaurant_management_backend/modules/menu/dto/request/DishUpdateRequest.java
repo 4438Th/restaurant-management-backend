@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class MenuItemUpdateRequest {
+public class DishUpdateRequest {
     @NotBlank(message = "FIELD_REQUIRED")
     @Size(max = 100, message = "Item name cannot exceed 100 characters")
     String itemName;

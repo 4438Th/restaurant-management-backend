@@ -1,7 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.menu.repository;
 
 import com.hth4438.restaurant_management_backend.modules.menu.entity.MenuCategory;
-import com.hth4438.restaurant_management_backend.modules.menu.entity.MenuItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

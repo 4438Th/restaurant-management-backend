@@ -67,11 +67,11 @@ public class UserService {
         Specification<User> spec = Specification.where(UserSpecification.hasStatus(status))
                 .and(UserSpecification.hasSearchText(search));
         Page<User> userPage = userRepository.findAll(spec, pageable);
-        List<UserResponse> userResponses = userPage.getContent()
+        List<UserResponse> responses = userPage.getContent()
                 .stream()
                 .map(userMapper::toUserResponse)
                 .toList();
-        return PageResponse.of(userPage, userResponses);
+        return PageResponse.of(userPage, responses);
     }
 
     public UserResponse update(String id, UserUpdateRequest request) {
@@ -125,11 +125,11 @@ public class UserService {
     public PageResponse<UserResponse> getTrash(int page, int size, String search) {
         Pageable pageable = PageRequest.of(page - 1, size);
         Page<User> trashPage = userRepository.findTrashWithFilter(search, pageable);
-        List<UserResponse> userResponses = trashPage.getContent()
+        List<UserResponse> responses = trashPage.getContent()
                 .stream()
                 .map(userMapper::toUserResponse)
                 .toList();
-        return PageResponse.of(trashPage, userResponses);
+        return PageResponse.of(trashPage, responses);
     }
 
 
