@@ -12,5 +12,6 @@ public enum TableStatus {
     AVAILABLE,
     OCCUPIED,
     RESERVED,
-    MAINTENANCE
+    MAINTENANCE,
+    DELETED
 }

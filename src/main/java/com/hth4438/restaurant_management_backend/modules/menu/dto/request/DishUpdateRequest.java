@@ -17,22 +17,16 @@ import java.math.BigDecimal;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DishUpdateRequest {
-    @NotBlank(message = "FIELD_REQUIRED")
     @Size(max = 100, message = "Item name cannot exceed 100 characters")
     String itemName;
     @Size(max = 500, message = "Description cannot exceed 500 characters")
     String description;
-    @NotNull(message = "FIELD_REQUIRED")
     @DecimalMin(value = "0.0", inclusive = false, message = "Price must be greater than 0")
     BigDecimal price;
     String imageUrl;
-    @NotBlank(message = "FIELD_REQUIRED")
     @Size(max = 20, message = "Unit cannot exceed 20 characters")
     String unit;
-    @NotNull(message = "FIELD_REQUIRED")
     DishType type;
-    @NotNull(message = "FIELD_REQUIRED")
     DishStatus status;
-    @NotBlank(message = "FIELD_REQUIRED")
     String categoryId;
 }

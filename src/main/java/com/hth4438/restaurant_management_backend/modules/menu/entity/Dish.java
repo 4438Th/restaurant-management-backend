@@ -27,7 +27,7 @@ public class Dish extends AuditEntity {
     String id;
     @EqualsAndHashCode.Include
     @Column(nullable = false, unique = true)
-    String itemName;
+    String dishName;
     String description;
     @Column(nullable = false, precision = 38, scale = 2)
     BigDecimal price;

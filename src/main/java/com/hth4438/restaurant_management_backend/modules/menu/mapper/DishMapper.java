@@ -4,10 +4,7 @@ import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishCr
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.DishResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.entity.Dish;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
-import org.mapstruct.ReportingPolicy;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface DishMapper {
@@ -21,5 +18,6 @@ public interface DishMapper {
 
 
     @Mapping(target = "category.id", source = "categoryId")
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateDish(DishUpdateRequest request, @MappingTarget Dish dish);
 }

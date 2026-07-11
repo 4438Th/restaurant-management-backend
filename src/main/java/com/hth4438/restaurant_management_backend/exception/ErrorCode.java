@@ -65,8 +65,13 @@ public enum ErrorCode {
     MENU_CATEGORY_NOT_FOUND(6102, "Menu category not found or has been permanently deleted", HttpStatus.NOT_FOUND),
     MENU_CATEGORY_ALREADY_DELETED(6103, "Menu category has already been soft-deleted", HttpStatus.BAD_REQUEST),
     MENU_CATEGORY_NOT_DELETED(6104, "Menu category has not been deleted", HttpStatus.BAD_REQUEST),
-    MENU_CATEGORY_HAS_DISHES(6105, "Menu category has dishes", HttpStatus.BAD_REQUEST);
-
+    MENU_CATEGORY_HAS_DISHES(6105, "Menu category has dishes", HttpStatus.BAD_REQUEST),
+    //    Table (7000 - 7999)
+    TABLE_ALREADY_EXISTS(7001, "Table already registered in the system", HttpStatus.BAD_REQUEST),
+    TABLE_NOT_FOUND(7002, "Table not found or has been permanently deleted", HttpStatus.NOT_FOUND),
+    TABLE_ALREADY_DELETED(7003, "Table has already been soft-deleted", HttpStatus.BAD_REQUEST),
+    TABLE_NOT_DELETED(7004, "Table has not been deleted", HttpStatus.BAD_REQUEST),
+    ;
     int code;
     String message;
     HttpStatus statusCode;

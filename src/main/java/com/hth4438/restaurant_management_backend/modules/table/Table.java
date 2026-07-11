@@ -1,0 +1,45 @@
+package com.hth4438.restaurant_management_backend.modules.table;
+
+import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
+import com.hth4438.restaurant_management_backend.common.constant.business.TableType;
+import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.SQLRestriction;
+
+@Entity
+@jakarta.persistence.Table(name = "tables")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@SuperBuilder
+@FieldDefaults(level = AccessLevel.PRIVATE)
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+@SQLRestriction("deleted_at IS NULL")
+public class Table extends AuditEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    String id;
+
+    @EqualsAndHashCode.Include
+    @Column(nullable = false, unique = true)
+    String tableName;
+
+    @Column(nullable = false)
+    Integer capacity;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    TableType type;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    TableStatus status = TableStatus.AVAILABLE;
+
+    @Column(length = 100)
+    String area;
+}

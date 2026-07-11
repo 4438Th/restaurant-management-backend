@@ -41,7 +41,7 @@ public class DishService {
     MenuCategoryRepository categoryRepository;
 
     public DishResponse create(DishCreateRequest request) {
-        if (dishRepository.existsByItemName(request.getItemName()))
+        if (dishRepository.existsByDishName(request.getItemName()))
             throw new AppException(ErrorCode.MENU_ITEM_ALREADY_EXISTS);
         var dish = dishMapper.toDish(request);
         if (request.getCategoryId() != null && !request.getCategoryId().isBlank()) {

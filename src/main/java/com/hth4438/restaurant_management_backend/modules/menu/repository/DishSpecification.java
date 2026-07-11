@@ -16,7 +16,7 @@ public class DishSpecification {
             if (!StringUtils.hasText(search)) return null;
             String likePattern = "%" + search.toLowerCase() + "%";
             return criteriaBuilder.or(
-                    criteriaBuilder.like(criteriaBuilder.lower(root.get("itemName")), likePattern)
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("dishName")), likePattern)
             );
         };
     }

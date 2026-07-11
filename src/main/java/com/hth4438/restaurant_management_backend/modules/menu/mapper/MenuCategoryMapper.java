@@ -12,6 +12,7 @@ public interface MenuCategoryMapper {
 
     MenuCategoryResponse toMenuCategoryResponse(MenuCategory menuCategory);
 
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateMenuCategory(MenuCategoryUpdateRequest request, @MappingTarget MenuCategory menuCategory);
 
 

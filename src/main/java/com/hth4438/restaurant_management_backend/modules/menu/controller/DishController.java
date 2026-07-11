@@ -49,7 +49,7 @@ public class DishController {
     ApiResponse<String> delete(@PathVariable String id) {
         dishService.delete(id);
         return ApiResponse.<String>builder()
-                .result("Menu item has been deleted")
+                .result("Dish has been deleted")
                 .build();
     }
 
@@ -57,7 +57,7 @@ public class DishController {
     ApiResponse<String> restore(@PathVariable String id) {
         dishService.restore(id);
         return ApiResponse.<String>builder()
-                .result("Menu item has been restored")
+                .result("Dish has been restored")
                 .build();
     }
 
