@@ -41,8 +41,8 @@ public class DishService {
     MenuCategoryRepository categoryRepository;
 
     public DishResponse create(DishCreateRequest request) {
-        if (dishRepository.existsByDishName(request.getItemName()))
-            throw new AppException(ErrorCode.MENU_ITEM_ALREADY_EXISTS);
+        if (dishRepository.existsByDishName(request.getDishName()))
+            throw new AppException(ErrorCode.DISH_ALREADY_EXISTS);
         var dish = dishMapper.toDish(request);
         if (request.getCategoryId() != null && !request.getCategoryId().isBlank()) {
             var category = categoryRepository.findById(request.getCategoryId())
@@ -67,7 +67,7 @@ public class DishService {
 
     public DishResponse update(String id, DishUpdateRequest request) {
         Dish dish = dishRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.MENU_ITEM_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.DISH_NOT_FOUND));
         dishMapper.updateDish(request, dish);
         if (request.getCategoryId() != null && !request.getCategoryId().isBlank()) {
             var category = categoryRepository.findById(request.getCategoryId())
@@ -79,9 +79,9 @@ public class DishService {
 
     public void delete(String id) {
         Dish dish = dishRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.MENU_ITEM_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.DISH_NOT_FOUND));
         if (dish.getStatus() == DishStatus.DELETED)
-            throw new AppException(ErrorCode.MENU_ITEM_ALREADY_DELETED);
+            throw new AppException(ErrorCode.DISH_ALREADY_DELETED);
         dish.setStatus(DishStatus.DELETED);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String currentModifier = (authentication != null &&
@@ -96,9 +96,9 @@ public class DishService {
 
     public void restore(String id) {
         Dish dish = dishRepository.findByIdIncludeDeleted(id)
-                .orElseThrow(() -> new AppException(ErrorCode.MENU_ITEM_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.DISH_NOT_FOUND));
         if (dish.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.MENU_ITEM_NOT_DELETED);
+            throw new AppException(ErrorCode.DISH_NOT_DELETED);
         }
         dish.setDeletedAt(null);
         dish.setDeletedBy(null);

@@ -79,7 +79,7 @@ public class TableService {
         Table table = tableRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
         if (table.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.MENU_ITEM_NOT_DELETED);
+            throw new AppException(ErrorCode.DISH_NOT_DELETED);
         }
         table.setDeletedAt(null);
         table.setDeletedBy(null);

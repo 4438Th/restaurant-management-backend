@@ -17,15 +17,13 @@ public enum ErrorCode {
     DATABASE_CONNECTION_ERROR(1005, "Database service is temporarily unavailable. Please try again later.", HttpStatus.SERVICE_UNAVAILABLE),
 
     //    USER MANAGEMENT ERRORS (2000 - 2999)
-    //    IDENTIFIER (20xx)
     USER_ALREADY_EXISTS(2001, "Username already registered in the system", HttpStatus.BAD_REQUEST),
     USER_NOT_FOUND(2002, "User not found or has been permanently deleted", HttpStatus.NOT_FOUND),
     PHONE_ALREADY_EXISTS(2003, "Phone number already registered in the system", HttpStatus.BAD_REQUEST),
     EMAIL_ALREADY_EXISTS(2004, "Email already registered in the system", HttpStatus.BAD_REQUEST),
-    //    STATUS & ACTION (21xx)
-    USER_ALREADY_DELETED(2101, "User has already been soft-deleted", HttpStatus.BAD_REQUEST),
-    USER_NOT_DELETED(2102, "User is currently active and has not been deleted", HttpStatus.BAD_REQUEST),
-    USER_SYSTEM_PROTECTED(2103, "It is not possible to delete the system's account", HttpStatus.BAD_REQUEST),
+    USER_ALREADY_DELETED(2005, "User has already been soft-deleted", HttpStatus.BAD_REQUEST),
+    USER_NOT_DELETED(2006, "User is currently active and has not been deleted", HttpStatus.BAD_REQUEST),
+    USER_SYSTEM_PROTECTED(2007, "It is not possible to delete the system's account", HttpStatus.BAD_REQUEST),
 
     //    ROLE & PERMISSION ERRORS (3000 - 3999)
     PERMISSION_ALREADY_EXISTS(3001, "Permission name already exists", HttpStatus.BAD_REQUEST),
@@ -39,7 +37,7 @@ public enum ErrorCode {
     UNAUTHORIZED(4002, "You do not have permission to access this resource", HttpStatus.FORBIDDEN),
     BAD_CREDENTIALS(4003, "Username or password incorrect", HttpStatus.BAD_REQUEST), // Đã sửa từ 4001 -> 4003 để tránh trùng với UNAUTHENTICATED
 
-    //    TOKEN LIFE CYCLE (41xx) -> Đã sửa lỗi chính tả "CIRCLE" -> "CYCLE"
+    //    TOKEN LIFE CYCLE (41xx)
     TOKEN_INVALID(4101, "Token is invalid, malformed or has been blacklisted", HttpStatus.UNAUTHORIZED),
     TOKEN_EXPIRED(4102, "Access token has expired, please refresh token", HttpStatus.UNAUTHORIZED),
     REFRESH_TOKEN_EXPIRED(4103, "Refresh session has expired, please log in again", HttpStatus.UNAUTHORIZED),
@@ -53,13 +51,23 @@ public enum ErrorCode {
     PHONE_INVALID_FORMAT(5006, "Phone number must be exactly 10 digits", HttpStatus.BAD_REQUEST),
     DOB_INVALID_PAST(5007, "Date of birth must be a date in the past", HttpStatus.BAD_REQUEST),
     ROLES_CANNOT_BE_EMPTY(5008, "The account must be assigned at least one valid role", HttpStatus.BAD_REQUEST),
+    DESCRIPTION_INVALID_SIZE(5009, "Description cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
+    DISH_NAME_INVALID_SIZE(5010, "Dish name must be between {min} and {max} characters long", HttpStatus.BAD_REQUEST),
+    UNIT_INVALID_SIZE(5011, "Unit must be between {min} and {max} characters long", HttpStatus.BAD_REQUEST),
+    DISH_PRICE_NEGATIVE(5012, "Price cannot be negative", HttpStatus.BAD_REQUEST),
+    DISH_PRICE_TOO_HIGH(5013, "Price exceeds the maximum allowed limit (999,999,999)", HttpStatus.BAD_REQUEST),
+    MENU_CATEGORY_NAME_INVALID_SIZE(5014, "Menu category name must be between {min} and {max} characters long", HttpStatus.BAD_REQUEST),
+    TABLE_NAME_INVALID_SIZE(5015, "Table name must be between {min} and {max} characters long", HttpStatus.BAD_REQUEST),
+    TABLE_CAPACITY_NEGATIVE(5016, "Table capacity must be at least {value}", HttpStatus.BAD_REQUEST),
+    TABLE_CAPACITY_TOO_HIGH(5017, "Table capacity cannot exceed {value} people", HttpStatus.BAD_REQUEST),
+    TABLE_AREA_INVALID_SIZE(5018, "Area name cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
 
     //    MENU (6000 - 6999)
-    //    MENU_ITEM (60xx)
-    MENU_ITEM_ALREADY_EXISTS(6001, "Menu item already registered in the system", HttpStatus.BAD_REQUEST),
-    MENU_ITEM_NOT_FOUND(6002, "Menu item not found or has been permanently deleted", HttpStatus.NOT_FOUND),
-    MENU_ITEM_ALREADY_DELETED(6003, "Menu item has already been soft-deleted", HttpStatus.BAD_REQUEST),
-    MENU_ITEM_NOT_DELETED(6004, "Menu item has not been deleted", HttpStatus.BAD_REQUEST),
+    //    DISH (60xx)
+    DISH_ALREADY_EXISTS(6001, "Dish already registered in the system", HttpStatus.BAD_REQUEST),
+    DISH_NOT_FOUND(6002, "Dish not found or has been permanently deleted", HttpStatus.NOT_FOUND),
+    DISH_ALREADY_DELETED(6003, "Dish has already been soft-deleted", HttpStatus.BAD_REQUEST),
+    DISH_NOT_DELETED(6004, "Dish has not been deleted", HttpStatus.BAD_REQUEST),
     //    MENU_CATEGORY (61xx)
     MENU_CATEGORY_ALREADY_EXISTS(6101, "Menu category already registered in the system", HttpStatus.BAD_REQUEST),
     MENU_CATEGORY_NOT_FOUND(6102, "Menu category not found or has been permanently deleted", HttpStatus.NOT_FOUND),

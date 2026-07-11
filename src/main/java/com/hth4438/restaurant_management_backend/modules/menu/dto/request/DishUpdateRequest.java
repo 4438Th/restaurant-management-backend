@@ -2,10 +2,7 @@ package com.hth4438.restaurant_management_backend.modules.menu.dto.request;
 
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -17,14 +14,15 @@ import java.math.BigDecimal;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DishUpdateRequest {
-    @Size(max = 100, message = "Item name cannot exceed 100 characters")
+    @Size(min = 2, max = 100, message = "DISH_NAME_INVALID_SIZE")
     String itemName;
-    @Size(max = 500, message = "Description cannot exceed 500 characters")
+    @Size(max = 500, message = "DESCRIPTION_INVALID_SIZE")
     String description;
-    @DecimalMin(value = "0.0", inclusive = false, message = "Price must be greater than 0")
+    @DecimalMin(value = "0.0", inclusive = false, message = "DISH_PRICE_NEGATIVE")
+    @DecimalMax(value = "999999999.0", message = "Price is too high")
     BigDecimal price;
     String imageUrl;
-    @Size(max = 20, message = "Unit cannot exceed 20 characters")
+    @Size(min = 1, max = 20, message = "UNIT_INVALID_SIZE")
     String unit;
     DishType type;
     DishStatus status;

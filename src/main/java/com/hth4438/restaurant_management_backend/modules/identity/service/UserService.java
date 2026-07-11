@@ -86,7 +86,6 @@ public class UserService {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
         var newRoles = fetchRoles(request.getRoles());
         user.setRoles(newRoles);
-        user.setUpdatedAt(Instant.now());
         return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 

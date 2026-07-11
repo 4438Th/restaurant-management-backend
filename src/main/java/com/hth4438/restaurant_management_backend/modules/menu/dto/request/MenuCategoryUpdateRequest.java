@@ -13,11 +13,9 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class MenuCategoryUpdateRequest {
-    @NotBlank(message = "FIELD_REQUIRED")
-    @Size(max = 100, message = "Category name cannot exceed 100 characters")
+    @Size(min = 2, max = 100, message = "MENU_CATEGORY_NAME_INVALID_SIZE")
     String categoryName;
-    @Size(max = 500, message = "Description cannot exceed 500 characters")
+    @Size(max = 500, message = "DESCRIPTION_INVALID_SIZE")
     String description;
-    @NotNull(message = "FIELD_REQUIRED")
     MenuCategoryStatus status;
 }

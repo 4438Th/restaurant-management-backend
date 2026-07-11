@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
-import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -39,6 +38,7 @@ public class GlobalException {
                         .message(errorCode.getMessage())
                         .build());
     }
+
     @ExceptionHandler(value = HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse> handlingHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
         ErrorCode errorCode = ErrorCode.INVALID_ARGUMENT;
@@ -61,34 +61,40 @@ public class GlobalException {
                         .build()
                 );
     }
+
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     ResponseEntity<ApiResponse> handlingValidation(MethodArgumentNotValidException exception) {
-        FieldError fieldError = exception.getFieldError();
-        String enumKey = (fieldError != null) ? fieldError.getDefaultMessage() : "INVALID_KEY";
-
-        ErrorCode errorCode = ErrorCode.INVALID_KEY;
-        Map<String, Object> attributes = null;
-
-        try {
-            errorCode = ErrorCode.valueOf(enumKey);
-
-            var constraintViolation = exception.getBindingResult()
-                    .getAllErrors().getFirst().unwrap(ConstraintViolation.class);
-
-            attributes = constraintViolation.getConstraintDescriptor().getAttributes();
-        } catch (Exception e) {
-            log.error("Validation Exception parsing failed: ", e);
-        }
-
-        String finalMessage = Objects.nonNull(attributes)
-                ? mapAttribute(errorCode.getMessage(), attributes)
-                : errorCode.getMessage();
+        java.util.List<Map<String, String>> errorDetails = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .map(fieldError -> {
+                    String enumKey = fieldError.getDefaultMessage();
+                    ErrorCode errorCode = ErrorCode.INVALID_KEY;
+                    Map<String, Object> attributes = null;
+                    try {
+                        errorCode = ErrorCode.valueOf(enumKey);
+                        var constraintViolation = fieldError.unwrap(ConstraintViolation.class);
+                        attributes = constraintViolation.getConstraintDescriptor().getAttributes();
+                    } catch (Exception e) {
+                        log.warn("Validation EnumKey [{}] not found in ErrorCode, fallback to default.", enumKey);
+                    }
+                    String finalMessage = Objects.nonNull(attributes)
+                            ? mapAttribute(errorCode.getMessage(), attributes)
+                            : (enumKey != null ? enumKey : "Invalid value");
+                    return Map.of(
+                            "field", fieldError.getField(),
+                            "message", finalMessage
+                    );
+                })
+                .collect(java.util.stream.Collectors.toList());
+        ErrorCode mainErrorCode = ErrorCode.INVALID_ARGUMENT;
 
         return ResponseEntity
-                .status(errorCode.getStatusCode())
+                .status(mainErrorCode.getStatusCode())
                 .body(ApiResponse.builder()
-                        .code(errorCode.getCode())
-                        .message(finalMessage)
+                        .code(mainErrorCode.getCode())
+                        .message(mainErrorCode.getMessage())
+                        .result(errorDetails)
                         .build()
                 );
     }
