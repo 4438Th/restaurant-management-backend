@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.menu.service;
 
-import com.hth4438.restaurant_management_backend.common.constant.business.MenuItemStatus;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
@@ -43,13 +43,13 @@ public class DishService {
     public DishResponse create(DishCreateRequest request) {
         if (dishRepository.existsByItemName(request.getItemName()))
             throw new AppException(ErrorCode.MENU_ITEM_ALREADY_EXISTS);
-        var menuItem = dishMapper.toMenuItem(request);
+        var dish = dishMapper.toDish(request);
         if (request.getCategoryId() != null && !request.getCategoryId().isBlank()) {
             var category = categoryRepository.findById(request.getCategoryId())
                     .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
-            menuItem.setCategory(category);
+            dish.setCategory(category);
         }
-        return dishMapper.toMenuItemResponse(dishRepository.save(menuItem));
+        return dishMapper.toDishResponse(dishRepository.save(dish));
     }
 
     @Transactional(readOnly = true)
@@ -60,51 +60,50 @@ public class DishService {
         Page<Dish> dishPage = dishRepository.findAll(spec, pageable);
         List<DishResponse> responses = dishPage.getContent()
                 .stream()
-                .map(dishMapper::toMenuItemResponse)
+                .map(dishMapper::toDishResponse)
                 .toList();
         return PageResponse.of(dishPage, responses);
     }
 
     public DishResponse update(String id, DishUpdateRequest request) {
-        Dish menuItem = dishRepository.findById(id)
+        Dish dish = dishRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.MENU_ITEM_NOT_FOUND));
-        dishMapper.updateMenuItem(request, menuItem);
+        dishMapper.updateDish(request, dish);
         if (request.getCategoryId() != null && !request.getCategoryId().isBlank()) {
             var category = categoryRepository.findById(request.getCategoryId())
                     .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
-            menuItem.setCategory(category);
+            dish.setCategory(category);
         }
-        menuItem.setUpdatedAt(Instant.now());
-        return dishMapper.toMenuItemResponse(dishRepository.saveAndFlush(menuItem));
+        return dishMapper.toDishResponse(dishRepository.saveAndFlush(dish));
     }
 
     public void delete(String id) {
-        Dish menuItem = dishRepository.findById(id)
+        Dish dish = dishRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.MENU_ITEM_NOT_FOUND));
-        if (menuItem.getStatus() == MenuItemStatus.DELETED)
+        if (dish.getStatus() == DishStatus.DELETED)
             throw new AppException(ErrorCode.MENU_ITEM_ALREADY_DELETED);
-        menuItem.setStatus(MenuItemStatus.DELETED);
+        dish.setStatus(DishStatus.DELETED);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String currentModifier = (authentication != null &&
                 authentication.isAuthenticated() &&
                 !(authentication instanceof AnonymousAuthenticationToken))
                 ? authentication.getName()
                 : "ANONYMOUS";
-        menuItem.setDeletedBy(currentModifier);
-        menuItem.setDeletedAt(Instant.now());
-        dishRepository.saveAndFlush(menuItem);
+        dish.setDeletedBy(currentModifier);
+        dish.setDeletedAt(Instant.now());
+        dishRepository.saveAndFlush(dish);
     }
 
     public void restore(String id) {
-        Dish menuItem = dishRepository.findByIdIncludeDeleted(id)
+        Dish dish = dishRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.MENU_ITEM_NOT_FOUND));
-        if (menuItem.getDeletedAt() == null) {
+        if (dish.getDeletedAt() == null) {
             throw new AppException(ErrorCode.MENU_ITEM_NOT_DELETED);
         }
-        menuItem.setDeletedAt(null);
-        menuItem.setDeletedBy(null);
-        menuItem.setStatus(MenuItemStatus.ARCHIVED);
-        dishRepository.saveAndFlush(menuItem);
+        dish.setDeletedAt(null);
+        dish.setDeletedBy(null);
+        dish.setStatus(DishStatus.ARCHIVED);
+        dishRepository.saveAndFlush(dish);
     }
 
     @Transactional(readOnly = true)
@@ -113,7 +112,7 @@ public class DishService {
         Page<Dish> trashPage = dishRepository.findTrashWithFilter(search, pageable);
         List<DishResponse> responses = trashPage.getContent()
                 .stream()
-                .map(dishMapper::toMenuItemResponse)
+                .map(dishMapper::toDishResponse)
                 .toList();
         return PageResponse.of(trashPage, responses);
     }

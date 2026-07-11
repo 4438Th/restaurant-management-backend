@@ -62,15 +62,17 @@ public class MenuCategoryService {
         MenuCategory menuCategory = menuCategoryRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
         menuCategoryMapper.updateMenuCategory(request, menuCategory);
-        menuCategory.setUpdatedAt(Instant.now());
         return menuCategoryMapper.toMenuCategoryResponse(menuCategoryRepository.saveAndFlush(menuCategory));
     }
 
     public void delete(String id) {
         MenuCategory menuCategory = menuCategoryRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.MENU_ITEM_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
         if (menuCategory.getStatus() == MenuCategoryStatus.DELETED)
-            throw new AppException(ErrorCode.MENU_ITEM_ALREADY_DELETED);
+            throw new AppException(ErrorCode.MENU_CATEGORY_ALREADY_DELETED);
+        if (menuCategory.getDishes() != null && !menuCategory.getDishes().isEmpty()) {
+            throw new AppException(ErrorCode.MENU_CATEGORY_HAS_DISHES);
+        }
         menuCategory.setStatus(MenuCategoryStatus.DELETED);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String currentModifier = (authentication != null &&
@@ -85,9 +87,9 @@ public class MenuCategoryService {
 
     public void restore(String id) {
         MenuCategory menuCategory = menuCategoryRepository.findByIdIncludeDeleted(id)
-                .orElseThrow(() -> new AppException(ErrorCode.MENU_ITEM_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
         if (menuCategory.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.MENU_ITEM_NOT_DELETED);
+            throw new AppException(ErrorCode.MENU_CATEGORY_NOT_DELETED);
         }
         menuCategory.setDeletedAt(null);
         menuCategory.setDeletedBy(null);

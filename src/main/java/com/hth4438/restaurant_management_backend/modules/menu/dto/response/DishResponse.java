@@ -1,11 +1,12 @@
 package com.hth4438.restaurant_management_backend.modules.menu.dto.response;
 
-import com.hth4438.restaurant_management_backend.common.constant.business.MenuItemStatus;
-import com.hth4438.restaurant_management_backend.common.constant.business.MenuItemType;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -19,7 +20,11 @@ public class DishResponse {
     BigDecimal price;
     String imageUrl;
     String unit;
-    MenuItemStatus status;
-    MenuItemType type;
+    DishStatus status;
+    DishType type;
     MenuCategoryInfo category;
+    Instant createdAt;
+    String createdBy;
+    Instant updatedAt;
+    String updatedBy;
 }

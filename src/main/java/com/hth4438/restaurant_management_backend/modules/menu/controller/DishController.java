@@ -20,7 +20,7 @@ public class DishController {
     DishService dishService;
 
     @PostMapping
-    ApiResponse<DishResponse> create(@RequestBody DishCreateRequest request) {
+    ApiResponse<DishResponse> create(@Valid @RequestBody DishCreateRequest request) {
         return ApiResponse.<DishResponse>builder()
                 .result(dishService.create(request))
                 .build();

@@ -20,7 +20,7 @@ public class MenuCategoryController {
     MenuCategoryService menuCategoryService;
 
     @PostMapping
-    ApiResponse<MenuCategoryResponse> create(@RequestBody MenuCategoryCreateRequest request) {
+    ApiResponse<MenuCategoryResponse> create(@Valid @RequestBody MenuCategoryCreateRequest request) {
         return ApiResponse.<MenuCategoryResponse>builder()
                 .result(menuCategoryService.create(request))
                 .build();

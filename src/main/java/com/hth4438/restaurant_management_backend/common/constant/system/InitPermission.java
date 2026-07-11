@@ -9,13 +9,13 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum InitPermission {
-    CREATE_USER("CREATE_USER", "Permission to create new system users"),
-    UPDATE_USER("UPDATE_USER", "Permission to update user profiles"),
-    VIEW_USER("VIEW_USER", "Permission to view user details"),
-    DELETE_USER("DELETE_USER", "Permission to soft-delete users"),
-    MANAGE_ROLES("MANAGE_ROLES", "Permission to manage system roles and permissions"),
-    CREATE_ORDER("CREATE_ORDER", "Permission to create restaurant orders"),
-    MANAGE_MENU("MANAGE_MENU", "Permission to manage dishes, drinks, and categories");
+    CREATE_USER("CREATE_USER", "Quyền tạo tài khoản nhân viên mới"),
+    UPDATE_USER("UPDATE_USER", "Quyền cập nhật thông tin nhân viên"),
+    VIEW_USER("VIEW_USER", "Quyền xem thông tin chi tiết nhân viên"),
+    DELETE_USER("DELETE_USER", "Quyền tạm dừng hoạt động nhân viên"),
+    MANAGE_ROLES("MANAGE_ROLES", "Quyền quản lý vai trò và phân quyền hệ thống"),
+    CREATE_ORDER("CREATE_ORDER", "Quyền tạo và gọi món tại bàn"),
+    MANAGE_MENU("MANAGE_MENU", "Quyền quản lý món ăn, đồ uống và danh mục");
 
     String name;
     String description;

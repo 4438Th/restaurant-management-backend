@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.menu.dto.request;
 
-import com.hth4438.restaurant_management_backend.common.constant.business.MenuItemStatus;
-import com.hth4438.restaurant_management_backend.common.constant.business.MenuItemType;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -30,9 +30,9 @@ public class DishUpdateRequest {
     @Size(max = 20, message = "Unit cannot exceed 20 characters")
     String unit;
     @NotNull(message = "FIELD_REQUIRED")
-    MenuItemType type;
+    DishType type;
     @NotNull(message = "FIELD_REQUIRED")
-    MenuItemStatus status;
-//    @NotBlank(message = "FIELD_REQUIRED")
+    DishStatus status;
+    @NotBlank(message = "FIELD_REQUIRED")
     String categoryId;
 }

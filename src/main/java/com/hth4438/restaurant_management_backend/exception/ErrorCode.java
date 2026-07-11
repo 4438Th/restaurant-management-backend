@@ -15,6 +15,7 @@ public enum ErrorCode {
     INVALID_KEY(1002, "Invalid error key configuration", HttpStatus.BAD_REQUEST),
     INVALID_ARGUMENT(1003, "Invalid request payload format or validation failed", HttpStatus.BAD_REQUEST),
     DATABASE_CONNECTION_ERROR(1005, "Database service is temporarily unavailable. Please try again later.", HttpStatus.SERVICE_UNAVAILABLE),
+
     //    USER MANAGEMENT ERRORS (2000 - 2999)
     //    IDENTIFIER (20xx)
     USER_ALREADY_EXISTS(2001, "Username already registered in the system", HttpStatus.BAD_REQUEST),
@@ -25,20 +26,24 @@ public enum ErrorCode {
     USER_ALREADY_DELETED(2101, "User has already been soft-deleted", HttpStatus.BAD_REQUEST),
     USER_NOT_DELETED(2102, "User is currently active and has not been deleted", HttpStatus.BAD_REQUEST),
     USER_SYSTEM_PROTECTED(2103, "It is not possible to delete the system's account", HttpStatus.BAD_REQUEST),
+
     //    ROLE & PERMISSION ERRORS (3000 - 3999)
     PERMISSION_ALREADY_EXISTS(3001, "Permission name already exists", HttpStatus.BAD_REQUEST),
     PERMISSION_NOT_FOUND(3002, "Requested permission does not exist", HttpStatus.NOT_FOUND),
     ROLE_ALREADY_EXISTS(3003, "Role name already exists", HttpStatus.BAD_REQUEST),
     ROLE_NOT_FOUND(3004, "Requested role does not exist", HttpStatus.NOT_FOUND),
+
     //    AUTHENTICATION & SECURITY ERRORS (4000 - 4999)
     //    AUTHENTICATION (40xx)
     UNAUTHENTICATED(4001, "Authentication is required to access this resource", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(4002, "You do not have permission to access this resource", HttpStatus.FORBIDDEN),
-    BAD_CREDENTIALS(4001, "Username or password incorrect", HttpStatus.BAD_REQUEST),
-    //    TOKEN LIFE CIRCLE (41xx)
+    BAD_CREDENTIALS(4003, "Username or password incorrect", HttpStatus.BAD_REQUEST), // Đã sửa từ 4001 -> 4003 để tránh trùng với UNAUTHENTICATED
+
+    //    TOKEN LIFE CYCLE (41xx) -> Đã sửa lỗi chính tả "CIRCLE" -> "CYCLE"
     TOKEN_INVALID(4101, "Token is invalid, malformed or has been blacklisted", HttpStatus.UNAUTHORIZED),
     TOKEN_EXPIRED(4102, "Access token has expired, please refresh token", HttpStatus.UNAUTHORIZED),
     REFRESH_TOKEN_EXPIRED(4103, "Refresh session has expired, please log in again", HttpStatus.UNAUTHORIZED),
+
     //    VALIDATION ERRORS (5000 - 5999)
     FIELD_REQUIRED(5001, "This field is required", HttpStatus.BAD_REQUEST),
     USERNAME_INVALID_SIZE(5002, "Username must be between {min} and {max} characters long", HttpStatus.BAD_REQUEST),
@@ -48,6 +53,7 @@ public enum ErrorCode {
     PHONE_INVALID_FORMAT(5006, "Phone number must be exactly 10 digits", HttpStatus.BAD_REQUEST),
     DOB_INVALID_PAST(5007, "Date of birth must be a date in the past", HttpStatus.BAD_REQUEST),
     ROLES_CANNOT_BE_EMPTY(5008, "The account must be assigned at least one valid role", HttpStatus.BAD_REQUEST),
+
     //    MENU (6000 - 6999)
     //    MENU_ITEM (60xx)
     MENU_ITEM_ALREADY_EXISTS(6001, "Menu item already registered in the system", HttpStatus.BAD_REQUEST),
@@ -59,7 +65,8 @@ public enum ErrorCode {
     MENU_CATEGORY_NOT_FOUND(6102, "Menu category not found or has been permanently deleted", HttpStatus.NOT_FOUND),
     MENU_CATEGORY_ALREADY_DELETED(6103, "Menu category has already been soft-deleted", HttpStatus.BAD_REQUEST),
     MENU_CATEGORY_NOT_DELETED(6104, "Menu category has not been deleted", HttpStatus.BAD_REQUEST),
-    ;
+    MENU_CATEGORY_HAS_DISHES(6105, "Menu category has dishes", HttpStatus.BAD_REQUEST);
+
     int code;
     String message;
     HttpStatus statusCode;

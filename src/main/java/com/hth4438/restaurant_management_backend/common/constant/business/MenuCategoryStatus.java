@@ -9,11 +9,8 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum MenuCategoryStatus {
-    DRAFT("DRAFT", "Category is under configuration and hidden from the menu"),
-    ACTIVE("ACTIVE", "Category and its items are visible and available for ordering"),
-    INACTIVE("INACTIVE", "Category is temporarily disabled, hiding all its containing items"),
-    DELETED("DELETED", "Menu category is deleted");
-    ;
-    String status;
-    String description;
+    DRAFT,
+    ACTIVE,
+    INACTIVE,
+    DELETED
 }

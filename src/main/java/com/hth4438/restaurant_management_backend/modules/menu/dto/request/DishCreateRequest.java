@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.menu.dto.request;
 
-import com.hth4438.restaurant_management_backend.common.constant.business.MenuItemType;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -30,7 +30,7 @@ public class DishCreateRequest {
     @Size(max = 20, message = "Unit cannot exceed 20 characters")
     String unit;
     @NotNull(message = "FIELD_REQUIRED")
-    MenuItemType type;
+    DishType type;
     @NotBlank(message = "FIELD_REQUIRED")
     String categoryId;
 }

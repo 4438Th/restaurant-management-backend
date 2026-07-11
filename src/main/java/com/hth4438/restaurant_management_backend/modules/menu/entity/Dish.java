@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.menu.entity;
 
-import com.hth4438.restaurant_management_backend.common.constant.business.MenuItemStatus;
-import com.hth4438.restaurant_management_backend.common.constant.business.MenuItemType;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,6 +12,7 @@ import org.hibernate.annotations.SQLRestriction;
 import java.math.BigDecimal;
 
 @Entity
+@Table(name = "dishes")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -35,10 +36,10 @@ public class Dish extends AuditEntity {
     String unit;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    MenuItemType type;
+    DishType type;
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    MenuItemStatus status = MenuItemStatus.ARCHIVED;
+    DishStatus status = DishStatus.ARCHIVED;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     MenuCategory category;

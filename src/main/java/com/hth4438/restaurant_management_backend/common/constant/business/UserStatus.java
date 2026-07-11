@@ -9,11 +9,8 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum UserStatus {
-    PENDING("PENDING","Awaiting activation"),
-    ACTIVE("ACTIVE", "Account is active"),
-    INACTIVE("INACTIVE", "Account is deactivated"),
-    DELETED("DELETED", "Account is deleted"),
-    ;
-    String status;
-    String description;
+    PENDING,
+    ACTIVE,
+    INACTIVE,
+    DELETED
 }
