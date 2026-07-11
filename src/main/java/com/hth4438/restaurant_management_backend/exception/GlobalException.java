@@ -42,11 +42,12 @@ public class GlobalException {
     @ExceptionHandler(value = HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse> handlingHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
         ErrorCode errorCode = ErrorCode.INVALID_ARGUMENT;
+
         return ResponseEntity
                 .status(errorCode.getStatusCode())
                 .body(ApiResponse.builder()
                         .code(errorCode.getCode())
-                        .message("Invalid data format. Please double check the data or date structure (dd/MM/yyyy).")
+                        .message(errorCode.getMessage())
                         .build()
                 );
     }

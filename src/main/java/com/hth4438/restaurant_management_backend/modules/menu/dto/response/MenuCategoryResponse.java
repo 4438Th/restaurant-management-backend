@@ -20,4 +20,6 @@ public class MenuCategoryResponse {
     String createdBy;
     Instant updatedAt;
     String updatedBy;
+    Instant deletedAt;
+    String deletedBy;
 }

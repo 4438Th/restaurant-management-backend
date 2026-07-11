@@ -24,23 +24,24 @@ import java.util.Set;
 @SQLRestriction("deleted_at IS NULL")
 public class User extends AuditEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    String id;
-
+    @Builder.Default
     @EqualsAndHashCode.Include
+    String id = java.util.UUID.randomUUID().toString();
     @Column(unique = true, nullable = false)
     String username;
-
+    @Column(nullable = false)
     String password;
+    @Column(nullable = false)
     String fullName;
+    @Column(nullable = false, unique = true, length = 15)
     String phoneNumber;
+    @Column(unique = true)
     String email;
     LocalDate dob;
-
     @Builder.Default
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     UserStatus status = UserStatus.PENDING;
-
     @ManyToMany
     @Builder.Default
     Set<Role> roles = new HashSet<>();

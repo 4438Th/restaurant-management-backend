@@ -21,10 +21,10 @@ import org.hibernate.annotations.SQLRestriction;
 @SQLRestriction("deleted_at IS NULL")
 public class Table extends AuditEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    String id;
-
+    @Builder.Default
     @EqualsAndHashCode.Include
+    String id = java.util.UUID.randomUUID().toString();
+
     @Column(nullable = false, unique = true)
     String tableName;
 

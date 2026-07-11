@@ -27,4 +27,6 @@ public class DishResponse {
     String createdBy;
     Instant updatedAt;
     String updatedBy;
+    Instant deletedAt;
+    String deletedBy;
 }

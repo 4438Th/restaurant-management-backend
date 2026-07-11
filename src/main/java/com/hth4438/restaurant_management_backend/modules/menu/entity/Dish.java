@@ -23,9 +23,9 @@ import java.math.BigDecimal;
 @SQLRestriction("deleted_at IS NULL")
 public class Dish extends AuditEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    String id;
+    @Builder.Default
     @EqualsAndHashCode.Include
+    String id = java.util.UUID.randomUUID().toString();
     @Column(nullable = false, unique = true)
     String dishName;
     String description;

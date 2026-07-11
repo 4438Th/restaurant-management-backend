@@ -61,7 +61,9 @@ public enum ErrorCode {
     TABLE_CAPACITY_NEGATIVE(5016, "Table capacity must be at least {value}", HttpStatus.BAD_REQUEST),
     TABLE_CAPACITY_TOO_HIGH(5017, "Table capacity cannot exceed {value} people", HttpStatus.BAD_REQUEST),
     TABLE_AREA_INVALID_SIZE(5018, "Area name cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
-
+    RESERVATION_TIME_INVALID(5019,"Reservation time invalid", HttpStatus.BAD_REQUEST),
+    GUEST_COUNT_INVALID(5020,"Reservations must be at least {min} or more guests.", HttpStatus.BAD_REQUEST),
+    NOTE_INVALID_SIZE(5021, "Note cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
     //    MENU (6000 - 6999)
     //    DISH (60xx)
     DISH_ALREADY_EXISTS(6001, "Dish already registered in the system", HttpStatus.BAD_REQUEST),
@@ -79,6 +81,12 @@ public enum ErrorCode {
     TABLE_NOT_FOUND(7002, "Table not found or has been permanently deleted", HttpStatus.NOT_FOUND),
     TABLE_ALREADY_DELETED(7003, "Table has already been soft-deleted", HttpStatus.BAD_REQUEST),
     TABLE_NOT_DELETED(7004, "Table has not been deleted", HttpStatus.BAD_REQUEST),
+    //    Table reservation (8000 - 8999)
+    RESERVATION_ALREADY_EXISTS(7001, "Table reservation already registered in the system", HttpStatus.BAD_REQUEST),
+    RESERVATION_NOT_FOUND(7002, "Table reservation not found or has been permanently deleted", HttpStatus.NOT_FOUND),
+    RESERVATION_ALREADY_DELETED(7003, "Table reservation has already been soft-deleted", HttpStatus.BAD_REQUEST),
+    RESERVATION_NOT_DELETED(7004, "Table reservation has not been deleted", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_DUPLICATED(7005, "This table has already been reserved for the requested time period", HttpStatus.BAD_REQUEST),
     ;
     int code;
     String message;

@@ -23,20 +23,16 @@ import java.util.List;
 @SQLRestriction("deleted_at IS NULL")
 public class MenuCategory extends AuditEntity {
     @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    String id;
-
-    @Column(unique = true, nullable = false)
+    @Builder.Default
     @EqualsAndHashCode.Include
+    String id = java.util.UUID.randomUUID().toString();
+    @Column(unique = true, nullable = false)
     String categoryName;
-
     String description;
-
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     MenuCategoryStatus status = MenuCategoryStatus.DRAFT;
-
     @Builder.Default
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     List<Dish> dishes = new ArrayList<>();
