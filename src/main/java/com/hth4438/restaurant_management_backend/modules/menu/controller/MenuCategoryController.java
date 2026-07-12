@@ -4,6 +4,7 @@ import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
 import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.menu.dto.response.MenuCategoryAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.MenuCategoryResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.service.MenuCategoryService;
 import jakarta.validation.Valid;
@@ -11,6 +12,8 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -69,6 +72,13 @@ public class MenuCategoryController {
     ) {
         return ApiResponse.<PageResponse<MenuCategoryResponse>>builder()
                 .result(menuCategoryService.getTrash(page, size, search))
+                .build();
+    }
+
+    @GetMapping("/analytics")
+    public ApiResponse<List<MenuCategoryAnalyticsResponse>> getAnalytics() {
+        return ApiResponse.<List<MenuCategoryAnalyticsResponse>>builder()
+                .result(menuCategoryService.getAnalytics())
                 .build();
     }
 }

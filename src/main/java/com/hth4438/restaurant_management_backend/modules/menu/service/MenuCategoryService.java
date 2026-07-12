@@ -6,11 +6,13 @@ import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.menu.dto.response.MenuCategoryAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.MenuCategoryResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.entity.MenuCategory;
 import com.hth4438.restaurant_management_backend.modules.menu.mapper.MenuCategoryMapper;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategoryRepository;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategorySpecification;
+import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategorySummaryProjection;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -106,5 +108,18 @@ public class MenuCategoryService {
                 .map(menuCategoryMapper::toMenuCategoryResponse)
                 .toList();
         return PageResponse.of(trashPage, responses);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MenuCategoryAnalyticsResponse> getAnalytics() {
+        List<MenuCategorySummaryProjection> projections = menuCategoryRepository.getMenuCategoryAnalytics();
+
+        return projections.stream()
+                .map(p -> MenuCategoryAnalyticsResponse.builder()
+                        .categoryId(p.getCategoryId())
+                        .categoryName(p.getCategoryName())
+                        .totalDishes(p.getTotalDishes())
+                        .build())
+                .toList();
     }
 }
