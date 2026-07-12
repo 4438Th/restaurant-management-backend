@@ -31,10 +31,11 @@ public class UserController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search,
-            @RequestParam(value = "status", required = false) String status
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "role", required = false) String role
     ) {
         return ApiResponse.<PageResponse<UserResponse>>builder()
-                .result(userService.getAll(page, size, search, status))
+                .result(userService.getAll(page, size, search, status,role))
                 .build();
     }
 

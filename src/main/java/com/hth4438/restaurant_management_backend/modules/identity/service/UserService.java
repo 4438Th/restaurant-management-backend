@@ -62,10 +62,11 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> getAll(int page, int size, String search, String status) {
+    public PageResponse<UserResponse> getAll(int page, int size, String search, String status, String role) {
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
         Specification<User> spec = Specification.where(UserSpecification.hasStatus(status))
-                .and(UserSpecification.hasSearchText(search));
+                .and(UserSpecification.hasSearchText(search))
+                .and(UserSpecification.hasRole(role));
         Page<User> userPage = userRepository.findAll(spec, pageable);
         List<UserResponse> responses = userPage.getContent()
                 .stream()
