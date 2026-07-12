@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DishUpdateRequest {
     @Size(min = 2, max = 100, message = "DISH_NAME_INVALID_SIZE")
-    String itemName;
+    String dishName;
     @Size(max = 500, message = "DESCRIPTION_INVALID_SIZE")
     String description;
     @DecimalMin(value = "0.0", inclusive = false, message = "DISH_PRICE_NEGATIVE")

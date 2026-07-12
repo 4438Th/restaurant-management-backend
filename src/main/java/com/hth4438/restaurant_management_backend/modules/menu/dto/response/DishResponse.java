@@ -15,7 +15,7 @@ import java.time.Instant;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class DishResponse {
     String id;
-    String itemName;
+    String dishName;
     String description;
     BigDecimal price;
     String imageUrl;
