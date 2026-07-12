@@ -4,6 +4,7 @@ import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
 import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.menu.dto.response.DishAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.DishResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.service.DishService;
 import jakarta.validation.Valid;
@@ -31,10 +32,12 @@ public class DishController {
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search,
-            @RequestParam(value = "status", required = false) String status
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "type", required = false) String type,
+            @RequestParam(value = "categoryId", required = false) String categoryId
     ) {
         return ApiResponse.<PageResponse<DishResponse>>builder()
-                .result(dishService.getAll(page, size, search, status))
+                .result(dishService.getAll(page, size, search, status, type, categoryId))
                 .build();
     }
 
@@ -69,6 +72,12 @@ public class DishController {
     ) {
         return ApiResponse.<PageResponse<DishResponse>>builder()
                 .result(dishService.getTrash(page, size, search))
+                .build();
+    }
+    @GetMapping("/analytics")
+    public ApiResponse<DishAnalyticsResponse> getAnalytics() {
+        return ApiResponse.<DishAnalyticsResponse>builder()
+                .result(dishService.getAnalytics())
                 .build();
     }
 }

@@ -1,16 +1,19 @@
 package com.hth4438.restaurant_management_backend.modules.menu.service;
 
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
 import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.menu.dto.response.DishAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.DishResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.entity.Dish;
 import com.hth4438.restaurant_management_backend.modules.menu.mapper.DishMapper;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.DishRepository;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.DishSpecification;
+import com.hth4438.restaurant_management_backend.modules.menu.repository.DishSummaryProjection;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategoryRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -53,10 +57,12 @@ public class DishService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<DishResponse> getAll(int page, int size, String search, String status) {
+    public PageResponse<DishResponse> getAll(int page, int size, String search, String status, String type, String categoryId) {
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
         Specification<Dish> spec = Specification.where(DishSpecification.hasStatus(status))
-                .and(DishSpecification.hasSearchText(search));
+                .and(DishSpecification.hasSearchText(search))
+                .and(DishSpecification.hasType(type))
+                .and(DishSpecification.hasCategoryId(categoryId));
         Page<Dish> dishPage = dishRepository.findAll(spec, pageable);
         List<DishResponse> responses = dishPage.getContent()
                 .stream()
@@ -115,5 +121,27 @@ public class DishService {
                 .map(dishMapper::toDishResponse)
                 .toList();
         return PageResponse.of(trashPage, responses);
+    }
+
+    @Transactional(readOnly = true)
+    public DishAnalyticsResponse getAnalytics() {
+        DishSummaryProjection projection = dishRepository.getDishSummaryAnalytics();
+        Map<DishStatus, Long> statusMap = Map.of(
+                DishStatus.AVAILABLE, projection.getAvailableCount(),
+                DishStatus.ARCHIVED, projection.getArchivedCount(),
+                DishStatus.OUT_OF_STOCK, projection.getOutOfStockCount(),
+                DishStatus.DISCONTINUED, projection.getDiscontinuedCount(),
+                DishStatus.DELETED, projection.getDeletedCount()
+        );
+        Map<DishType, Long> typeMap = Map.of(
+                DishType.FOOD, projection.getFoodCount(),
+                DishType.BEVERAGE, projection.getBeverageCount(),
+                DishType.OTHER, projection.getOtherCount()
+        );
+        return DishAnalyticsResponse.builder()
+                .totalDishes(projection.getTotalCount())
+                .totalByStatus(statusMap)
+                .totalByType(typeMap)
+                .build();
     }
 }
