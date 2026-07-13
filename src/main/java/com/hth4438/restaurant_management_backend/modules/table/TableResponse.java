@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.table;
 
+import com.hth4438.restaurant_management_backend.common.constant.business.TableArea;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableType;
 import lombok.*;
@@ -18,9 +19,11 @@ public class TableResponse {
     Integer capacity;
     TableType type;
     TableStatus status;
-    String area;
+    TableArea area;
     Instant createdAt;
     String createdBy;
     Instant updatedAt;
     String updatedBy;
+    Instant deletedAt;
+    String deletedBy;
 }

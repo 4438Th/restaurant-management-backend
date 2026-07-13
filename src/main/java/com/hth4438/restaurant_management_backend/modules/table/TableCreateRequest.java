@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.table;
 
+import com.hth4438.restaurant_management_backend.common.constant.business.TableArea;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableType;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -20,7 +21,6 @@ public class TableCreateRequest {
     Integer capacity;
     @NotNull(message = "FIELD_REQUIRED")
     TableType type;
-    @NotBlank(message = "FIELD_REQUIRED")
-    @Size(max = 100, message = "TABLE_AREA_INVALID_SIZE")
-    String area;
+    @NotNull(message = "FIELD_REQUIRED")
+    TableArea area;
 }

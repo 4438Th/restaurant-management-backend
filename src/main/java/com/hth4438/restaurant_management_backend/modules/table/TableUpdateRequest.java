@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.table;
 
+import com.hth4438.restaurant_management_backend.common.constant.business.TableArea;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableType;
 import jakarta.validation.constraints.Max;
@@ -21,6 +22,5 @@ public class TableUpdateRequest {
     Integer capacity;
     TableStatus status;
     TableType type;
-    @Size(max = 100, message = "TABLE_AREA_INVALID_SIZE")
-    String area;
+    TableArea area;
 }

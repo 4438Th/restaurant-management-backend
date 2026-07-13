@@ -39,10 +39,12 @@ public class TableService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<TableResponse> getAll(int page, int size, String search, String status) {
+    public PageResponse<TableResponse> getAll(int page, int size, String search, String status, String type, String area) {
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
-        Specification<Table> spec = Specification.where(TableSpecification.hasStatus(status))
-                .and(TableSpecification.hasSearchText(search));
+        Specification<Table> spec = Specification.where(TableSpecification.hasSearchText(search))
+                .and(TableSpecification.hasStatus(status))
+                .and(TableSpecification.hasType(type))
+                .and(TableSpecification.hasArea(area));
         Page<Table> tablePage = tableRepository.findAll(spec, pageable);
         List<TableResponse> responses = tablePage.getContent()
                 .stream()
@@ -79,11 +81,11 @@ public class TableService {
         Table table = tableRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
         if (table.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.DISH_NOT_DELETED);
+            throw new AppException(ErrorCode.TABLE_NOT_DELETED);
         }
         table.setDeletedAt(null);
         table.setDeletedBy(null);
-        table.setStatus(TableStatus.AVAILABLE);
+        table.setStatus(TableStatus.MAINTENANCE);
         tableRepository.saveAndFlush(table);
     }
 

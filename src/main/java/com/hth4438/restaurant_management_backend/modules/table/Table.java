@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.table;
 
+import com.hth4438.restaurant_management_backend.common.constant.business.TableArea;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableType;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
@@ -31,15 +32,18 @@ public class Table extends AuditEntity {
     @Column(nullable = false)
     Integer capacity;
 
+    @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    TableType type;
+    TableType type = TableType.STANDARD;
+
+    @Builder.Default
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    TableArea area = TableArea.MAIN_HALL;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     TableStatus status = TableStatus.AVAILABLE;
-
-    @Column(length = 100)
-    String area;
 }

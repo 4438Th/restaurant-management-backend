@@ -60,10 +60,9 @@ public enum ErrorCode {
     TABLE_NAME_INVALID_SIZE(5015, "Table name must be between {min} and {max} characters long", HttpStatus.BAD_REQUEST),
     TABLE_CAPACITY_NEGATIVE(5016, "Table capacity must be at least {value}", HttpStatus.BAD_REQUEST),
     TABLE_CAPACITY_TOO_HIGH(5017, "Table capacity cannot exceed {value} people", HttpStatus.BAD_REQUEST),
-    TABLE_AREA_INVALID_SIZE(5018, "Area name cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
-    RESERVATION_TIME_INVALID(5019,"Reservation time invalid", HttpStatus.BAD_REQUEST),
-    GUEST_COUNT_INVALID(5020,"Reservations must be at least {min} or more guests.", HttpStatus.BAD_REQUEST),
-    NOTE_INVALID_SIZE(5021, "Note cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_INVALID(5018,"Reservation time invalid", HttpStatus.BAD_REQUEST),
+    GUEST_COUNT_INVALID(5019,"Reservations must be at least {min} or more guests.", HttpStatus.BAD_REQUEST),
+    NOTE_INVALID_SIZE(5020, "Note cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
     //    MENU (6000 - 6999)
     //    DISH (60xx)
     DISH_ALREADY_EXISTS(6001, "Dish already registered in the system", HttpStatus.BAD_REQUEST),
