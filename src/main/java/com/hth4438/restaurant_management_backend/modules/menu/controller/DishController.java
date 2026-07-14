@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.menu.controller;
 
 import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.DishAnalyticsResponse;
@@ -28,7 +28,7 @@ public class DishController {
     }
 
     @GetMapping
-    ApiResponse<PageResponse<DishResponse>> getAll(
+    ApiResponse<OffsetPageResponse<DishResponse>> getAll(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search,
@@ -36,7 +36,7 @@ public class DishController {
             @RequestParam(value = "type", required = false) String type,
             @RequestParam(value = "categoryId", required = false) String categoryId
     ) {
-        return ApiResponse.<PageResponse<DishResponse>>builder()
+        return ApiResponse.<OffsetPageResponse<DishResponse>>builder()
                 .result(dishService.getAll(page, size, search, status, type, categoryId))
                 .build();
     }
@@ -65,15 +65,16 @@ public class DishController {
     }
 
     @GetMapping("/trash")
-    public ApiResponse<PageResponse<DishResponse>> getTrash(
+    public ApiResponse<OffsetPageResponse<DishResponse>> getTrash(
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search
     ) {
-        return ApiResponse.<PageResponse<DishResponse>>builder()
+        return ApiResponse.<OffsetPageResponse<DishResponse>>builder()
                 .result(dishService.getTrash(page, size, search))
                 .build();
     }
+
     @GetMapping("/analytics")
     public ApiResponse<DishAnalyticsResponse> getAnalytics() {
         return ApiResponse.<DishAnalyticsResponse>builder()

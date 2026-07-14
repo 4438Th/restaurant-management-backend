@@ -1,8 +1,9 @@
 package com.hth4438.restaurant_management_backend.modules.menu.service;
 
+import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishCreateRequest;
@@ -24,13 +25,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
@@ -39,10 +38,35 @@ import java.util.Map;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
-public class DishService {
+public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
     DishRepository dishRepository;
     DishMapper dishMapper;
     MenuCategoryRepository categoryRepository;
+
+    @Override
+    protected JpaRepository<Dish, String> getRepository() {
+        return dishRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<Dish> getSpecExecutor() {
+        return dishRepository;
+    }
+
+    @Override
+    protected DishResponse toDto(Dish entity) {
+        return dishMapper.toDishResponse(entity);
+    }
+
+    @Override
+    protected String getIdFieldName() {
+        return "id";
+    }
+
+    @Override
+    protected String rootIdExtractor(Dish entity) {
+        return entity.getId();
+    }
 
     public DishResponse create(DishCreateRequest request) {
         if (dishRepository.existsByDishName(request.getDishName()))
@@ -57,18 +81,13 @@ public class DishService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<DishResponse> getAll(int page, int size, String search, String status, String type, String categoryId) {
+    public OffsetPageResponse<DishResponse> getAll(int page, int size, String search, String status, String type, String categoryId) {
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
         Specification<Dish> spec = Specification.where(DishSpecification.hasStatus(status))
                 .and(DishSpecification.hasSearchText(search))
                 .and(DishSpecification.hasType(type))
                 .and(DishSpecification.hasCategoryId(categoryId));
-        Page<Dish> dishPage = dishRepository.findAll(spec, pageable);
-        List<DishResponse> responses = dishPage.getContent()
-                .stream()
-                .map(dishMapper::toDishResponse)
-                .toList();
-        return PageResponse.of(dishPage, responses);
+        return getOffsetPage(spec, pageable);
     }
 
     public DishResponse update(String id, DishUpdateRequest request) {
@@ -83,21 +102,13 @@ public class DishService {
         return dishMapper.toDishResponse(dishRepository.saveAndFlush(dish));
     }
 
+    @Override
     public void delete(String id) {
         Dish dish = dishRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.DISH_NOT_FOUND));
         if (dish.getStatus() == DishStatus.DELETED)
             throw new AppException(ErrorCode.DISH_ALREADY_DELETED);
-        dish.setStatus(DishStatus.DELETED);
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentModifier = (authentication != null &&
-                authentication.isAuthenticated() &&
-                !(authentication instanceof AnonymousAuthenticationToken))
-                ? authentication.getName()
-                : "ANONYMOUS";
-        dish.setDeletedBy(currentModifier);
-        dish.setDeletedAt(Instant.now());
-        dishRepository.saveAndFlush(dish);
+        super.delete(id);
     }
 
     public void restore(String id) {
@@ -113,14 +124,14 @@ public class DishService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<DishResponse> getTrash(int page, int size, String search) {
+    public OffsetPageResponse<DishResponse> getTrash(int page, int size, String search) {
         Pageable pageable = PageRequest.of(page - 1, size);
         Page<Dish> trashPage = dishRepository.findTrashWithFilter(search, pageable);
         List<DishResponse> responses = trashPage.getContent()
                 .stream()
                 .map(dishMapper::toDishResponse)
                 .toList();
-        return PageResponse.of(trashPage, responses);
+        return OffsetPageResponse.of(trashPage, responses);
     }
 
     @Transactional(readOnly = true)

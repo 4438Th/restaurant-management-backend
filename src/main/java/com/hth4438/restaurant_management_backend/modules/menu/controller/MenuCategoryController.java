@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.menu.controller;
 
 import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.MenuCategoryAnalyticsResponse;
@@ -30,13 +30,13 @@ public class MenuCategoryController {
     }
 
     @GetMapping
-    ApiResponse<PageResponse<MenuCategoryResponse>> getAll(
+    ApiResponse<OffsetPageResponse<MenuCategoryResponse>> getAll(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search,
             @RequestParam(value = "status", required = false) String status
     ) {
-        return ApiResponse.<PageResponse<MenuCategoryResponse>>builder()
+        return ApiResponse.<OffsetPageResponse<MenuCategoryResponse>>builder()
                 .result(menuCategoryService.getAll(page, size, search, status))
                 .build();
     }
@@ -65,12 +65,12 @@ public class MenuCategoryController {
     }
 
     @GetMapping("/trash")
-    public ApiResponse<PageResponse<MenuCategoryResponse>> getTrash(
+    public ApiResponse<OffsetPageResponse<MenuCategoryResponse>> getTrash(
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search
     ) {
-        return ApiResponse.<PageResponse<MenuCategoryResponse>>builder()
+        return ApiResponse.<OffsetPageResponse<MenuCategoryResponse>>builder()
                 .result(menuCategoryService.getTrash(page, size, search))
                 .build();
     }

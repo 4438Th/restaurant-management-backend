@@ -77,15 +77,12 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
             throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
         if (userRepository.existsByPhoneNumber(request.getPhoneNumber()))
             throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
-
         User user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-
         Set<Role> roles = fetchRoles(request.getRoles());
         if (roles.isEmpty())
             throw new AppException(ErrorCode.ROLE_NOT_FOUND);
         user.setRoles(roles);
-
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
@@ -102,20 +99,15 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
     public UserResponse update(String id, UserUpdateRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-
         if (userRepository.existsByEmailAndIdNot(request.getEmail(), id))
             throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
         if (userRepository.existsByPhoneNumberAndIdNot(request.getPhoneNumber(), id))
             throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
-
         userMapper.updateUser(request, user);
-
         if (request.getPassword() != null && !request.getPassword().isBlank())
             user.setPassword(passwordEncoder.encode(request.getPassword()));
-
         Set<Role> newRoles = fetchRoles(request.getRoles());
         user.setRoles(newRoles);
-
         return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 
@@ -123,28 +115,22 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
     public void delete(String id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-
         if (user.getUsername().equals(SystemAccount.ADMIN.getUsername()))
             throw new AppException(ErrorCode.USER_SYSTEM_PROTECTED);
-
         if (user.getStatus() == UserStatus.DELETED)
             throw new AppException(ErrorCode.USER_ALREADY_DELETED);
-
         super.delete(id);
     }
 
     public void restore(String id) {
         User user = userRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
-
         if (user.getDeletedAt() == null) {
             throw new AppException(ErrorCode.USER_NOT_DELETED);
         }
-
         user.setDeletedAt(null);
         user.setDeletedBy(null);
         user.setStatus(UserStatus.PENDING);
-
         userRepository.saveAndFlush(user);
     }
 
@@ -156,7 +142,6 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
         List<UserResponse> responses = trashPage.getContent().stream()
                 .map(userMapper::toUserResponse)
                 .toList();
-
         return OffsetPageResponse.of(trashPage, responses);
     }
 

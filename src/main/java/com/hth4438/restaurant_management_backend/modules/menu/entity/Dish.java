@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.menu.entity;
 
+import com.hth4438.restaurant_management_backend.common.base.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
@@ -21,7 +22,7 @@ import java.math.BigDecimal;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @SQLRestriction("deleted_at IS NULL")
-public class Dish extends AuditEntity {
+public class Dish extends AuditEntity implements SoftDeletable {
     @Id
     @Builder.Default
     @EqualsAndHashCode.Include
@@ -43,4 +44,14 @@ public class Dish extends AuditEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     MenuCategory category;
+
+    @Override
+    public boolean isDeletedEntity() {
+        return this.status == DishStatus.DELETED;
+    }
+
+    @Override
+    public void applySoftDeleteState() {
+        this.status = DishStatus.DELETED;
+    }
 }
