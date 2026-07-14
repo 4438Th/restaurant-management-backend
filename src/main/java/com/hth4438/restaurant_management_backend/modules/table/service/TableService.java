@@ -1,16 +1,21 @@
 package com.hth4438.restaurant_management_backend.modules.table.service;
 
+import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
+import com.hth4438.restaurant_management_backend.common.constant.business.TableArea;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.constant.business.TableType;
+import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
-import com.hth4438.restaurant_management_backend.modules.table.repository.TableRepository;
-import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableResponse;
-import com.hth4438.restaurant_management_backend.modules.table.repository.TableSpecification;
-import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableAnalyticsResponse;
+import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableResponse;
 import com.hth4438.restaurant_management_backend.modules.table.entity.Table;
 import com.hth4438.restaurant_management_backend.modules.table.mapper.TableMapper;
+import com.hth4438.restaurant_management_backend.modules.table.repository.TableRepository;
+import com.hth4438.restaurant_management_backend.modules.table.repository.TableSpecification;
+import com.hth4438.restaurant_management_backend.modules.table.repository.TableSummaryProjection;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -20,23 +25,47 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
-public class TableService {
+public class TableService extends BaseServiceImpl<Table, TableResponse, String> {
     TableRepository tableRepository;
     TableMapper tableMapper;
+
+    @Override
+    protected JpaRepository<Table, String> getRepository() {
+        return tableRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<Table> getSpecExecutor() {
+        return tableRepository;
+    }
+
+    @Override
+    protected TableResponse toDto(Table entity) {
+        return tableMapper.toTableResponse(entity);
+    }
+
+    @Override
+    protected String getIdFieldName() {
+        return "id";
+    }
+
+    @Override
+    protected String rootIdExtractor(Table entity) {
+        return entity.getId();
+    }
 
     public TableResponse create(TableCreateRequest request) {
         if (tableRepository.existsByTableName(request.getTableName()))
@@ -46,18 +75,13 @@ public class TableService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<TableResponse> getAll(int page, int size, String search, String status, String type, String area) {
+    public OffsetPageResponse<TableResponse> getAll(int page, int size, String search, String status, String type, String area) {
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
         Specification<Table> spec = Specification.where(TableSpecification.hasSearchText(search))
                 .and(TableSpecification.hasStatus(status))
                 .and(TableSpecification.hasType(type))
                 .and(TableSpecification.hasArea(area));
-        Page<Table> tablePage = tableRepository.findAll(spec, pageable);
-        List<TableResponse> responses = tablePage.getContent()
-                .stream()
-                .map(tableMapper::toTableResponse)
-                .toList();
-        return PageResponse.of(tablePage, responses);
+        return getOffsetPage(spec, pageable);
     }
 
     public TableResponse update(String id, TableUpdateRequest request) {
@@ -67,21 +91,13 @@ public class TableService {
         return tableMapper.toTableResponse(tableRepository.saveAndFlush(table));
     }
 
+    @Override
     public void delete(String id) {
         Table table = tableRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
         if (table.getStatus() == TableStatus.DELETED)
             throw new AppException(ErrorCode.TABLE_ALREADY_DELETED);
-        table.setStatus(TableStatus.DELETED);
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentModifier = (authentication != null &&
-                authentication.isAuthenticated() &&
-                !(authentication instanceof AnonymousAuthenticationToken))
-                ? authentication.getName()
-                : "ANONYMOUS";
-        table.setDeletedBy(currentModifier);
-        table.setDeletedAt(Instant.now());
-        tableRepository.saveAndFlush(table);
+        super.delete(id);
     }
 
     public void restore(String id) {
@@ -97,13 +113,43 @@ public class TableService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<TableResponse> getTrash(int page, int size, String search) {
+    public OffsetPageResponse<TableResponse> getTrash(int page, int size, String search) {
         Pageable pageable = PageRequest.of(page - 1, size);
         Page<Table> trashPage = tableRepository.findTrashWithFilter(search, pageable);
         List<TableResponse> responses = trashPage.getContent()
                 .stream()
                 .map(tableMapper::toTableResponse)
                 .toList();
-        return PageResponse.of(trashPage, responses);
+        return OffsetPageResponse.of(trashPage, responses);
+    }
+
+    @Transactional(readOnly = true)
+    public TableAnalyticsResponse getAnalytics() {
+        TableSummaryProjection projection = tableRepository.getTableSummaryAnalytics();
+        Map<TableStatus, Long> statusMap = Map.of(
+                TableStatus.AVAILABLE, projection.getAvailableCount(),
+                TableStatus.OCCUPIED, projection.getOccupiedCount(),
+                TableStatus.RESERVED, projection.getReservedCount(),
+                TableStatus.MAINTENANCE, projection.getMaintenanceCount(),
+                TableStatus.DELETED, projection.getDeletedCount()
+        );
+        Map<TableType, Long> typeMap = Map.of(
+                TableType.STANDARD, projection.getStandardCount(),
+                TableType.BOOTH_SOFA, projection.getBoothSofaCount(),
+                TableType.HIGH_TOP, projection.getHighTopCount(),
+                TableType.ROUND_BANQUET, projection.getRoundBanquetCount()
+        );
+        Map<TableArea, Long> areaMap = Map.of(
+                TableArea.MAIN_HALL, projection.getMainHallCount(),
+                TableArea.PRIVATE_ROOM, projection.getPrivateRoomCount(),
+                TableArea.AIR_CONDITIONED, projection.getAirConditionedCount(),
+                TableArea.ROOFTOP, projection.getRoofTopCount()
+        );
+        return TableAnalyticsResponse.builder()
+                .totalTables(projection.getTotalCount())
+                .totalByStatus(statusMap)
+                .totalByType(typeMap)
+                .totalByArea(areaMap)
+                .build();
     }
 }

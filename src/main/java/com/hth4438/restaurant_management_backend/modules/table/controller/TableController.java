@@ -1,11 +1,12 @@
 package com.hth4438.restaurant_management_backend.modules.table.controller;
 
 import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableResponse;
 import com.hth4438.restaurant_management_backend.modules.table.service.TableService;
-import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateRequest;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,7 @@ public class TableController {
     }
 
     @GetMapping
-    ApiResponse<PageResponse<TableResponse>> getAll(
+    ApiResponse<OffsetPageResponse<TableResponse>> getAll(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search,
@@ -35,7 +36,7 @@ public class TableController {
             @RequestParam(value = "type", required = false) String type,
             @RequestParam(value = "area", required = false) String area
     ) {
-        return ApiResponse.<PageResponse<TableResponse>>builder()
+        return ApiResponse.<OffsetPageResponse<TableResponse>>builder()
                 .result(tableService.getAll(page, size, search, status, type, area))
                 .build();
     }
@@ -64,13 +65,20 @@ public class TableController {
     }
 
     @GetMapping("/trash")
-    public ApiResponse<PageResponse<TableResponse>> getTrash(
+    public ApiResponse<OffsetPageResponse<TableResponse>> getTrash(
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "size", defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search
     ) {
-        return ApiResponse.<PageResponse<TableResponse>>builder()
+        return ApiResponse.<OffsetPageResponse<TableResponse>>builder()
                 .result(tableService.getTrash(page, size, search))
+                .build();
+    }
+
+    @GetMapping("/analytics")
+    public ApiResponse<TableAnalyticsResponse> getAnalytics() {
+        return ApiResponse.<TableAnalyticsResponse>builder()
+                .result(tableService.getAnalytics())
                 .build();
     }
 }

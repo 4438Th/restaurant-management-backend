@@ -10,7 +10,7 @@ public interface TableSummaryProjection {
 
     long getReservedCount();
 
-    long geMaintenanceCount();
+    long getMaintenanceCount();
 
     long getDeletedCount();
 
@@ -27,8 +27,6 @@ public interface TableSummaryProjection {
     long getMainHallCount();
 
     long getPrivateRoomCount();
-
-    long getOutDoorCount();
 
     long getAirConditionedCount();
 

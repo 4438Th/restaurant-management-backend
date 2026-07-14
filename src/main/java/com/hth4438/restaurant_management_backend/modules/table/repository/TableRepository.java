@@ -34,13 +34,12 @@ public interface TableRepository extends JpaRepository<Table, String>, JpaSpecif
 
             "COUNT(CASE WHEN area = 'MAIN_HALL' AND deleted_at IS NULL THEN 1 END) as mainHallCount, " +
             "COUNT(CASE WHEN area = 'PRIVATE_ROOM' AND deleted_at IS NULL THEN 1 END) as privateRoomCount, " +
-            "COUNT(CASE WHEN area = 'OUTDOOR' AND deleted_at IS NULL THEN 1 END) as outDoorCount, " +
             "COUNT(CASE WHEN area = 'AIR_CONDITIONED' AND deleted_at IS NULL THEN 1 END) as airConditionedCount, " +
             "COUNT(CASE WHEN area = 'ROOFTOP' OR deleted_at IS NOT NULL THEN 1 END) as roofTopCount, " +
 
             "COUNT(CASE WHEN type = 'STANDARD' AND deleted_at IS NULL THEN 1 END) as standardCount, " +
             "COUNT(CASE WHEN type = 'BOOTH_SOFA' AND deleted_at IS NULL THEN 1 END) as boothSofaCount, " +
-            "COUNT(CASE WHEN type = 'HIGH_TOP' AND deleted_at IS NULL THEN 1 END) as highTopCount " +
+            "COUNT(CASE WHEN type = 'HIGH_TOP' AND deleted_at IS NULL THEN 1 END) as highTopCount, " +
             "COUNT(CASE WHEN type = 'ROUND_BANQUET' AND deleted_at IS NULL THEN 1 END) as roundBanquetCount " +
             "FROM tables", nativeQuery = true)
     TableSummaryProjection getTableSummaryAnalytics();
