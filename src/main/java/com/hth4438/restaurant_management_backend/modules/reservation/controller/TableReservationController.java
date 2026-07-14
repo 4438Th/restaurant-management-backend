@@ -1,11 +1,12 @@
 package com.hth4438.restaurant_management_backend.modules.reservation.controller;
 
 import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.CursorPageResponse;
+import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.service.TableReservationService;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationUpdateRequest;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -27,14 +28,14 @@ public class TableReservationController {
     }
 
     @GetMapping
-    ApiResponse<PageResponse<TableReservationResponse>> getAll(
-            @RequestParam(defaultValue = "1") int page,
+    ApiResponse<CursorPageResponse<TableReservationResponse>> getAll(
+            @RequestParam(value = "cursor", required = false) String cursor,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(value = "search", required = false) String search,
             @RequestParam(value = "status", required = false) String status
     ) {
-        return ApiResponse.<PageResponse<TableReservationResponse>>builder()
-                .result(tableReservationService.getAll(page, size, search, status))
+        return ApiResponse.<CursorPageResponse<TableReservationResponse>>builder()
+                .result(tableReservationService.getAll(cursor, size, search, status))
                 .build();
     }
 
@@ -45,30 +46,31 @@ public class TableReservationController {
                 .build();
     }
 
-    @DeleteMapping("/{id}")
-    ApiResponse<String> delete(@PathVariable String id) {
-        tableReservationService.delete(id);
-        return ApiResponse.<String>builder()
-                .result("Table reservation has been deleted")
+    @PostMapping("/{id}/arrive")
+    ApiResponse<TableReservationResponse> arrive(@PathVariable String id) {
+        return ApiResponse.<TableReservationResponse>builder()
+                .result(tableReservationService.arrive(id))
                 .build();
     }
 
-    @PostMapping("/{id}/restore")
-    ApiResponse<String> restore(@PathVariable String id) {
-        tableReservationService.restore(id);
-        return ApiResponse.<String>builder()
-                .result("Table has been restored")
+    @PostMapping("/{id}/cancel")
+    ApiResponse<TableReservationResponse> cancel(@PathVariable String id, @Valid @RequestBody TableReservationCancelRequest request) {
+        return ApiResponse.<TableReservationResponse>builder()
+                .result(tableReservationService.cancel(id, request))
                 .build();
     }
 
-    @GetMapping("/trash")
-    public ApiResponse<PageResponse<TableReservationResponse>> getTrash(
-            @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "size", defaultValue = "10") int size,
-            @RequestParam(value = "search", required = false) String search
-    ) {
-        return ApiResponse.<PageResponse<TableReservationResponse>>builder()
-                .result(tableReservationService.getTrash(page, size, search))
+    @PostMapping("/{id}/complete")
+    ApiResponse<TableReservationResponse> complete(@PathVariable String id) {
+        return ApiResponse.<TableReservationResponse>builder()
+                .result(tableReservationService.complete(id))
+                .build();
+    }
+
+    @PostMapping("/{id}/no-show")
+    ApiResponse<TableReservationResponse> noShow(@PathVariable String id) {
+        return ApiResponse.<TableReservationResponse>builder()
+                .result(tableReservationService.noShow(id))
                 .build();
     }
 }

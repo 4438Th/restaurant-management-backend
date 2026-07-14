@@ -10,8 +10,9 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum TableReservationStatus {
     PENDING,
+    CONFIRMED,
     ARRIVED,
+    COMPLETED,
     CANCELLED,
-    NO_SHOW,
-    DELETED
+    NO_SHOW
 }

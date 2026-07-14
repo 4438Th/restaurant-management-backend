@@ -2,12 +2,12 @@ package com.hth4438.restaurant_management_backend.modules.reservation.entity;
 
 import com.hth4438.restaurant_management_backend.common.constant.business.TableReservationStatus;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
+import com.hth4438.restaurant_management_backend.modules.table.entity.Table;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.SQLRestriction;
-import com.hth4438.restaurant_management_backend.modules.table.entity.Table;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -19,7 +19,6 @@ import java.time.LocalDateTime;
 @SuperBuilder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
-@SQLRestriction("deleted_at IS NULL")
 public class TableReservation extends AuditEntity {
     @Id
     @Builder.Default
@@ -42,4 +41,6 @@ public class TableReservation extends AuditEntity {
     TableReservationStatus status = TableReservationStatus.PENDING;
     @Column(length = 255)
     String note;
+    @Column(length = 255)
+    String cancelReason;
 }

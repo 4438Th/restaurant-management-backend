@@ -1,16 +1,19 @@
 package com.hth4438.restaurant_management_backend.modules.reservation.service;
 
+import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableReservationStatus;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
+import com.hth4438.restaurant_management_backend.common.dto.CursorPageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
-import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationRepository;
-import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationSpecification;
+import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
 import com.hth4438.restaurant_management_backend.modules.reservation.mapper.TableReservationMapper;
+import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationRepository;
+import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationSpecification;
 import com.hth4438.restaurant_management_backend.modules.table.entity.Table;
 import com.hth4438.restaurant_management_backend.modules.table.repository.TableRepository;
 import lombok.AccessLevel;
@@ -19,28 +22,21 @@ import lombok.experimental.FieldDefaults;
 import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.List;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
-public class TableReservationService {
+public class TableReservationService extends BaseServiceImpl<TableReservation, TableReservationResponse, String> {
     TableReservationRepository reservationRepository;
     TableReservationMapper reservationMapper;
     TableRepository tableRepository;
@@ -48,98 +44,154 @@ public class TableReservationService {
     @NonFinal
     Duration mealDuration;
 
+    @Override
+    protected JpaRepository<TableReservation, String> getRepository() {
+        return reservationRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<TableReservation> getSpecExecutor() {
+        return reservationRepository;
+    }
+
+    @Override
+    protected TableReservationResponse toDto(TableReservation entity) {
+        return reservationMapper.toTableReservationResponse(entity);
+    }
+
+    @Override
+    protected String getIdFieldName() {
+        return "id";
+    }
+
+    @Override
+    protected String rootIdExtractor(TableReservation entity) {
+        return entity.getId();
+    }
+
+    @Override
+    public void delete(String id) {
+        throw new AppException(ErrorCode.METHOD_NOT_ALLOWED);
+    }
+
     public TableReservationResponse create(TableReservationCreateRequest request) {
         Table table = tableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
-        LocalDateTime startTime = request.getReservationTime();
-        LocalDateTime endTime = startTime.plus(mealDuration);
-        long durationInMinutes = mealDuration.toMinutes();
-        boolean isOverlapped = reservationRepository.existsOverlappingReservation(
-                table.getId(),
-                startTime,
-                endTime,
-                "",
-                durationInMinutes
-        );
-        if (isOverlapped) {
+        if (table.getStatus() != TableStatus.AVAILABLE)
+            throw new AppException(ErrorCode.TABLE_UNAVAILABLE);
+        if (table.getCapacity() < request.getGuestCount())
+            throw new AppException(ErrorCode.CAPACITY_INSUFFICIENT);
+        if (IsOverlappingReservation(request.getReservationTime(), table.getId(), null))
             throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
-        }
+
         TableReservation reservation = reservationMapper.toTableReservation(request);
         reservation.setTable(table);
+        reservation.setStatus(TableReservationStatus.CONFIRMED);
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<TableReservationResponse> getAll(int page, int size, String search, String status) {
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
+    public CursorPageResponse<TableReservationResponse> getAll(String lastId, int size, String search, String status) {
 
         Specification<TableReservation> spec = Specification
                 .where(TableReservationSpecification.hasStatus(status))
                 .and(TableReservationSpecification.hasSearchText(search));
-
-        Page<TableReservation> reservationPage = reservationRepository.findAll(spec, pageable);
-
-        List<TableReservationResponse> responses = reservationPage.getContent()
-                .stream()
-                .map(reservationMapper::toTableReservationResponse)
-                .toList();
-
-        return PageResponse.of(reservationPage, responses);
+        return getCursorPage(lastId, size, spec);
     }
 
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
-        reservationMapper.updateTableReservation(request, reservation);
 
-        if (request.getTableId() != null &&
-                (reservation.getTable() == null || !request.getTableId().equals(reservation.getTable().getId()))) {
-            Table newTable = tableRepository.findById(request.getTableId())
-                    .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
-            reservation.setTable(newTable);
+        if (isStatusFinalized(reservation.getStatus())) {
+            throw new AppException(ErrorCode.RESERVATION_CANNOT_UPDATE_FINALIZED);
         }
+
+        String targetTableId = request.getTableId() != null ? request.getTableId() : reservation.getTable().getId();
+        LocalDateTime targetTime = request.getReservationTime() != null ? request.getReservationTime() : reservation.getReservationTime();
+        Integer targetGuestCount = request.getGuestCount() != null ? request.getGuestCount() : reservation.getGuestCount();
+
+        Table currentTable = reservation.getTable();
+        if (request.getTableId() != null && !request.getTableId().equals(currentTable.getId()))
+            currentTable = tableRepository.findById(request.getTableId())
+                    .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
+
+        if (currentTable.getCapacity() < targetGuestCount)
+            throw new AppException(ErrorCode.CAPACITY_INSUFFICIENT);
+
+        if (IsOverlappingReservation(targetTime, targetTableId, reservation.getId()))
+            throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
+
+        reservationMapper.updateTableReservation(request, reservation);
+        reservation.setTable(currentTable);
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
-    public void delete(String id) {
+    public TableReservationResponse arrive(String id) {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
-        if (reservation.getDeletedAt() != null)
-            throw new AppException(ErrorCode.RESERVATION_ALREADY_DELETED);
-        reservation.setStatus(TableReservationStatus.CANCELLED);
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentModifier = (authentication != null &&
-                authentication.isAuthenticated() &&
-                !(authentication instanceof AnonymousAuthenticationToken))
-                ? authentication.getName()
-                : "ANONYMOUS";
-        reservation.setDeletedBy(currentModifier);
-        reservation.setDeletedAt(Instant.now());
-        reservationRepository.saveAndFlush(reservation);
+
+        if (reservation.getStatus() != TableReservationStatus.CONFIRMED)
+            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_ARRIVAL);
+
+        reservation.setStatus(TableReservationStatus.ARRIVED);
+        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
-    public void restore(String id) {
-        TableReservation reservation = reservationRepository.findByIdIncludeDeleted(id)
+    public TableReservationResponse cancel(String id, TableReservationCancelRequest request) {
+        TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
-        if (reservation.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.RESERVATION_NOT_DELETED);
-        }
-        reservation.setDeletedAt(null);
-        reservation.setDeletedBy(null);
-        reservation.setStatus(TableReservationStatus.PENDING);
-        reservationRepository.saveAndFlush(reservation);
+
+        if (reservation.getStatus() == TableReservationStatus.CANCELLED)
+            throw new AppException(ErrorCode.RESERVATION_ALREADY_CANCELLED);
+
+        if (reservation.getStatus() == TableReservationStatus.ARRIVED || reservation.getStatus() == TableReservationStatus.COMPLETED)
+            throw new AppException(ErrorCode.RESERVATION_CANNOT_CANCEL);
+
+        reservation.setStatus(TableReservationStatus.CANCELLED);
+        reservation.setCancelReason(request.getCancelReason());
+        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
-    @Transactional(readOnly = true)
-    public PageResponse<TableReservationResponse> getTrash(int page, int size, String search) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        Page<TableReservation> trashPage = reservationRepository.findTrashWithFilter(search, pageable);
 
-        List<TableReservationResponse> responses = trashPage.getContent()
-                .stream()
-                .map(reservationMapper::toTableReservationResponse)
-                .toList();
+    public TableReservationResponse complete(String id) {
+        TableReservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
 
-        return PageResponse.of(trashPage, responses);
+        if (reservation.getStatus() != TableReservationStatus.ARRIVED)
+            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_COMPLETION);
+
+        reservation.setStatus(TableReservationStatus.COMPLETED);
+        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+    }
+
+    public TableReservationResponse noShow(String id) {
+        TableReservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
+
+        if (reservation.getStatus() != TableReservationStatus.CONFIRMED)
+            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_NO_SHOW);
+
+        reservation.setStatus(TableReservationStatus.NO_SHOW);
+        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+    }
+
+    private boolean isStatusFinalized(TableReservationStatus status) {
+        return status == TableReservationStatus.CANCELLED ||
+                status == TableReservationStatus.COMPLETED ||
+                status == TableReservationStatus.NO_SHOW;
+    }
+
+    private boolean IsOverlappingReservation(LocalDateTime reservationTime, String tableId, String excludeReservationId) {
+        LocalDateTime endTime = reservationTime.plus(mealDuration);
+        LocalDateTime startTimeMinusDuration = reservationTime.minus(mealDuration);
+
+        return reservationRepository.existsOverlappingReservation(
+                tableId,
+                reservationTime,
+                endTime,
+                startTimeMinusDuration,
+                excludeReservationId
+        );
     }
 }

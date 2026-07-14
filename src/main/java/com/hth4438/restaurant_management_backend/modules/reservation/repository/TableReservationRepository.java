@@ -29,15 +29,16 @@ public interface TableReservationRepository extends JpaRepository<TableReservati
 
     @Query("SELECT COUNT(tr) > 0 FROM TableReservation tr " +
             "WHERE tr.table.id = :tableId " +
-            "AND tr.status = 'PENDING' " +
+            "AND tr.status IN (com.hth4438.restaurant_management_backend.common.constant.business.TableReservationStatus.CONFIRMED, " +
+            "                  com.hth4438.restaurant_management_backend.common.constant.business.TableReservationStatus.ARRIVED) " +
             "AND (:currentReservationId IS NULL OR tr.id != :currentReservationId) " +
-            "AND :startTime < FUNCTION('TIMESTAMPADD', MINUTE, :mealDurationMinutes, tr.reservationTime) " +
-            "AND :endTime > tr.reservationTime")
+            "AND tr.reservationTime < :endTime " +
+            "AND tr.reservationTime > :startTimeMinusDuration")
     boolean existsOverlappingReservation(
             @Param("tableId") String tableId,
             @Param("startTime") LocalDateTime startTime,
             @Param("endTime") LocalDateTime endTime,
-            @Param("currentReservationId") String currentReservationId,
-            @Param("mealDurationMinutes") long mealDurationMinutes
+            @Param("startTimeMinusDuration") LocalDateTime startTimeMinusDuration,
+            @Param("currentReservationId") String currentReservationId
     );
 }

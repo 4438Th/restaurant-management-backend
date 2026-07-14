@@ -15,7 +15,7 @@ public enum ErrorCode {
     INVALID_KEY(1002, "Invalid error key configuration", HttpStatus.BAD_REQUEST),
     INVALID_ARGUMENT(1003, "Invalid request payload format or validation failed", HttpStatus.BAD_REQUEST),
     DATABASE_CONNECTION_ERROR(1005, "Database service is temporarily unavailable. Please try again later.", HttpStatus.SERVICE_UNAVAILABLE),
-
+    METHOD_NOT_ALLOWED(1006, "Method is not allowed", HttpStatus.BAD_REQUEST),
     //    USER MANAGEMENT ERRORS (2000 - 2999)
     USER_ALREADY_EXISTS(2001, "Username already registered in the system", HttpStatus.BAD_REQUEST),
     USER_NOT_FOUND(2002, "User not found or has been permanently deleted", HttpStatus.NOT_FOUND),
@@ -60,9 +60,10 @@ public enum ErrorCode {
     TABLE_NAME_INVALID_SIZE(5015, "Table name must be between {min} and {max} characters long", HttpStatus.BAD_REQUEST),
     TABLE_CAPACITY_NEGATIVE(5016, "Table capacity must be at least {value}", HttpStatus.BAD_REQUEST),
     TABLE_CAPACITY_TOO_HIGH(5017, "Table capacity cannot exceed {value} people", HttpStatus.BAD_REQUEST),
-    RESERVATION_TIME_INVALID(5018,"Reservation time invalid", HttpStatus.BAD_REQUEST),
-    GUEST_COUNT_INVALID(5019,"Reservations must be at least {min} or more guests.", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_INVALID(5018, "Reservation time invalid", HttpStatus.BAD_REQUEST),
+    GUEST_COUNT_INVALID(5019, "Reservations must be at least {min} or more guests.", HttpStatus.BAD_REQUEST),
     NOTE_INVALID_SIZE(5020, "Note cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
+    CANCEL_REASON_INVALID_SIZE(5021, "Cancel reason cannot exceed {max} characters", HttpStatus.BAD_REQUEST),
     //    MENU (6000 - 6999)
     //    DISH (60xx)
     DISH_ALREADY_EXISTS(6001, "Dish already registered in the system", HttpStatus.BAD_REQUEST),
@@ -81,12 +82,17 @@ public enum ErrorCode {
     TABLE_ALREADY_DELETED(7003, "Table has already been soft-deleted", HttpStatus.BAD_REQUEST),
     TABLE_NOT_DELETED(7004, "Table has not been deleted", HttpStatus.BAD_REQUEST),
     //    Table reservation (8000 - 8999)
-    RESERVATION_ALREADY_EXISTS(7001, "Table reservation already registered in the system", HttpStatus.BAD_REQUEST),
-    RESERVATION_NOT_FOUND(7002, "Table reservation not found or has been permanently deleted", HttpStatus.NOT_FOUND),
-    RESERVATION_ALREADY_DELETED(7003, "Table reservation has already been soft-deleted", HttpStatus.BAD_REQUEST),
-    RESERVATION_NOT_DELETED(7004, "Table reservation has not been deleted", HttpStatus.BAD_REQUEST),
-    RESERVATION_TIME_DUPLICATED(7005, "This table has already been reserved for the requested time period", HttpStatus.BAD_REQUEST),
-    ;
+    RESERVATION_ALREADY_EXISTS(8001, "Table reservation already registered in the system", HttpStatus.BAD_REQUEST),
+    RESERVATION_NOT_FOUND(8002, "Table reservation not found or has been permanently deleted", HttpStatus.NOT_FOUND),
+    RESERVATION_ALREADY_CANCELLED(8003, "Table reservation has already been canceled", HttpStatus.BAD_REQUEST),
+    RESERVATION_CANNOT_CANCEL(8004, "Table reservation cannot cancel", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_DUPLICATED(8005, "This table has already been reserved for the requested time period", HttpStatus.BAD_REQUEST),
+    CAPACITY_INSUFFICIENT(8006, "The table capacity is insufficient", HttpStatus.BAD_REQUEST),
+    TABLE_UNAVAILABLE(8007, "This table is unavailable", HttpStatus.BAD_REQUEST),
+    RESERVATION_CANNOT_UPDATE_FINALIZED(8008, "Unable to update completed table reservation", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_ARRIVAL(8009, "Reservation status invalid for arrival", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_COMPLETION(8010, "Reservation status invalid for completion", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_NO_SHOW(8011, "Reservation status invalid for no show", HttpStatus.BAD_REQUEST);
     int code;
     String message;
     HttpStatus statusCode;

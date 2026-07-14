@@ -20,7 +20,7 @@ public class TableReservationUpdateRequest {
     @Size(min = 2, max = 50, message = "USERNAME_INVALID_SIZE")
     String customerName;
 
-    @Pattern(regexp = "^\\d{10}$", message = "PHONE_INVALID_FORMAT")
+    @Pattern(regexp = "^[0-9]{10}$", message = "PHONE_INVALID_FORMAT")
     String customerPhone;
 
     @Min(value = 1, message = "GUEST_COUNT_INVALID")
@@ -31,6 +31,4 @@ public class TableReservationUpdateRequest {
 
     @Size(max = 255, message = "NOTE_INVALID_SIZE")
     String note;
-
-    TableReservationStatus status;
 }

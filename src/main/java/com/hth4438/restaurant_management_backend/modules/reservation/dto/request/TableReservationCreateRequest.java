@@ -20,7 +20,7 @@ public class TableReservationCreateRequest {
     String customerName;
 
     @NotBlank(message = "FIELD_REQUIRED")
-    @Pattern(regexp = "^\\d{10}$", message = "PHONE_INVALID_FORMAT")
+    @Pattern(regexp = "^[0-9]{10}$", message = "PHONE_INVALID_FORMAT")
     String customerPhone;
 
     @NotNull(message = "FIELD_REQUIRED")
