@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.identity.entity;
 
+import com.hth4438.restaurant_management_backend.common.base.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.*;
@@ -22,7 +23,7 @@ import java.util.Set;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 @SQLRestriction("deleted_at IS NULL")
-public class User extends AuditEntity {
+public class User extends AuditEntity implements SoftDeletable {
     @Id
     @Builder.Default
     @EqualsAndHashCode.Include
@@ -45,4 +46,14 @@ public class User extends AuditEntity {
     @ManyToMany
     @Builder.Default
     Set<Role> roles = new HashSet<>();
+
+    @Override
+    public boolean isDeletedEntity() {
+        return this.status == UserStatus.DELETED;
+    }
+
+    @Override
+    public void applySoftDeleteState() {
+        this.status = UserStatus.DELETED;
+    }
 }

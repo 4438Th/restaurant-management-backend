@@ -1,8 +1,9 @@
 package com.hth4438.restaurant_management_backend.modules.identity.service;
 
+import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
 import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
 import com.hth4438.restaurant_management_backend.common.constant.system.SystemAccount;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.UserCreateRequest;
@@ -22,15 +23,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import java.time.Instant;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -39,11 +38,37 @@ import java.util.Set;
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Transactional
-public class UserService {
+public class UserService extends BaseServiceImpl<User, UserResponse, String> {
+
     UserRepository userRepository;
     UserMapper userMapper;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
+
+    @Override
+    protected JpaRepository<User, String> getRepository() {
+        return userRepository;
+    }
+
+    @Override
+    protected JpaSpecificationExecutor<User> getSpecExecutor() {
+        return userRepository;
+    }
+
+    @Override
+    protected UserResponse toDto(User entity) {
+        return userMapper.toUserResponse(entity);
+    }
+
+    @Override
+    protected String getIdFieldName() {
+        return "id";
+    }
+
+    @Override
+    protected String rootIdExtractor(User entity) {
+        return entity.getId();
+    }
 
     public UserResponse create(UserCreateRequest request) {
         if (userRepository.existsByUsername(request.getUsername()))
@@ -52,90 +77,92 @@ public class UserService {
             throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
         if (userRepository.existsByPhoneNumber(request.getPhoneNumber()))
             throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
-        var user = userMapper.toUser(request);
+
+        User user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        var roles = fetchRoles(request.getRoles());
+
+        Set<Role> roles = fetchRoles(request.getRoles());
         if (roles.isEmpty())
             throw new AppException(ErrorCode.ROLE_NOT_FOUND);
         user.setRoles(roles);
+
         return userMapper.toUserResponse(userRepository.save(user));
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> getAll(int page, int size, String search, String status, String role) {
+    public OffsetPageResponse<UserResponse> getAll(int page, int size, String search, String status, String role) {
         Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
+
         Specification<User> spec = Specification.where(UserSpecification.hasStatus(status))
                 .and(UserSpecification.hasSearchText(search))
                 .and(UserSpecification.hasRole(role));
-        Page<User> userPage = userRepository.findAll(spec, pageable);
-        List<UserResponse> responses = userPage.getContent()
-                .stream()
-                .map(userMapper::toUserResponse)
-                .toList();
-        return PageResponse.of(userPage, responses);
+        return getOffsetPage(spec, pageable);
     }
 
     public UserResponse update(String id, UserUpdateRequest request) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
         if (userRepository.existsByEmailAndIdNot(request.getEmail(), id))
             throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
         if (userRepository.existsByPhoneNumberAndIdNot(request.getPhoneNumber(), id))
             throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
+
         userMapper.updateUser(request, user);
+
         if (request.getPassword() != null && !request.getPassword().isBlank())
             user.setPassword(passwordEncoder.encode(request.getPassword()));
-        var newRoles = fetchRoles(request.getRoles());
+
+        Set<Role> newRoles = fetchRoles(request.getRoles());
         user.setRoles(newRoles);
+
         return userMapper.toUserResponse(userRepository.saveAndFlush(user));
     }
 
+    @Override
     public void delete(String id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
         if (user.getUsername().equals(SystemAccount.ADMIN.getUsername()))
             throw new AppException(ErrorCode.USER_SYSTEM_PROTECTED);
+
         if (user.getStatus() == UserStatus.DELETED)
             throw new AppException(ErrorCode.USER_ALREADY_DELETED);
-        user.setStatus(UserStatus.DELETED);
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String currentModifier = (authentication != null &&
-                authentication.isAuthenticated() &&
-                !(authentication instanceof AnonymousAuthenticationToken))
-                ? authentication.getName()
-                : "ANONYMOUS";
-        user.setDeletedAt(Instant.now());
-        user.setDeletedBy(currentModifier);
-        userRepository.saveAndFlush(user);
+
+        super.delete(id);
     }
 
     public void restore(String id) {
         User user = userRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
         if (user.getDeletedAt() == null) {
             throw new AppException(ErrorCode.USER_NOT_DELETED);
         }
+
         user.setDeletedAt(null);
         user.setDeletedBy(null);
         user.setStatus(UserStatus.PENDING);
+
         userRepository.saveAndFlush(user);
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> getTrash(int page, int size, String search) {
+    public OffsetPageResponse<UserResponse> getTrash(int page, int size, String search) {
         Pageable pageable = PageRequest.of(page - 1, size);
         Page<User> trashPage = userRepository.findTrashWithFilter(search, pageable);
-        List<UserResponse> responses = trashPage.getContent()
-                .stream()
+
+        List<UserResponse> responses = trashPage.getContent().stream()
                 .map(userMapper::toUserResponse)
                 .toList();
-        return PageResponse.of(trashPage, responses);
-    }
 
+        return OffsetPageResponse.of(trashPage, responses);
+    }
 
     private Set<Role> fetchRoles(Set<String> roleNames) {
         if (CollectionUtils.isEmpty(roleNames)) return new HashSet<>();
-        var roles = roleRepository.findAllById(roleNames);
+        List<Role> roles = roleRepository.findAllById(roleNames);
         if (roles.size() != roleNames.size())
             throw new AppException(ErrorCode.ROLE_NOT_FOUND);
         return new HashSet<>(roles);

@@ -14,7 +14,7 @@ import java.util.Set;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserUpdateRequest {
-    @Pattern(regexp = "^$|^.{6,}$", message = "PASSWORD_INVALID_SIZE")
+    @Size(min = 6, message = "PASSWORD_INVALID_SIZE")
     String password;
     @NotBlank(message = "FIELD_REQUIRED")
     String fullName;
