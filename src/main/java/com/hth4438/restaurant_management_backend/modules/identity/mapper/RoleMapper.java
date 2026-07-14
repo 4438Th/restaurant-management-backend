@@ -12,8 +12,6 @@ public interface RoleMapper {
     @Mapping(target = "permissions", ignore = true)
     Role toRole(RoleCreateRequest request);
 
-    @Mapping(target = "createdAt", source = "createdAt")
-    @Mapping(target = "updatedAt", source = "updatedAt")
     RoleResponse toRoleResponse(Role role);
 
     default String mapPermissionToString(Permission permission) {

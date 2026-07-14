@@ -2,7 +2,7 @@ package com.hth4438.restaurant_management_backend.modules.identity.service;
 
 import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
 import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
-import com.hth4438.restaurant_management_backend.common.constant.system.SystemAccount;
+import com.hth4438.restaurant_management_backend.core.seeding.preset.SystemAccount;
 import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
