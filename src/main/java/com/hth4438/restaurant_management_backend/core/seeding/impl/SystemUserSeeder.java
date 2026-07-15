@@ -1,0 +1,80 @@
+package com.hth4438.restaurant_management_backend.core.seeding.impl;
+
+import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
+import com.hth4438.restaurant_management_backend.core.seeding.Seeder;
+import com.hth4438.restaurant_management_backend.core.seeding.preset.SystemAccount;
+import com.hth4438.restaurant_management_backend.modules.identity.entity.Role;
+import com.hth4438.restaurant_management_backend.modules.identity.entity.User;
+import com.hth4438.restaurant_management_backend.modules.identity.repository.RoleRepository;
+import com.hth4438.restaurant_management_backend.modules.identity.repository.UserRepository;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Set;
+import java.util.stream.Stream;
+
+@Component
+@Slf4j
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+public class SystemUserSeeder implements Seeder {
+    UserRepository userRepository;
+    RoleRepository roleRepository;
+    PasswordEncoder passwordEncoder;
+
+    @Override
+    public int getOrder() {
+        return 2;
+    }
+
+    @Override
+    @Transactional
+    public void seed() {
+        log.info("[UserSeeder] Khởi tạo dữ liệu tài khoản hệ thống...");
+        try {
+            seedSystemUsers();
+            log.info("[UserSeeder] Hoàn tất khởi tạo!");
+        } catch (Exception e) {
+            throw new RuntimeException("[UserSeeder] Lỗi khởi tạo dữ liệu!", e);
+        }
+    }
+
+    private void seedSystemUsers() {
+        long createdCount = Stream.of(SystemAccount.ADMIN, SystemAccount.MANAGER, SystemAccount.WAITER, SystemAccount.CHEF, SystemAccount.BAR)
+                .filter(this::createUserIfNotExist)
+                .count();
+
+        if (createdCount > 0) {
+            log.info("=> Khởi tạo thành công {} tài khoản hệ thống!", createdCount);
+        } else {
+            log.info("=> Tất cả tài khoản hệ thống đã tồn tại.");
+        }
+    }
+
+    private boolean createUserIfNotExist(SystemAccount account) {
+        if (userRepository.existsByUsername(account.getUsername())) {
+            return false;
+        }
+        Role role = roleRepository.findById(account.getRoleName())
+                .orElseThrow(() -> new IllegalStateException("Thất bại: Role " + account.getRoleName() + " chưa được khởi tạo bởi SecuritySeeder"));
+        User user = new User();
+        user.setUsername(account.getUsername());
+        user.setPassword(passwordEncoder.encode(account.getPassword()));
+        user.setFullName(account.getFullName());
+        user.setEmail(account.getEmail());
+        user.setPhoneNumber(account.getPhoneNumber());
+        user.setRoles(Set.of(role));
+        user.setStatus(UserStatus.ACTIVE);
+
+        userRepository.save(user);
+
+        log.info("  Tạo thành công: '{}' với Vai trò: [{}]", account.getUsername(), account.getRoleName());
+        log.info("  -> CREDENTIALS: Username: '{}' | Password: '{}'", account.getUsername(), account.getPassword());
+        return true;
+    }
+}

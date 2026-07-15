@@ -25,16 +25,32 @@ public enum SystemAccount {
             "Nguyễn Quản Lý",
             "0987654321",
             "manager@hth4438.com",
-            LocalDate.of(1995, 5, 15),
+            LocalDate.of(1999, 2, 2),
             "MANAGER"),
 
     WAITER("waiter",
             "waiter@1",
             "Trần Phục Vụ",
-            "0912345678",
+            "0135792468",
             "waiter@hth4438.com",
-            LocalDate.of(1998, 8, 20),
-            "WAITER");
+            LocalDate.of(1998, 3, 3),
+            "WAITER"),
+
+    CHEF("chef",
+            "chef@1",
+            "Lê Bếp",
+            "0246813579",
+            "chef@hth4438.com",
+            LocalDate.of(1997, 4, 4),
+            "CHEF"),
+
+    BAR("bar",
+            "bar@1",
+            "Lý Bar",
+            "0975318642",
+            "bar@hth4438.com",
+            LocalDate.of(1996, 5, 5),
+            "BAR");
 
     String username;
     String password;

@@ -13,6 +13,4 @@ import java.time.Instant;
 public class PermissionResponse {
     String name;
     String description;
-    Instant createdAt;
-    Instant updatedAt;
 }

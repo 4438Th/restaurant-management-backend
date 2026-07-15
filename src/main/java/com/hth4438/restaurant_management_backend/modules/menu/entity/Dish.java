@@ -29,6 +29,7 @@ public class Dish extends AuditEntity implements SoftDeletable {
     String id = java.util.UUID.randomUUID().toString();
     @Column(nullable = false, unique = true)
     String dishName;
+    @Column(columnDefinition = "TEXT")
     String description;
     @Column(nullable = false, precision = 38, scale = 2)
     BigDecimal price;

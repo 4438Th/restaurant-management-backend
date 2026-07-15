@@ -6,6 +6,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import org.springframework.util.ClassUtils;
 
 import java.util.Comparator;
 import java.util.List;
@@ -24,7 +25,7 @@ public class DataSeeder implements CommandLineRunner {
         seeders.stream()
                 .sorted(Comparator.comparingInt(Seeder::getOrder))
                 .forEach(seeder -> {
-                    log.info("Khởi chạy: {}", seeder.getClass().getSimpleName());
+                    log.info("Khởi chạy: {}", ClassUtils.getUserClass(seeder).getSimpleName());
                     seeder.seed();
                 });
 

@@ -29,6 +29,7 @@ public class MenuCategory extends AuditEntity implements SoftDeletable {
     String id = java.util.UUID.randomUUID().toString();
     @Column(unique = true, nullable = false)
     String categoryName;
+    @Column(columnDefinition = "TEXT")
     String description;
     @Builder.Default
     @Enumerated(EnumType.STRING)
