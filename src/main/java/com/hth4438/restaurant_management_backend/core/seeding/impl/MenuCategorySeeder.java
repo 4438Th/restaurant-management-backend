@@ -24,7 +24,7 @@ public class MenuCategorySeeder implements Seeder {
 
     @Override
     public int getOrder() {
-        return 3;
+        return 2;
     }
 
     static List<String> CATEGORY_PRESETS = List.of(

@@ -31,7 +31,7 @@ public class DishSeeder implements Seeder {
 
     @Override
     public int getOrder() {
-        return 4;
+        return 3;
     }
 
     @Override
