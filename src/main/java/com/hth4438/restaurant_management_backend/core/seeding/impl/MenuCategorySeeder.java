@@ -12,6 +12,7 @@ import net.datafaker.Faker;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -38,30 +39,46 @@ public class MenuCategorySeeder implements Seeder {
     );
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void seed() {
-        List<String> categories = CATEGORY_PRESETS.stream()
-                .filter(name -> !categoryRepository.existsByCategoryName(name))
-                .toList();
-        if (categories.isEmpty()) {
-            log.info("=> Tất cả danh mục thực đơn đã tồn tại sẵn.");
-            return;
-        } else {
-            int createdCount = 0;
-            for (String categoryName : categories) {
-                MenuCategory category = MenuCategory.builder()
-                        .categoryName(categoryName)
-                        .description("Các lựa chọn tuyệt vời về " + categoryName.toLowerCase() + ". " + faker.restaurant().description())
-                        .status(faker.options().option(MenuCategoryStatus.ACTIVE, MenuCategoryStatus.INACTIVE, MenuCategoryStatus.DRAFT))
-                        .build();
-
-                categoryRepository.save(category);
-                createdCount++;
-
-                log.info("  -> Khởi tạo danh mục: '{}' | Trạng thái: [{}]",
-                        category.getCategoryName(), category.getStatus());
-            }
-            log.info("=> Khởi tạo thành công {} danh mục thực đơn!", createdCount);
+        log.info("[MenuCategorySeeder] Khởi tạo dữ liệu danh mục thực đơn...");
+        try {
+            seedMenuCategories();
+            log.info("[MenuCategorySeeder] Hoàn tất khởi tạo!");
+        } catch (Exception e) {
+            throw new RuntimeException("[MenuCategorySeeder] Lỗi khởi tạo dữ liệu!", e);
         }
+    }
+
+    private void seedMenuCategories() {
+        List<MenuCategory> categoriesToSave = new ArrayList<>();
+
+        CATEGORY_PRESETS.forEach(categoryName -> {
+            MenuCategory category = prepareCategoryIfNotExist(categoryName);
+            if (category != null) {
+                categoriesToSave.add(category);
+            }
+        });
+
+        if (!categoriesToSave.isEmpty()) {
+            categoryRepository.saveAll(categoriesToSave);
+            log.info("=> Khởi tạo thành công {} danh mục thực đơn!", categoriesToSave.size());
+        } else {
+            log.info("=> Tất cả danh mục thực đơn đã tồn tại sẵn.");
+        }
+    }
+
+    private MenuCategory prepareCategoryIfNotExist(String categoryName) {
+        if (categoryRepository.existsByCategoryName(categoryName)) {
+            return null;
+        }
+        MenuCategory category = MenuCategory.builder()
+                .categoryName(categoryName)
+                .description("Các lựa chọn tuyệt vời về " + categoryName.toLowerCase() + ". " + faker.restaurant().description())
+                .status(faker.options().option(MenuCategoryStatus.ACTIVE, MenuCategoryStatus.INACTIVE, MenuCategoryStatus.DRAFT))
+                .build();
+
+        log.info("  -> Khởi tạo danh mục: '{}' | Trạng thái: [{}]", category.getCategoryName(), category.getStatus());
+        return category;
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -32,81 +33,98 @@ public class TableReservationSeeder implements Seeder {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void seed() {
-        if (reservationRepository.count() > 0) {
-            log.info("=> Tất cả lịch đặt bàn đã tồn tại.");
-            return;
-        } else {
-            List<Table> tables = tableRepository.findAll();
-            if (tables.isEmpty()) {
-                log.warn("=> Không thể seed lịch đặt bàn vì hệ thống chưa có bàn ăn nào!");
-                return;
-            }
-            int createdCount = 0;
-            int targetCount = 40;
-            for (int i = 0; i < targetCount; i++) {
-                Table randomTable = faker.options().nextElement(tables);
-
-                int guestCount = faker.number().numberBetween(1, randomTable.getCapacity() + 1);
-
-                int randomDays = faker.number().numberBetween(-7, 7);
-                int randomHours = faker.number().numberBetween(11, 22);
-                LocalDateTime reservationTime = LocalDateTime.now()
-                        .plusDays(randomDays)
-                        .withHour(randomHours)
-                        .withMinute(faker.options().option(0, 15, 30, 45))
-                        .withSecond(0)
-                        .withNano(0);
-
-                TableReservationStatus status;
-                String cancelReason = null;
-
-                if (reservationTime.isBefore(LocalDateTime.now())) {
-                    status = faker.options().option(
-                            TableReservationStatus.COMPLETED,
-                            TableReservationStatus.COMPLETED,
-                            TableReservationStatus.CANCELLED,
-                            TableReservationStatus.NO_SHOW
-                    );
-                    if (status == TableReservationStatus.CANCELLED) {
-                        cancelReason = faker.options().option(
-                                "Khách có việc bận đột xuất",
-                                "Thay đổi kế hoạch di chuyển",
-                                "Thời tiết xấu"
-                        );
-                    }
-                } else {
-                    status = faker.options().option(TableReservationStatus.PENDING, TableReservationStatus.CONFIRMED);
-                }
-
-                String note = faker.options().option(
-                        "Cần bàn view cửa sổ thoáng mát",
-                        "Có trẻ em đi cùng, chuẩn bị ghế trẻ em giúp",
-                        "Tiệc kỷ niệm ngày cưới",
-                        "Khách ăn chay",
-                        null, null, null
-                );
-
-                TableReservation reservation = TableReservation.builder()
-                        .table(randomTable)
-                        .customerName(faker.name().fullName())
-                        .customerPhone(faker.phoneNumber().cellPhone().replaceAll("[^0-9]", "")) // Dọn sạch ký tự rác nếu có
-                        .guestCount(guestCount)
-                        .reservationTime(reservationTime)
-                        .status(status)
-                        .note(note)
-                        .cancelReason(cancelReason)
-                        .build();
-                if (reservation.getCustomerPhone().length() > 15) {
-                    reservation.setCustomerPhone(reservation.getCustomerPhone().substring(0, 15));
-                }
-                reservationRepository.save(reservation);
-                createdCount++;
-            }
-            log.info("=> Khởi tạo thành công {} lịch đặt bàn!", createdCount);
+        log.info("[TableReservationSeeder] Khởi tạo dữ liệu lịch đặt bàn...");
+        try {
+            seedReservations();
+            log.info("[TableReservationSeeder] Hoàn tất khởi tạo dữ liệu!");
+        } catch (Exception e) {
+            throw new RuntimeException("[TableReservationSeeder] Lỗi khởi tạo dữ liệu!", e);
         }
     }
 
+    private void seedReservations() {
+        if (reservationRepository.count() > 0) {
+            log.info("=> Tất cả lịch đặt bàn đã tồn tại sẵn.");
+            return;
+        }
 
+        List<Table> tables = tableRepository.findAll();
+        if (tables.isEmpty()) {
+            log.warn("=> Cảnh báo: Không thể khởi tạo lịch đặt bàn vì hệ thống chưa có bàn ăn nào!");
+            return;
+        }
+
+        List<TableReservation> reservationsToSave = new ArrayList<>();
+        int targetCount = 40;
+
+        for (int i = 0; i < targetCount; i++) {
+            Table randomTable = faker.options().nextElement(tables);
+            int guestCount = faker.number().numberBetween(1, randomTable.getCapacity() + 1);
+
+            int randomDays = faker.number().numberBetween(-7, 7);
+            int randomHours = faker.number().numberBetween(11, 22);
+            LocalDateTime reservationTime = LocalDateTime.now()
+                    .plusDays(randomDays)
+                    .withHour(randomHours)
+                    .withMinute(faker.options().option(0, 15, 30, 45))
+                    .withSecond(0)
+                    .withNano(0);
+
+            TableReservationStatus status;
+            String cancelReason = null;
+
+            if (reservationTime.isBefore(LocalDateTime.now())) {
+                status = faker.options().option(
+                        TableReservationStatus.COMPLETED,
+                        TableReservationStatus.ARRIVED,
+                        TableReservationStatus.CANCELLED,
+                        TableReservationStatus.NO_SHOW
+                );
+                if (status == TableReservationStatus.CANCELLED) {
+                    cancelReason = faker.options().option(
+                            "Khách có việc bận đột xuất",
+                            "Thay đổi kế hoạch di chuyển",
+                            "Thời tiết xấu"
+                    );
+                }
+            } else {
+                status = faker.options().option(TableReservationStatus.PENDING, TableReservationStatus.CONFIRMED);
+            }
+
+            String note = faker.options().option(
+                    "Cần bàn view cửa sổ thoáng mát",
+                    "Có trẻ em đi cùng, chuẩn bị ghế trẻ em giúp",
+                    "Tiệc kỷ niệm ngày cưới",
+                    "Khách ăn chay",
+                    null, null, null
+            );
+
+            String cleanPhone = faker.phoneNumber().cellPhone().replaceAll("[^0-9]", "");
+            if (cleanPhone.length() > 15) {
+                cleanPhone = cleanPhone.substring(0, 15);
+            }
+
+            TableReservation reservation = TableReservation.builder()
+                    .table(randomTable)
+                    .customerName(faker.name().fullName())
+                    .customerPhone(cleanPhone)
+                    .guestCount(guestCount)
+                    .reservationTime(reservationTime)
+                    .status(status)
+                    .note(note)
+                    .cancelReason(cancelReason)
+                    .build();
+
+            reservationsToSave.add(reservation);
+            log.info("  -> Khởi tạo lịch đặt: '{}' | Bàn: [{}] | Số khách: {} | Trạng thái: [{}]",
+                    reservation.getCustomerName(), randomTable.getTableName(), reservation.getGuestCount(), reservation.getStatus());
+        }
+
+        if (!reservationsToSave.isEmpty()) {
+            reservationRepository.saveAll(reservationsToSave);
+            log.info("=> Khởi tạo thành công {} lịch đặt bàn mới vào hệ thống!", reservationsToSave.size());
+        }
+    }
 }

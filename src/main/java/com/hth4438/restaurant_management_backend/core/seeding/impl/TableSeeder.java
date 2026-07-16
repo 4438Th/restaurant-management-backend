@@ -14,7 +14,9 @@ import net.datafaker.Faker;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -31,28 +33,41 @@ public class TableSeeder implements Seeder {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void seed() {
-        if (tableRepository.count() > 0) {
-            log.info("=> Tất cả bàn đã tồn tại.");
-            return;
-        } else {
-
-            int createdCount = 0;
-            Set<String> generatedNames = new HashSet<>();
-            createdCount += seedTablesByArea(TableArea.MAIN_HALL, "H", 15, TableType.STANDARD, generatedNames);
-            createdCount += seedTablesByArea(TableArea.ROOFTOP, "R", 10, TableType.HIGH_TOP, generatedNames);
-            createdCount += seedTablesByArea(TableArea.PRIVATE_ROOM, "VIP", 5, TableType.BOOTH_SOFA, generatedNames);
-            createdCount += seedTablesByArea(TableArea.AIR_CONDITIONED, "A", 5, TableType.ROUND_BANQUET, generatedNames);
-
-            log.info("=> Khởi tạo thành công {} bàn!", createdCount);
+        log.info("[TableSeeder] Khởi tạo dữ liệu bàn ăn...");
+        try {
+            seedTables();
+            log.info("[TableSeeder] Hoàn tất khởi tạo dữ liệu!");
+        } catch (Exception e) {
+            throw new RuntimeException("[TableSeeder] Lỗi khởi tạo dữ liệu!", e);
         }
     }
 
-    private int seedTablesByArea(TableArea area, String prefix, int count, TableType type, Set<String> generatedNames) {
-        int seeded = 0;
+    private void seedTables() {
+        if (tableRepository.count() > 0) {
+            log.info("=> Tất cả bàn ăn đã tồn tại sẵn.");
+            return;
+        }
+
+        List<Table> tablesToSave = new ArrayList<>();
+        Set<String> generatedNames = new HashSet<>();
+
+        collectTablesByArea(tablesToSave, TableArea.MAIN_HALL, "H", 15, TableType.STANDARD, generatedNames);
+        collectTablesByArea(tablesToSave, TableArea.ROOFTOP, "R", 10, TableType.HIGH_TOP, generatedNames);
+        collectTablesByArea(tablesToSave, TableArea.PRIVATE_ROOM, "VIP", 5, TableType.BOOTH_SOFA, generatedNames);
+        collectTablesByArea(tablesToSave, TableArea.AIR_CONDITIONED, "A", 5, TableType.ROUND_BANQUET, generatedNames);
+
+        if (!tablesToSave.isEmpty()) {
+            tableRepository.saveAll(tablesToSave);
+            log.info("=> Khởi tạo thành công {} bàn ăn mới vào sơ đồ hệ thống!", tablesToSave.size());
+        }
+    }
+
+    private void collectTablesByArea(List<Table> targetList, TableArea area, String prefix, int count, TableType type, Set<String> generatedNames) {
         for (int i = 1; i <= count; i++) {
             String tableName = String.format("%s-%02d", prefix, i);
+
             if (generatedNames.contains(tableName) || tableRepository.existsByTableName(tableName)) {
                 continue;
             }
@@ -78,9 +93,9 @@ public class TableSeeder implements Seeder {
                     ))
                     .build();
 
-            tableRepository.save(table);
-            seeded++;
+            targetList.add(table);
+            log.info("  -> Khởi tạo bàn: '{}' | Khu vực: [{}] | Sức chứa: {}",
+                    table.getTableName(), table.getArea(), table.getCapacity());
         }
-        return seeded;
     }
 }
