@@ -13,15 +13,12 @@ import java.util.Optional;
 public interface TableRepository extends JpaRepository<Table, String>, JpaSpecificationExecutor<Table> {
     boolean existsByTableName(String tableName);
 
-    @Query(value = "SELECT * FROM tables WHERE id = :id", nativeQuery = true)
+    @Query("SELECT t FROM Table t WHERE t.id = :id")
     Optional<Table> findByIdIncludeDeleted(@Param("id") String id);
 
-    @Query(value = "SELECT * FROM tables t WHERE t.deleted_at IS NOT NULL " +
-            "AND (:search IS NULL OR t.table_name ILIKE %:search% OR t.table_name ILIKE %:search%)" +
-            "ORDER BY t.deleted_at DESC",
-            countQuery = "SELECT count(*) FROM tables t WHERE t.deleted_at IS NOT NULL " +
-                    "AND (:search IS NULL OR t.table_name ILIKE %:search% OR t.table_name ILIKE %:search%)",
-            nativeQuery = true)
+    @Query("SELECT t FROM Table t WHERE t.deletedAt IS NOT NULL " +
+            "AND (:search IS NULL OR :search = '' " +
+            "     OR LOWER(t.tableName) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<Table> findTrashWithFilter(@Param("search") String search, Pageable pageable);
 
     @Query(value = "SELECT " +
@@ -35,7 +32,7 @@ public interface TableRepository extends JpaRepository<Table, String>, JpaSpecif
             "COUNT(CASE WHEN area = 'MAIN_HALL' AND deleted_at IS NULL THEN 1 END) as mainHallCount, " +
             "COUNT(CASE WHEN area = 'PRIVATE_ROOM' AND deleted_at IS NULL THEN 1 END) as privateRoomCount, " +
             "COUNT(CASE WHEN area = 'AIR_CONDITIONED' AND deleted_at IS NULL THEN 1 END) as airConditionedCount, " +
-            "COUNT(CASE WHEN area = 'ROOFTOP' OR deleted_at IS NOT NULL THEN 1 END) as roofTopCount, " +
+            "COUNT(CASE WHEN area = 'ROOFTOP' AND deleted_at IS NULL THEN 1 END) as roofTopCount, " +
 
             "COUNT(CASE WHEN type = 'STANDARD' AND deleted_at IS NULL THEN 1 END) as standardCount, " +
             "COUNT(CASE WHEN type = 'BOOTH_SOFA' AND deleted_at IS NULL THEN 1 END) as boothSofaCount, " +

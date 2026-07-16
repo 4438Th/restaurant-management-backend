@@ -9,10 +9,13 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
 
 @Entity
 @jakarta.persistence.Table(name = "tables")
+@FilterDef(name = "excludeDeletedTableFilter")
+@Filter(name = "excludeDeletedTableFilter", condition = "deleted_at IS NULL")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -20,7 +23,6 @@ import org.hibernate.annotations.SQLRestriction;
 @SuperBuilder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
-@SQLRestriction("deleted_at IS NULL")
 public class Table extends AuditEntity implements SoftDeletable {
     @Id
     @Builder.Default
@@ -57,6 +59,7 @@ public class Table extends AuditEntity implements SoftDeletable {
     public void applySoftDeleteState() {
         this.status = TableStatus.DELETED;
     }
+
     @Override
     public void restoreEntityState() {
         this.status = TableStatus.MAINTENANCE;

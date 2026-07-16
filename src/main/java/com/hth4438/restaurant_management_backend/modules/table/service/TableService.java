@@ -8,6 +8,7 @@ import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableResponse;
@@ -75,12 +76,13 @@ public class TableService extends BaseServiceImpl<Table, TableResponse, String> 
     }
 
     @Transactional(readOnly = true)
-    public OffsetPageResponse<TableResponse> getAll(int page, int size, String search, String status, String type, String area) {
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
-        Specification<Table> spec = Specification.where(TableSpecification.hasSearchText(search))
-                .and(TableSpecification.hasStatus(status))
-                .and(TableSpecification.hasType(type))
-                .and(TableSpecification.hasArea(area));
+    public OffsetPageResponse<TableResponse> getAll(TableFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+        Specification<Table> spec = Specification.where(TableSpecification.hasSearchText(request.getSearch()))
+                .and(TableSpecification.hasStatus(request.getStatus()))
+                .and(TableSpecification.hasType(request.getType()))
+                .and(TableSpecification.hasArea(request.getArea()));
         return getOffsetPage(spec, pageable);
     }
 
@@ -103,19 +105,19 @@ public class TableService extends BaseServiceImpl<Table, TableResponse, String> 
     public void restore(String id) {
         Table table = tableRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
+
         if (table.getDeletedAt() == null) {
             throw new AppException(ErrorCode.TABLE_NOT_DELETED);
         }
-        table.setDeletedAt(null);
-        table.setDeletedBy(null);
-        table.setStatus(TableStatus.MAINTENANCE);
+        table.restoreEntityState();
         tableRepository.saveAndFlush(table);
     }
 
     @Transactional(readOnly = true)
-    public OffsetPageResponse<TableResponse> getTrash(int page, int size, String search) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        Page<Table> trashPage = tableRepository.findTrashWithFilter(search, pageable);
+    public OffsetPageResponse<TableResponse> getTrash(TableFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+        Page<Table> trashPage = tableRepository.findTrashWithFilter(request.getSearch(), pageable);
         List<TableResponse> responses = trashPage.getContent()
                 .stream()
                 .map(tableMapper::toTableResponse)

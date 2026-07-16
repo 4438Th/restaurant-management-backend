@@ -13,15 +13,12 @@ import java.util.Optional;
 public interface DishRepository extends JpaRepository<Dish, String>, JpaSpecificationExecutor<Dish> {
     boolean existsByDishName(String dishName);
 
-    @Query(value = "SELECT * FROM dishes WHERE id = :id", nativeQuery = true)
+    @Query("SELECT d FROM Dish d WHERE d.id = :id")
     Optional<Dish> findByIdIncludeDeleted(@Param("id") String id);
 
-    @Query(value = "SELECT * FROM dishes d WHERE d.deleted_at IS NOT NULL " +
-            "AND (:search IS NULL OR d.dish_name ILIKE %:search% OR d.dish_name ILIKE %:search%)" +
-            "ORDER BY d.deleted_at DESC",
-            countQuery = "SELECT count(*) FROM dishes d WHERE d.deleted_at IS NOT NULL " +
-                    "AND (:search IS NULL OR d.dish_name ILIKE %:search% OR d.dish_name ILIKE %:search%)",
-            nativeQuery = true)
+    @Query("SELECT d FROM Dish d WHERE d.deletedAt IS NOT NULL " +
+            "AND (:search IS NULL OR :search = '' " +
+            "     OR LOWER(d.dishName) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<Dish> findTrashWithFilter(@Param("search") String search, Pageable pageable);
 
     @Query(value = "SELECT " +

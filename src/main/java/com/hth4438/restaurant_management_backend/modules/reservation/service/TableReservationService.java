@@ -8,6 +8,7 @@ import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
@@ -91,12 +92,11 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
     }
 
     @Transactional(readOnly = true)
-    public CursorPageResponse<TableReservationResponse> getAll(String lastId, int size, String search, String status) {
-
+    public CursorPageResponse<TableReservationResponse> getAll(TableReservationFilterRequest request) {
         Specification<TableReservation> spec = Specification
-                .where(TableReservationSpecification.hasStatus(status))
-                .and(TableReservationSpecification.hasSearchText(search));
-        return getCursorPage(lastId, size, spec);
+                .where(TableReservationSpecification.hasStatus(request.getStatus()))
+                .and(TableReservationSpecification.hasSearchText(request.getSearch()));
+        return getCursorPage(request.getLastId(), request.getCreatedAt(), request.getSize(), request.getDirection(), spec);
     }
 
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {
@@ -147,12 +147,10 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
 
         if (reservation.getStatus() == TableReservationStatus.ARRIVED || reservation.getStatus() == TableReservationStatus.COMPLETED)
             throw new AppException(ErrorCode.RESERVATION_CANNOT_CANCEL);
-
         reservation.setStatus(TableReservationStatus.CANCELLED);
         reservation.setCancelReason(request.getCancelReason());
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
-
 
     public TableReservationResponse complete(String id) {
         TableReservation reservation = reservationRepository.findById(id)
@@ -188,7 +186,6 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
 
         return reservationRepository.existsOverlappingReservation(
                 tableId,
-                reservationTime,
                 endTime,
                 startTimeMinusDuration,
                 excludeReservationId

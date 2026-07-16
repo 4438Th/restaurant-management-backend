@@ -24,23 +24,31 @@ public class TableReservation extends AuditEntity {
     @Builder.Default
     @EqualsAndHashCode.Include
     String id = java.util.UUID.randomUUID().toString();
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "table_id", nullable = false)
     Table table;
+
     @Column(nullable = false)
     String customerName;
+
     @Column(nullable = false, length = 15)
     String customerPhone;
+
     @Column(nullable = false)
     Integer guestCount;
+
     @Column(nullable = false)
     LocalDateTime reservationTime;
+
     @Enumerated(EnumType.STRING)
     @Builder.Default
     @Column(nullable = false, length = 20)
     TableReservationStatus status = TableReservationStatus.PENDING;
+
     @Column(length = 255)
     String note;
+
     @Column(length = 255)
     String cancelReason;
 }

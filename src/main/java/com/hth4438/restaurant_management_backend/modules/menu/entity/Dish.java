@@ -3,18 +3,20 @@ package com.hth4438.restaurant_management_backend.modules.menu.entity;
 import com.hth4438.restaurant_management_backend.common.base.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
-import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.SQLRestriction;
+import org.hibernate.annotations.Filter;
+import org.hibernate.annotations.FilterDef;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "dishes")
+@FilterDef(name = "excludeDeletedDishFilter")
+@Filter(name = "excludeDeletedDishFilter", condition = "deleted_at IS NULL")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -22,27 +24,34 @@ import java.math.BigDecimal;
 @SuperBuilder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
-@SQLRestriction("deleted_at IS NULL")
 public class Dish extends AuditEntity implements SoftDeletable {
     @Id
     @Builder.Default
     @EqualsAndHashCode.Include
     String id = java.util.UUID.randomUUID().toString();
+
     @Column(nullable = false, unique = true)
     String dishName;
+
     @Column(columnDefinition = "TEXT")
     String description;
+
     @Column(nullable = false, precision = 38, scale = 2)
     BigDecimal price;
+
     String imageUrl;
+
     @Column(nullable = false)
     String unit;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     DishType type;
+
     @Builder.Default
     @Enumerated(EnumType.STRING)
     DishStatus status = DishStatus.ARCHIVED;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)
     MenuCategory category;
@@ -56,6 +65,7 @@ public class Dish extends AuditEntity implements SoftDeletable {
     public void applySoftDeleteState() {
         this.status = DishStatus.DELETED;
     }
+
     @Override
     public void restoreEntityState() {
         this.status = DishStatus.ARCHIVED;

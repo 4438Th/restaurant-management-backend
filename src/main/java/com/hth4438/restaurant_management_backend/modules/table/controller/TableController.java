@@ -3,6 +3,7 @@ package com.hth4438.restaurant_management_backend.modules.table.controller;
 import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
 import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableResponse;
@@ -28,16 +29,23 @@ public class TableController {
     }
 
     @GetMapping
-    ApiResponse<OffsetPageResponse<TableResponse>> getAll(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(value = "search", required = false) String search,
-            @RequestParam(value = "status", required = false) String status,
-            @RequestParam(value = "type", required = false) String type,
-            @RequestParam(value = "area", required = false) String area
-    ) {
+    ApiResponse<OffsetPageResponse<TableResponse>> getAll(@Valid @ModelAttribute TableFilterRequest request) {
         return ApiResponse.<OffsetPageResponse<TableResponse>>builder()
-                .result(tableService.getAll(page, size, search, status, type, area))
+                .result(tableService.getAll(request))
+                .build();
+    }
+
+    @GetMapping("/trash")
+    public ApiResponse<OffsetPageResponse<TableResponse>> getTrash(@Valid @ModelAttribute TableFilterRequest request) {
+        return ApiResponse.<OffsetPageResponse<TableResponse>>builder()
+                .result(tableService.getTrash(request))
+                .build();
+    }
+
+    @GetMapping("/analytics")
+    public ApiResponse<TableAnalyticsResponse> getAnalytics() {
+        return ApiResponse.<TableAnalyticsResponse>builder()
+                .result(tableService.getAnalytics())
                 .build();
     }
 
@@ -64,21 +72,5 @@ public class TableController {
                 .build();
     }
 
-    @GetMapping("/trash")
-    public ApiResponse<OffsetPageResponse<TableResponse>> getTrash(
-            @RequestParam(value = "page", defaultValue = "1") int page,
-            @RequestParam(value = "size", defaultValue = "10") int size,
-            @RequestParam(value = "search", required = false) String search
-    ) {
-        return ApiResponse.<OffsetPageResponse<TableResponse>>builder()
-                .result(tableService.getTrash(page, size, search))
-                .build();
-    }
 
-    @GetMapping("/analytics")
-    public ApiResponse<TableAnalyticsResponse> getAnalytics() {
-        return ApiResponse.<TableAnalyticsResponse>builder()
-                .result(tableService.getAnalytics())
-                .build();
-    }
 }

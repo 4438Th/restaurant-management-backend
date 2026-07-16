@@ -7,6 +7,7 @@ import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.DishAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.DishResponse;
@@ -81,12 +82,13 @@ public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
     }
 
     @Transactional(readOnly = true)
-    public OffsetPageResponse<DishResponse> getAll(int page, int size, String search, String status, String type, String categoryId) {
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
-        Specification<Dish> spec = Specification.where(DishSpecification.hasStatus(status))
-                .and(DishSpecification.hasSearchText(search))
-                .and(DishSpecification.hasType(type))
-                .and(DishSpecification.hasCategoryId(categoryId));
+    public OffsetPageResponse<DishResponse> getAll(DishFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+        Specification<Dish> spec = Specification.where(DishSpecification.hasStatus(request.getStatus()))
+                .and(DishSpecification.hasSearchText(request.getSearch()))
+                .and(DishSpecification.hasType(request.getType()))
+                .and(DishSpecification.hasCategoryId(request.getCategoryId()));
         return getOffsetPage(spec, pageable);
     }
 
@@ -114,19 +116,19 @@ public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
     public void restore(String id) {
         Dish dish = dishRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.DISH_NOT_FOUND));
+
         if (dish.getDeletedAt() == null) {
             throw new AppException(ErrorCode.DISH_NOT_DELETED);
         }
-        dish.setDeletedAt(null);
-        dish.setDeletedBy(null);
-        dish.setStatus(DishStatus.ARCHIVED);
+        dish.restoreEntityState();
         dishRepository.saveAndFlush(dish);
     }
 
     @Transactional(readOnly = true)
-    public OffsetPageResponse<DishResponse> getTrash(int page, int size, String search) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        Page<Dish> trashPage = dishRepository.findTrashWithFilter(search, pageable);
+    public OffsetPageResponse<DishResponse> getTrash(DishFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+        Page<Dish> trashPage = dishRepository.findTrashWithFilter(request.getSearch(), pageable);
         List<DishResponse> responses = trashPage.getContent()
                 .stream()
                 .map(dishMapper::toDishResponse)

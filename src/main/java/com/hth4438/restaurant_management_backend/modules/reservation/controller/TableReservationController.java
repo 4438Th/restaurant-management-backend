@@ -4,6 +4,7 @@ import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
 import com.hth4438.restaurant_management_backend.common.dto.CursorPageResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.service.TableReservationService;
@@ -28,14 +29,9 @@ public class TableReservationController {
     }
 
     @GetMapping
-    ApiResponse<CursorPageResponse<TableReservationResponse>> getAll(
-            @RequestParam(value = "cursor", required = false) String cursor,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(value = "search", required = false) String search,
-            @RequestParam(value = "status", required = false) String status
-    ) {
+    ApiResponse<CursorPageResponse<TableReservationResponse>> getAll(@Valid @ModelAttribute TableReservationFilterRequest request) {
         return ApiResponse.<CursorPageResponse<TableReservationResponse>>builder()
-                .result(tableReservationService.getAll(cursor, size, search, status))
+                .result(tableReservationService.getAll(request))
                 .build();
     }
 
@@ -46,17 +42,17 @@ public class TableReservationController {
                 .build();
     }
 
-    @PostMapping("/{id}/arrive")
-    ApiResponse<TableReservationResponse> arrive(@PathVariable String id) {
-        return ApiResponse.<TableReservationResponse>builder()
-                .result(tableReservationService.arrive(id))
-                .build();
-    }
-
     @PostMapping("/{id}/cancel")
     ApiResponse<TableReservationResponse> cancel(@PathVariable String id, @Valid @RequestBody TableReservationCancelRequest request) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.cancel(id, request))
+                .build();
+    }
+
+    @PostMapping("/{id}/arrive")
+    ApiResponse<TableReservationResponse> arrive(@PathVariable String id) {
+        return ApiResponse.<TableReservationResponse>builder()
+                .result(tableReservationService.arrive(id))
                 .build();
     }
 

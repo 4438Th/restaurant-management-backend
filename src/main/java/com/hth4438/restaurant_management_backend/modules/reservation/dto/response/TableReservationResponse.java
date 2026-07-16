@@ -24,6 +24,7 @@ public class TableReservationResponse {
     LocalDateTime reservationTime;
     TableReservationStatus status;
     String note;
+    String cancelReason;
 
     Instant createdAt;
     String createdBy;
