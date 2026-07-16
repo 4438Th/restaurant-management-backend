@@ -57,4 +57,8 @@ public class Table extends AuditEntity implements SoftDeletable {
     public void applySoftDeleteState() {
         this.status = TableStatus.DELETED;
     }
+    @Override
+    public void restoreEntityState() {
+        this.status = TableStatus.MAINTENANCE;
+    }
 }

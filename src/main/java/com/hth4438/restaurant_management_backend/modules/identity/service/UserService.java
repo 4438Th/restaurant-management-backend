@@ -2,11 +2,13 @@ package com.hth4438.restaurant_management_backend.modules.identity.service;
 
 import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
 import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
-import com.hth4438.restaurant_management_backend.core.seeding.preset.SystemAccount;
 import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.util.SqlSortHelper;
+import com.hth4438.restaurant_management_backend.core.seeding.preset.SystemAccount;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.UserCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.identity.dto.request.UserFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.UserUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.response.UserResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.entity.Role;
@@ -87,12 +89,15 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
     }
 
     @Transactional(readOnly = true)
-    public OffsetPageResponse<UserResponse> getAll(int page, int size, String search, String status, String role) {
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
+    public OffsetPageResponse<UserResponse> getAll(UserFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
 
-        Specification<User> spec = Specification.where(UserSpecification.hasStatus(status))
-                .and(UserSpecification.hasSearchText(search))
-                .and(UserSpecification.hasRole(role));
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+
+        Specification<User> spec = Specification.where(UserSpecification.hasStatus(request.getStatus()))
+                .and(UserSpecification.hasSearchText(request.getSearch()))
+                .and(UserSpecification.hasRole(request.getRole()));
+
         return getOffsetPage(spec, pageable);
     }
 
@@ -125,23 +130,27 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
     public void restore(String id) {
         User user = userRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
         if (user.getDeletedAt() == null) {
             throw new AppException(ErrorCode.USER_NOT_DELETED);
         }
-        user.setDeletedAt(null);
-        user.setDeletedBy(null);
-        user.setStatus(UserStatus.PENDING);
+
+        user.restoreEntityState();
+
         userRepository.saveAndFlush(user);
     }
 
     @Transactional(readOnly = true)
-    public OffsetPageResponse<UserResponse> getTrash(int page, int size, String search) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        Page<User> trashPage = userRepository.findTrashWithFilter(search, pageable);
+    public OffsetPageResponse<UserResponse> getTrash(UserFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+
+        Page<User> trashPage = userRepository.findTrashWithFilter(request.getSearch(), pageable);
 
         List<UserResponse> responses = trashPage.getContent().stream()
                 .map(userMapper::toUserResponse)
                 .toList();
+
         return OffsetPageResponse.of(trashPage, responses);
     }
 

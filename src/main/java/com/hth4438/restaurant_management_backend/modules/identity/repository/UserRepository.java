@@ -15,15 +15,13 @@ public interface UserRepository extends JpaRepository<User, String>, JpaSpecific
 
     Optional<User> findByUsername(String username);
 
-    @Query(value = "SELECT * FROM users WHERE id = :id", nativeQuery = true)
+    @Query("SELECT u FROM User u WHERE u.id = :id")
     Optional<User> findByIdIncludeDeleted(@Param("id") String id);
 
-    @Query(value = "SELECT * FROM users u WHERE u.deleted_at IS NOT NULL " +
-            "AND (:search IS NULL OR u.full_name ILIKE %:search% OR u.username ILIKE %:search%)" +
-            "ORDER BY u.deleted_at DESC",
-            countQuery = "SELECT count(*) FROM users u WHERE u.deleted_at IS NOT NULL " +
-                    "AND (:search IS NULL OR u.full_name ILIKE %:search% OR u.username ILIKE %:search%)",
-            nativeQuery = true)
+    @Query("SELECT u FROM User u WHERE u.deletedAt IS NOT NULL " +
+            "AND (:search IS NULL OR :search = '' " +
+            "     OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :search, '%')) " +
+            "     OR LOWER(u.username) LIKE LOWER(CONCAT('%', :search, '%')))")
     Page<User> findTrashWithFilter(@Param("search") String search, Pageable pageable);
 
     boolean existsByEmail(String email);

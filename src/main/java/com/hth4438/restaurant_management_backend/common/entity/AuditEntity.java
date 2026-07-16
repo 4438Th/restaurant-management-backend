@@ -58,6 +58,9 @@ public abstract class AuditEntity implements Auditable {
                     this.deletedAt = Instant.now();
                     this.deletedBy = getCurrentUserAudit();
                 }
+            } else {
+                this.deletedAt = null;
+                this.deletedBy = null;
             }
         }
     }

@@ -44,7 +44,7 @@ public class MenuCategorySeeder implements Seeder {
                 .filter(name -> !categoryRepository.existsByCategoryName(name))
                 .toList();
         if (categories.isEmpty()) {
-            log.info("=> Tất cả danh mục thực đơn đã tồn tại.");
+            log.info("=> Tất cả danh mục thực đơn đã tồn tại sẵn.");
             return;
         } else {
             int createdCount = 0;
@@ -58,7 +58,7 @@ public class MenuCategorySeeder implements Seeder {
                 categoryRepository.save(category);
                 createdCount++;
 
-                log.info("  Tạo danh mục: '{}' | Trạng thái: [{}]",
+                log.info("  -> Khởi tạo danh mục: '{}' | Trạng thái: [{}]",
                         category.getCategoryName(), category.getStatus());
             }
             log.info("=> Khởi tạo thành công {} danh mục thực đơn!", createdCount);

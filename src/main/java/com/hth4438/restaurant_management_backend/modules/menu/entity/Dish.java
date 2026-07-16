@@ -3,6 +3,7 @@ package com.hth4438.restaurant_management_backend.modules.menu.entity;
 import com.hth4438.restaurant_management_backend.common.base.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
+import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
@@ -54,5 +55,9 @@ public class Dish extends AuditEntity implements SoftDeletable {
     @Override
     public void applySoftDeleteState() {
         this.status = DishStatus.DELETED;
+    }
+    @Override
+    public void restoreEntityState() {
+        this.status = DishStatus.ARCHIVED;
     }
 }

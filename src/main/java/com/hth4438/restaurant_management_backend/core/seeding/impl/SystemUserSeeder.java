@@ -15,6 +15,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -45,23 +47,33 @@ public class SystemUserSeeder implements Seeder {
     }
 
     private void seedSystemUsers() {
-        long createdCount = Stream.of(SystemAccount.ADMIN, SystemAccount.MANAGER, SystemAccount.WAITER, SystemAccount.CHEF, SystemAccount.BAR)
-                .filter(this::createUserIfNotExist)
-                .count();
+        List<User> usersToSave = new ArrayList<>();
 
-        if (createdCount > 0) {
-            log.info("=> Khởi tạo thành công {} tài khoản hệ thống!", createdCount);
+        Stream.of(SystemAccount.ADMIN, SystemAccount.MANAGER, SystemAccount.WAITER, SystemAccount.CHEF, SystemAccount.BAR)
+                .forEach(account -> {
+                    User user = prepareUserIfNotExist(account);
+                    if (user != null) {
+                        usersToSave.add(user);
+                    }
+                });
+
+        if (!usersToSave.isEmpty()) {
+            userRepository.saveAll(usersToSave);
+            log.info("=> Khởi tạo thành công {} tài khoản hệ thống mới!", usersToSave.size());
         } else {
-            log.info("=> Tất cả tài khoản hệ thống đã tồn tại.");
+            log.info("=> Tất cả tài khoản hệ thống đã tồn tại sẵn.");
         }
     }
 
-    private boolean createUserIfNotExist(SystemAccount account) {
-        if (userRepository.existsByUsername(account.getUsername())) {
-            return false;
-        }
+    private User prepareUserIfNotExist(SystemAccount account) {
+        if (userRepository.existsByUsername(account.getUsername())
+                || userRepository.existsByEmail(account.getEmail())
+                || userRepository.existsByPhoneNumber(account.getPhoneNumber())
+        ) return null;
+
         Role role = roleRepository.findById(account.getRoleName())
-                .orElseThrow(() -> new IllegalStateException("Thất bại: Role " + account.getRoleName() + " chưa được khởi tạo bởi SecuritySeeder"));
+                .orElseThrow(() -> new IllegalStateException("Thất bại: Role " + account.getRoleName() + " chưa được định danh bởi SecuritySeeder"));
+
         User user = new User();
         user.setUsername(account.getUsername());
         user.setPassword(passwordEncoder.encode(account.getPassword()));
@@ -71,10 +83,7 @@ public class SystemUserSeeder implements Seeder {
         user.setRoles(Set.of(role));
         user.setStatus(UserStatus.ACTIVE);
 
-        userRepository.save(user);
-
-        log.info("  Tạo thành công: '{}' với Vai trò: [{}]", account.getUsername(), account.getRoleName());
-        log.info("  -> CREDENTIALS: Username: '{}' | Password: '{}'", account.getUsername(), account.getPassword());
-        return true;
+        log.info("  -> Khởi tạo tài khoản: '{}' | Vai trò: [{}]", account.getUsername(), account.getRoleName());
+        return user;
     }
 }

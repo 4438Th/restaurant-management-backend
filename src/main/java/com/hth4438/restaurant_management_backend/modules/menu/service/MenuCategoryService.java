@@ -3,10 +3,10 @@ package com.hth4438.restaurant_management_backend.modules.menu.service;
 import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
 import com.hth4438.restaurant_management_backend.common.constant.business.MenuCategoryStatus;
 import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.MenuCategoryAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.response.MenuCategoryResponse;
@@ -26,13 +26,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
-import org.springframework.security.authentication.AnonymousAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
 
 @Slf4j
@@ -77,10 +73,11 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
     }
 
     @Transactional(readOnly = true)
-    public OffsetPageResponse<MenuCategoryResponse> getAll(int page, int size, String search, String status) {
-        Pageable pageable = PageRequest.of(page - 1, size, Sort.by("createdAt").descending());
-        Specification<MenuCategory> spec = Specification.where(MenuCategorySpecification.hasStatus(status))
-                .and(MenuCategorySpecification.hasSearchText(search));
+    public OffsetPageResponse<MenuCategoryResponse> getAll(MenuCategoryFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+        Specification<MenuCategory> spec = Specification.where(MenuCategorySpecification.hasStatus(request.getStatus()))
+                .and(MenuCategorySpecification.hasSearchText(request.getSearch()));
         return getOffsetPage(spec, pageable);
     }
 
@@ -90,6 +87,7 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
         menuCategoryMapper.updateMenuCategory(request, menuCategory);
         return menuCategoryMapper.toMenuCategoryResponse(menuCategoryRepository.saveAndFlush(menuCategory));
     }
+
     @Override
     public void delete(String id) {
         MenuCategory menuCategory = menuCategoryRepository.findById(id)
@@ -115,9 +113,10 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
     }
 
     @Transactional(readOnly = true)
-    public OffsetPageResponse<MenuCategoryResponse> getTrash(int page, int size, String search) {
-        Pageable pageable = PageRequest.of(page - 1, size);
-        Page<MenuCategory> trashPage = menuCategoryRepository.findTrashWithFilter(search, pageable);
+    public OffsetPageResponse<MenuCategoryResponse> getTrash(MenuCategoryFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+        Page<MenuCategory> trashPage = menuCategoryRepository.findTrashWithFilter(request.getSearch(), pageable);
         List<MenuCategoryResponse> responses = trashPage.getContent()
                 .stream()
                 .map(menuCategoryMapper::toMenuCategoryResponse)

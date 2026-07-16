@@ -15,9 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Component
@@ -34,7 +32,7 @@ public class SecuritySeeder implements Seeder {
     }
 
     @Override
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public void seed() {
         log.info("[SecuritySeeder] Khởi tạo dữ liệu bảo mật hệ thống...");
         try {
@@ -42,41 +40,49 @@ public class SecuritySeeder implements Seeder {
             syncRoles(permissionMap);
             log.info("[SecuritySeeder] Hoàn tất khởi tạo dữ liệu bảo mật hệ thống!");
         } catch (Exception e) {
-            throw new RuntimeException("Lỗi khởi tạo dữ liệu bảo mật!", e);
+            throw new RuntimeException("Lỗi nghiêm trọng khi khởi tạo dữ liệu bảo mật!", e);
         }
     }
 
     private Map<String, Permission> syncPermissions() throws IllegalAccessException {
+        Set<String> existingPermissionIds = permissionRepository.findAll().stream()
+                .map(Permission::getName)
+                .collect(Collectors.toSet());
+
         Field[] fields = PermissionPreset.class.getDeclaredFields();
-        int createdCount = 0;
+        List<Permission> newPermissions = new ArrayList<>();
+
         for (Field field : fields) {
             if (field.getType() == String.class) {
                 String permName = (String) field.get(null);
-
-                if (!permissionRepository.existsById(permName)) {
+                if (!existingPermissionIds.contains(permName)) {
                     Permission permission = new Permission();
                     permission.setName(permName);
                     permission.setDescription("Quyền thực hiện " + permName);
-                    permissionRepository.save(permission);
-                    createdCount++;
+                    newPermissions.add(permission);
                 }
             }
         }
-        if (createdCount > 0) {
-            log.info("=> Khởi tạo thành công {} quyền hệ thống!", createdCount);
-        } else {
-            log.info("=> Tất cả quyền hạn đã tồn tại.");
-        }
 
+        if (!newPermissions.isEmpty()) {
+            permissionRepository.saveAll(newPermissions);
+            log.info("=> Khởi tạo thành công {} quyền hạn hệ thống!", newPermissions.size());
+        } else {
+            log.info("=> Tất cả quyền hạn đã tồn tại sẵn.");
+        }
         return permissionRepository.findAll().stream()
                 .collect(Collectors.toMap(Permission::getName, p -> p));
     }
 
     private void syncRoles(Map<String, Permission> permissionMap) {
-        int createdCount = 0;
+        Set<String> existingRoleIds = roleRepository.findAll().stream()
+                .map(Role::getName)
+                .collect(Collectors.toSet());
+
+        List<Role> newRoles = new ArrayList<>();
 
         for (RoleMatrixPreset.RolePreset preset : RoleMatrixPreset.ROLES) {
-            if (roleRepository.existsById(preset.name())) {
+            if (existingRoleIds.contains(preset.name())) {
                 continue;
             }
 
@@ -93,22 +99,23 @@ public class SecuritySeeder implements Seeder {
             }
 
             role.setPermissions(rolePermissions);
-            roleRepository.save(role);
-            createdCount++;
-
-            log.info("  Khởi tạo vai trò: [{}] - {}", preset.name(), preset.description());
-            if (preset.permissions().isEmpty()) {
-                log.info("  -> Quyền hạn: [ALL PERMISSIONS]");
+            newRoles.add(role);
+            log.info("  -> Khởi tạo vai trò {}", role.getName());
+            if (role.getPermissions().isEmpty()) {
+                log.info("      Quyền hạn: [ALL PERMISSIONS]");
             } else {
-                String joinedPerms = String.join(", ", preset.permissions());
-                log.info("  -> Tổng số quyền: {} | Chi tiết: [{}]", preset.permissions().size(), joinedPerms);
+                String joinedPerms = role.getPermissions().stream()
+                        .map(Permission::getName)
+                        .collect(Collectors.joining(", "));
+                log.info("      Quyền hạn: [{}]", joinedPerms);
             }
         }
 
-        if (createdCount > 0) {
-            log.info("=> Khởi tạo thành công {} vai trò hệ thống!", createdCount);
+        if (!newRoles.isEmpty()) {
+            roleRepository.saveAll(newRoles);
+            log.info("=> Khởi tạo thành công {} vai trò mới vào hệ thống!", newRoles.size());
         } else {
-            log.info("=> Tất cả vai trò đã tồn tại.");
+            log.info("=> Tất cả vai trò hệ thống đã tồn tại đầy đủ.");
         }
     }
 }

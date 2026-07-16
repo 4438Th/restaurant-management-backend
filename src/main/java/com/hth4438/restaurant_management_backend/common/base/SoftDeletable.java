@@ -4,4 +4,6 @@ public interface SoftDeletable {
     boolean isDeletedEntity();
 
     void applySoftDeleteState();
+
+    void restoreEntityState();
 }

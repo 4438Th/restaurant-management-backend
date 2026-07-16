@@ -48,4 +48,8 @@ public class MenuCategory extends AuditEntity implements SoftDeletable {
     public void applySoftDeleteState() {
         this.status = MenuCategoryStatus.DELETED;
     }
+    @Override
+    public void restoreEntityState() {
+        this.status =  MenuCategoryStatus.DRAFT;
+    }
 }
