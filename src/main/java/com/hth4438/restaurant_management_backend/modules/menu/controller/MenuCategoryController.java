@@ -24,44 +24,21 @@ public class MenuCategoryController {
     MenuCategoryService menuCategoryService;
 
     @PostMapping
-    ApiResponse<MenuCategoryResponse> create(@Valid @RequestBody MenuCategoryCreateRequest request) {
+    public ApiResponse<MenuCategoryResponse> create(@Valid @RequestBody MenuCategoryCreateRequest request) {
         return ApiResponse.<MenuCategoryResponse>builder()
                 .result(menuCategoryService.create(request))
                 .build();
     }
 
     @GetMapping
-    ApiResponse<OffsetPageResponse<MenuCategoryResponse>> getAll(@ModelAttribute MenuCategoryFilterRequest request) {
+    public ApiResponse<OffsetPageResponse<MenuCategoryResponse>> getAll(@Valid @ModelAttribute MenuCategoryFilterRequest request) {
         return ApiResponse.<OffsetPageResponse<MenuCategoryResponse>>builder()
                 .result(menuCategoryService.getAll(request))
                 .build();
     }
 
-    @PatchMapping("/{id}")
-    ApiResponse<MenuCategoryResponse> update(@PathVariable String id, @Valid @RequestBody MenuCategoryUpdateRequest request) {
-        return ApiResponse.<MenuCategoryResponse>builder()
-                .result(menuCategoryService.update(id, request))
-                .build();
-    }
-
-    @DeleteMapping("/{id}")
-    ApiResponse<String> delete(@PathVariable String id) {
-        menuCategoryService.delete(id);
-        return ApiResponse.<String>builder()
-                .result("Menu category has been deleted")
-                .build();
-    }
-
-    @PostMapping("/{id}/restore")
-    ApiResponse<String> restore(@PathVariable String id) {
-        menuCategoryService.restore(id);
-        return ApiResponse.<String>builder()
-                .result("Menu category has been restored")
-                .build();
-    }
-
     @GetMapping("/trash")
-    public ApiResponse<OffsetPageResponse<MenuCategoryResponse>> getTrash(@ModelAttribute MenuCategoryFilterRequest request) {
+    public ApiResponse<OffsetPageResponse<MenuCategoryResponse>> getTrash(@Valid @ModelAttribute MenuCategoryFilterRequest request) {
         return ApiResponse.<OffsetPageResponse<MenuCategoryResponse>>builder()
                 .result(menuCategoryService.getTrash(request))
                 .build();
@@ -73,4 +50,29 @@ public class MenuCategoryController {
                 .result(menuCategoryService.getAnalytics())
                 .build();
     }
+
+    @PatchMapping("/{id}")
+    public ApiResponse<MenuCategoryResponse> update(@PathVariable String id, @Valid @RequestBody MenuCategoryUpdateRequest request) {
+        return ApiResponse.<MenuCategoryResponse>builder()
+                .result(menuCategoryService.update(id, request))
+                .build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ApiResponse<String> delete(@PathVariable String id) {
+        menuCategoryService.delete(id);
+        return ApiResponse.<String>builder()
+                .result("Menu category has been deleted!")
+                .build();
+    }
+
+    @PostMapping("/{id}/restore")
+    public ApiResponse<String> restore(@PathVariable String id) {
+        menuCategoryService.restore(id);
+        return ApiResponse.<String>builder()
+                .result("Menu category has been restored!")
+                .build();
+    }
+
+
 }

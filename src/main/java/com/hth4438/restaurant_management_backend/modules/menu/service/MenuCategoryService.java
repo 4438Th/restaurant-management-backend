@@ -68,7 +68,7 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
     public MenuCategoryResponse create(MenuCategoryCreateRequest request) {
         if (menuCategoryRepository.existsByCategoryName(request.getCategoryName()))
             throw new AppException(ErrorCode.MENU_CATEGORY_ALREADY_EXISTS);
-        var menuCategory = menuCategoryMapper.toMenuCategory(request);
+        MenuCategory menuCategory = menuCategoryMapper.toMenuCategory(request);
         return menuCategoryMapper.toMenuCategoryResponse(menuCategoryRepository.save(menuCategory));
     }
 
@@ -103,12 +103,12 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
     public void restore(String id) {
         MenuCategory menuCategory = menuCategoryRepository.findByIdIncludeDeleted(id)
                 .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
+
         if (menuCategory.getDeletedAt() == null) {
             throw new AppException(ErrorCode.MENU_CATEGORY_NOT_DELETED);
         }
-        menuCategory.setDeletedAt(null);
-        menuCategory.setDeletedBy(null);
-        menuCategory.setStatus(MenuCategoryStatus.DRAFT);
+
+        menuCategory.restoreEntityState();
         menuCategoryRepository.saveAndFlush(menuCategory);
     }
 
@@ -116,18 +116,18 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
     public OffsetPageResponse<MenuCategoryResponse> getTrash(MenuCategoryFilterRequest request) {
         Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
         Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+
         Page<MenuCategory> trashPage = menuCategoryRepository.findTrashWithFilter(request.getSearch(), pageable);
-        List<MenuCategoryResponse> responses = trashPage.getContent()
-                .stream()
+        List<MenuCategoryResponse> responses = trashPage.getContent().stream()
                 .map(menuCategoryMapper::toMenuCategoryResponse)
                 .toList();
+
         return OffsetPageResponse.of(trashPage, responses);
     }
 
     @Transactional(readOnly = true)
     public List<MenuCategoryAnalyticsResponse> getAnalytics() {
         List<MenuCategorySummaryProjection> projections = menuCategoryRepository.getMenuCategoryAnalytics();
-
         return projections.stream()
                 .map(p -> MenuCategoryAnalyticsResponse.builder()
                         .categoryId(p.getCategoryId())
