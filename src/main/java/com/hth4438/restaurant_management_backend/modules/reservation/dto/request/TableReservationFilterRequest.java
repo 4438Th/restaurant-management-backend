@@ -1,7 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.reservation.dto.request;
 
 import com.hth4438.restaurant_management_backend.common.dto.CursorPageRequest;
-import com.hth4438.restaurant_management_backend.common.dto.OffsetPageRequest;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

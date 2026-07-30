@@ -14,7 +14,7 @@ import java.time.Instant;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CursorPageRequest {
     String lastId;
-    Instant createdAt;
+    Instant lastCreatedAt;
     int size = 10;
     String direction = "DESC";
 }

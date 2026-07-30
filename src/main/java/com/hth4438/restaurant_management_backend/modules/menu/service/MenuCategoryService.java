@@ -1,6 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.menu.service;
 
 import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
+import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.MenuCategoryStatus;
 import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
@@ -15,10 +16,12 @@ import com.hth4438.restaurant_management_backend.modules.menu.mapper.MenuCategor
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategoryRepository;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategorySpecification;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategorySummaryProjection;
+import jakarta.persistence.EntityManager;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Session;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -39,6 +42,7 @@ import java.util.List;
 public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCategoryResponse, String> {
     MenuCategoryRepository menuCategoryRepository;
     MenuCategoryMapper menuCategoryMapper;
+    EntityManager entityManager;
 
     @Override
     protected JpaRepository<MenuCategory, String> getRepository() {
@@ -92,11 +96,17 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
     public void delete(String id) {
         MenuCategory menuCategory = menuCategoryRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
+
         if (menuCategory.getStatus() == MenuCategoryStatus.DELETED)
             throw new AppException(ErrorCode.MENU_CATEGORY_ALREADY_DELETED);
-        if (menuCategory.getDishes() != null && !menuCategory.getDishes().isEmpty()) {
+
+        boolean hasActiveDishes = menuCategory.getDishes().stream()
+                .anyMatch(dish -> dish.getStatus() != DishStatus.DELETED);
+
+        if (hasActiveDishes) {
             throw new AppException(ErrorCode.MENU_CATEGORY_HAS_DISHES);
         }
+
         super.delete(id);
     }
 
@@ -114,6 +124,7 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
 
     @Transactional(readOnly = true)
     public OffsetPageResponse<MenuCategoryResponse> getTrash(MenuCategoryFilterRequest request) {
+        entityManager.unwrap(Session.class).disableFilter("excludeDeletedMenuCategoryFilter");
         Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
         Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
 

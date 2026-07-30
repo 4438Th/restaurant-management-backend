@@ -17,10 +17,12 @@ import com.hth4438.restaurant_management_backend.modules.table.mapper.TableMappe
 import com.hth4438.restaurant_management_backend.modules.table.repository.TableRepository;
 import com.hth4438.restaurant_management_backend.modules.table.repository.TableSpecification;
 import com.hth4438.restaurant_management_backend.modules.table.repository.TableSummaryProjection;
+import jakarta.persistence.EntityManager;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Session;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -42,7 +44,7 @@ import java.util.Map;
 public class TableService extends BaseServiceImpl<Table, TableResponse, String> {
     TableRepository tableRepository;
     TableMapper tableMapper;
-
+    EntityManager entityManager;
     @Override
     protected JpaRepository<Table, String> getRepository() {
         return tableRepository;
@@ -115,6 +117,7 @@ public class TableService extends BaseServiceImpl<Table, TableResponse, String> 
 
     @Transactional(readOnly = true)
     public OffsetPageResponse<TableResponse> getTrash(TableFilterRequest request) {
+        entityManager.unwrap(Session.class).disableFilter("excludeDeletedTableFilter");
         Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
         Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
         Page<Table> trashPage = tableRepository.findTrashWithFilter(request.getSearch(), pageable);

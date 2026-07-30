@@ -80,6 +80,7 @@ public class SystemUserSeeder implements Seeder {
         user.setFullName(account.getFullName());
         user.setEmail(account.getEmail());
         user.setPhoneNumber(account.getPhoneNumber());
+        user.setDob(account.getDob());
         user.setRoles(Set.of(role));
         user.setStatus(UserStatus.ACTIVE);
 

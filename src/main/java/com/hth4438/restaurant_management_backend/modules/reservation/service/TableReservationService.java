@@ -96,7 +96,7 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
         Specification<TableReservation> spec = Specification
                 .where(TableReservationSpecification.hasStatus(request.getStatus()))
                 .and(TableReservationSpecification.hasSearchText(request.getSearch()));
-        return getCursorPage(request.getLastId(), request.getCreatedAt(), request.getSize(), request.getDirection(), spec);
+        return getCursorPage(request.getLastId(), request.getLastCreatedAt(), request.getSize(), request.getDirection(), spec);
     }
 
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {

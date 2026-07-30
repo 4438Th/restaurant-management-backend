@@ -14,5 +14,4 @@ public enum DishStatus {
     OUT_OF_STOCK,
     DISCONTINUED,
     DELETED
-
 }

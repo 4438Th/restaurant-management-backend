@@ -17,9 +17,11 @@ import com.hth4438.restaurant_management_backend.modules.identity.mapper.UserMap
 import com.hth4438.restaurant_management_backend.modules.identity.repository.RoleRepository;
 import com.hth4438.restaurant_management_backend.modules.identity.repository.UserRepository;
 import com.hth4438.restaurant_management_backend.modules.identity.repository.UserSpecification;
+import jakarta.persistence.EntityManager;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.hibernate.Session;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -46,6 +48,7 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
     UserMapper userMapper;
     RoleRepository roleRepository;
     PasswordEncoder passwordEncoder;
+    EntityManager entityManager;
 
     @Override
     protected JpaRepository<User, String> getRepository() {
@@ -142,6 +145,7 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
 
     @Transactional(readOnly = true)
     public OffsetPageResponse<UserResponse> getTrash(UserFilterRequest request) {
+        entityManager.unwrap(Session.class).disableFilter("excludeDeletedUserFilter");
         Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
         Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
 

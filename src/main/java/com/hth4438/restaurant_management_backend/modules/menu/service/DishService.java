@@ -17,10 +17,12 @@ import com.hth4438.restaurant_management_backend.modules.menu.repository.DishRep
 import com.hth4438.restaurant_management_backend.modules.menu.repository.DishSpecification;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.DishSummaryProjection;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.MenuCategoryRepository;
+import jakarta.persistence.EntityManager;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.hibernate.Session;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -43,6 +45,7 @@ public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
     DishRepository dishRepository;
     DishMapper dishMapper;
     MenuCategoryRepository categoryRepository;
+    EntityManager entityManager;
 
     @Override
     protected JpaRepository<Dish, String> getRepository() {
@@ -126,6 +129,7 @@ public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
 
     @Transactional(readOnly = true)
     public OffsetPageResponse<DishResponse> getTrash(DishFilterRequest request) {
+        entityManager.unwrap(Session.class).disableFilter("excludeDeletedDishFilter");
         Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
         Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
         Page<Dish> trashPage = dishRepository.findTrashWithFilter(request.getSearch(), pageable);
@@ -157,4 +161,5 @@ public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
                 .totalByType(typeMap)
                 .build();
     }
+
 }

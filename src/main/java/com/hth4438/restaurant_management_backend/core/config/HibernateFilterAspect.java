@@ -23,5 +23,8 @@ public class HibernateFilterAspect {
     public void enableDeletedFilter() {
         Session session = entityManager.unwrap(Session.class);
         session.enableFilter("excludeDeletedUserFilter");
+        session.enableFilter("excludeDeletedMenuCategoryFilter");
+        session.enableFilter("excludeDeletedDishFilter");
+        session.enableFilter("excludeDeletedTableFilter");
     }
 }
