@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import net.datafaker.Faker;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import java.util.List;
 @Slf4j
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Profile({"dev"})
 public class MenuCategorySeeder implements Seeder {
     Faker faker;
     MenuCategoryRepository categoryRepository;
@@ -51,6 +53,10 @@ public class MenuCategorySeeder implements Seeder {
     }
 
     private void seedMenuCategories() {
+        if (categoryRepository.count() > 0) {
+            log.info("=> Tất cả danh mục thực đơn đã tồn tại sẵn.");
+            return;
+        }
         List<MenuCategory> categoriesToSave = new ArrayList<>();
 
         CATEGORY_PRESETS.forEach(categoryName -> {
@@ -59,13 +65,8 @@ public class MenuCategorySeeder implements Seeder {
                 categoriesToSave.add(category);
             }
         });
-
-        if (!categoriesToSave.isEmpty()) {
-            categoryRepository.saveAll(categoriesToSave);
-            log.info("=> Khởi tạo thành công {} danh mục thực đơn!", categoriesToSave.size());
-        } else {
-            log.info("=> Tất cả danh mục thực đơn đã tồn tại sẵn.");
-        }
+        categoryRepository.saveAll(categoriesToSave);
+        log.info("=> Khởi tạo thành công {} danh mục thực đơn!", categoriesToSave.size());
     }
 
     private MenuCategory prepareCategoryIfNotExist(String categoryName) {

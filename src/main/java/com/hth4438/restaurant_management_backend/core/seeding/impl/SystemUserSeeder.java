@@ -11,6 +11,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +25,7 @@ import java.util.stream.Stream;
 @Slf4j
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Profile({"prod", "dev"})
 public class SystemUserSeeder implements Seeder {
     UserRepository userRepository;
     RoleRepository roleRepository;
@@ -47,9 +49,10 @@ public class SystemUserSeeder implements Seeder {
     }
 
     private void seedSystemUsers() {
+        if (userRepository.count() > 0) return;
         List<User> usersToSave = new ArrayList<>();
 
-        Stream.of(SystemAccount.ADMIN, SystemAccount.MANAGER, SystemAccount.WAITER, SystemAccount.CHEF, SystemAccount.BAR)
+        Stream.of(SystemAccount.MANAGER, SystemAccount.WAITER, SystemAccount.CHEF, SystemAccount.BAR)
                 .forEach(account -> {
                     User user = prepareUserIfNotExist(account);
                     if (user != null) {

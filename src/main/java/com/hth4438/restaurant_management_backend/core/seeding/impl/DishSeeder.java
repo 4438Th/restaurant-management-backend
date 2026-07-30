@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import net.datafaker.Faker;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +26,7 @@ import java.util.Set;
 @Slf4j
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Profile({"dev"})
 public class DishSeeder implements Seeder {
     Faker faker;
     DishRepository dishRepository;
@@ -49,13 +51,13 @@ public class DishSeeder implements Seeder {
 
     private void seedDishes() {
         if (dishRepository.count() > 0) {
-            log.info("=> Tất cả món ăn đã tồn tại sẵn.");
+            log.info("=> Tất cả món đã tồn tại sẵn.");
             return;
         }
 
         List<MenuCategory> categories = categoryRepository.findAll();
         if (categories.isEmpty()) {
-            log.warn("=> Cảnh báo: Không thể khởi tạo món ăn vì chưa có danh mục nào trong hệ thống!");
+            log.warn("=> Không thể khởi tạo món ăn vì chưa có danh mục nào trong hệ thống!");
             return;
         }
 
