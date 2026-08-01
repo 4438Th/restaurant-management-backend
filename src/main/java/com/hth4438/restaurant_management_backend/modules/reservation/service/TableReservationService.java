@@ -79,7 +79,7 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
         Table table = tableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
         if (table.getStatus() != TableStatus.AVAILABLE)
-            throw new AppException(ErrorCode.TABLE_UNAVAILABLE);
+            throw new AppException(ErrorCode.TABLE_UNAVAILABLE_FOR_BOOKING);
         if (table.getCapacity() < request.getGuestCount())
             throw new AppException(ErrorCode.CAPACITY_INSUFFICIENT);
         if (IsOverlappingReservation(request.getReservationTime(), table.getId(), null))
@@ -138,20 +138,6 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
-    public TableReservationResponse cancel(String id, TableReservationCancelRequest request) {
-        TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
-
-        if (reservation.getStatus() == TableReservationStatus.CANCELLED)
-            throw new AppException(ErrorCode.RESERVATION_ALREADY_CANCELLED);
-
-        if (reservation.getStatus() == TableReservationStatus.ARRIVED || reservation.getStatus() == TableReservationStatus.COMPLETED)
-            throw new AppException(ErrorCode.RESERVATION_CANNOT_CANCEL);
-        reservation.setStatus(TableReservationStatus.CANCELLED);
-        reservation.setCancelReason(request.getCancelReason());
-        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
-    }
-
     public TableReservationResponse complete(String id) {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
@@ -163,14 +149,34 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
+
+
     public TableReservationResponse noShow(String id) {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
 
-        if (reservation.getStatus() != TableReservationStatus.CONFIRMED)
+        if (reservation.getStatus() != TableReservationStatus.CONFIRMED
+                && reservation.getStatus() != TableReservationStatus.DELAYED
+        ) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_NO_SHOW);
+        }
 
         reservation.setStatus(TableReservationStatus.NO_SHOW);
+        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+    }
+
+    public TableReservationResponse cancel(String id, TableReservationCancelRequest request) {
+        TableReservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
+
+        if (reservation.getStatus() != TableReservationStatus.PENDING
+                && reservation.getStatus() != TableReservationStatus.NO_SHOW
+                && reservation.getStatus() != TableReservationStatus.CONFIRMED
+        ) {
+            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CANCELLATION);
+        }
+        reservation.setStatus(TableReservationStatus.CANCELLED);
+        reservation.setCancelReason(request.getCancelReason());
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 

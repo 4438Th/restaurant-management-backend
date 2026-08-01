@@ -49,7 +49,7 @@ public class SystemUserSeeder implements Seeder {
     }
 
     private void seedSystemUsers() {
-        if (userRepository.count() > 0) return;
+        if (userRepository.count() > 1) return;
         List<User> usersToSave = new ArrayList<>();
 
         Stream.of(SystemAccount.MANAGER, SystemAccount.WAITER, SystemAccount.CHEF, SystemAccount.BAR)

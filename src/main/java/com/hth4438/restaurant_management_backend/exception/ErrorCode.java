@@ -84,15 +84,15 @@ public enum ErrorCode {
     //    Table reservation (8000 - 8999)
     RESERVATION_ALREADY_EXISTS(8001, "Table reservation already registered in the system", HttpStatus.BAD_REQUEST),
     RESERVATION_NOT_FOUND(8002, "Table reservation not found or has been permanently deleted", HttpStatus.NOT_FOUND),
-    RESERVATION_ALREADY_CANCELLED(8003, "Table reservation has already been canceled", HttpStatus.BAD_REQUEST),
-    RESERVATION_CANNOT_CANCEL(8004, "Table reservation cannot cancel", HttpStatus.BAD_REQUEST),
-    RESERVATION_TIME_DUPLICATED(8005, "This table has already been reserved for the requested time period", HttpStatus.BAD_REQUEST),
-    CAPACITY_INSUFFICIENT(8006, "The table capacity is insufficient", HttpStatus.BAD_REQUEST),
-    TABLE_UNAVAILABLE(8007, "This table is unavailable", HttpStatus.BAD_REQUEST),
-    RESERVATION_CANNOT_UPDATE_FINALIZED(8008, "Unable to update completed table reservation", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_ARRIVAL(8009, "Reservation status invalid for arrival", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_COMPLETION(8010, "Reservation status invalid for completion", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_NO_SHOW(8011, "Reservation status invalid for no show", HttpStatus.BAD_REQUEST);
+    RESERVATION_TIME_DUPLICATED(8003, "This table has already been reserved for the requested time period", HttpStatus.BAD_REQUEST),
+    CAPACITY_INSUFFICIENT(8004, "The table capacity is insufficient", HttpStatus.BAD_REQUEST),
+    TABLE_UNAVAILABLE_FOR_BOOKING(8005, "This table is unavailable for booking", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_CANCELLATION(8006, "Table reservation invalid for cancellation", HttpStatus.BAD_REQUEST),
+    RESERVATION_CANNOT_UPDATE_FINALIZED(8007, "Unable to update completed table reservation", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_ARRIVAL(8008, "Reservation status invalid for arrival", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_COMPLETION(809, "Reservation status invalid for completion", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_NO_SHOW(8010, "Reservation status invalid for no show", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_DELAY(8011, "Reservation status invalid for delay", HttpStatus.BAD_REQUEST);
     int code;
     String message;
     HttpStatus statusCode;

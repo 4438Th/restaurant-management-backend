@@ -1,6 +1,5 @@
 package com.hth4438.restaurant_management_backend.modules.reservation.dto.request;
 
-import com.hth4438.restaurant_management_backend.common.constant.business.TableReservationStatus;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
