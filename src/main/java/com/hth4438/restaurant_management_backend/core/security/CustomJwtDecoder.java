@@ -49,17 +49,17 @@ public class CustomJwtDecoder implements JwtDecoder {
             }
             Date expirationTime = claimsSet.getExpirationTime();
             if (!isRefreshRequest && expirationTime != null && expirationTime.before(new Date())) {
-                throw new JwtException("TOKEN_EXPIRED");
+                throw new JwtException("TOKEN_ACCESS_EXPIRED");
             }
 
             String tokenId = claimsSet.getJWTID();
             if (invalidTokenRepository.existsById(tokenId)) {
-                throw new JwtException("UNAUTHENTICATED");
+                throw new JwtException("AUTH_ACCESS_UNAUTHENTICATED");
             }
         } catch (JwtException e) {
             throw e;
         } catch (Exception e) {
-            throw new JwtException("UNAUTHENTICATED");
+            throw new JwtException("AUTH_ACCESS_UNAUTHENTICATED");
         }
         if (Objects.isNull(nimbusJwtDecoder)) {
             SecretKeySpec secretKeySpec = new SecretKeySpec(SIGNER_KEY.getBytes(), "HS512");

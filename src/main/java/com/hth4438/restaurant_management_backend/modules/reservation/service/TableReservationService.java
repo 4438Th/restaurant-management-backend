@@ -72,16 +72,16 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
 
     @Override
     public void delete(String id) {
-        throw new AppException(ErrorCode.METHOD_NOT_ALLOWED);
+        throw new AppException(ErrorCode.SYSTEM_METHOD_NOT_ALLOWED);
     }
 
     public TableReservationResponse create(TableReservationCreateRequest request) {
         Table table = tableRepository.findById(request.getTableId())
-                .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
         if (table.getStatus() != TableStatus.AVAILABLE)
-            throw new AppException(ErrorCode.TABLE_UNAVAILABLE_FOR_BOOKING);
+            throw new AppException(ErrorCode.TABLE_BOOKING_UNAVAILABLE);
         if (table.getCapacity() < request.getGuestCount())
-            throw new AppException(ErrorCode.CAPACITY_INSUFFICIENT);
+            throw new AppException(ErrorCode.RESERVATION_CAPACITY_INSUFFICIENT);
         if (IsOverlappingReservation(request.getReservationTime(), table.getId(), null))
             throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
 
@@ -101,10 +101,10 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
 
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {
         TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
         if (isStatusFinalized(reservation.getStatus())) {
-            throw new AppException(ErrorCode.RESERVATION_CANNOT_UPDATE_FINALIZED);
+            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_UPDATE);
         }
 
         String targetTableId = request.getTableId() != null ? request.getTableId() : reservation.getTable().getId();
@@ -114,10 +114,10 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
         Table currentTable = reservation.getTable();
         if (request.getTableId() != null && !request.getTableId().equals(currentTable.getId()))
             currentTable = tableRepository.findById(request.getTableId())
-                    .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
+                    .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
 
         if (currentTable.getCapacity() < targetGuestCount)
-            throw new AppException(ErrorCode.CAPACITY_INSUFFICIENT);
+            throw new AppException(ErrorCode.RESERVATION_CAPACITY_INSUFFICIENT);
 
         if (IsOverlappingReservation(targetTime, targetTableId, reservation.getId()))
             throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
@@ -129,7 +129,7 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
 
     public TableReservationResponse arrive(String id) {
         TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
         if (reservation.getStatus() != TableReservationStatus.CONFIRMED)
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_ARRIVAL);
@@ -140,7 +140,7 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
 
     public TableReservationResponse complete(String id) {
         TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
         if (reservation.getStatus() != TableReservationStatus.ARRIVED)
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_COMPLETION);
@@ -153,7 +153,7 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
 
     public TableReservationResponse noShow(String id) {
         TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
         if (reservation.getStatus() != TableReservationStatus.CONFIRMED
                 && reservation.getStatus() != TableReservationStatus.DELAYED
@@ -167,7 +167,7 @@ public class TableReservationService extends BaseServiceImpl<TableReservation, T
 
     public TableReservationResponse cancel(String id, TableReservationCancelRequest request) {
         TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
         if (reservation.getStatus() != TableReservationStatus.PENDING
                 && reservation.getStatus() != TableReservationStatus.NO_SHOW

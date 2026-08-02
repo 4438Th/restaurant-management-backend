@@ -16,18 +16,18 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TableReservationUpdateRequest {
     String tableId;
-    @Size(min = 2, max = 50, message = "USERNAME_INVALID_SIZE")
+    @Size(min = 2, max = 50, message = "USERNAME_SIZE_INVALID")
     String customerName;
 
-    @Pattern(regexp = "^[0-9]{10}$", message = "PHONE_INVALID_FORMAT")
+    @Pattern(regexp = "^[0-9]{10}$", message = "PHONE_FORMAT_INVALID")
     String customerPhone;
 
-    @Min(value = 1, message = "GUEST_COUNT_INVALID")
+    @Min(value = 1, message = "RESERVATION_GUEST_COUNT_TOO_LOW")
     Integer guestCount;
 
     @Future(message = "RESERVATION_TIME_INVALID")
     LocalDateTime reservationTime;
 
-    @Size(max = 255, message = "NOTE_INVALID_SIZE")
+    @Size(max = 255, message = "NOTE_SIZE_INVALID")
     String note;
 }

@@ -56,9 +56,9 @@ public class AuthService {
 
     public AuthenticationResponse authenticate(LoginRequest request) {
         var user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_PROFILE_NOT_FOUND));
         boolean authenticated = passwordEncoder.matches(request.getPassword(), user.getPassword());
-        if (!authenticated) throw new AppException(ErrorCode.BAD_CREDENTIALS);
+        if (!authenticated) throw new AppException(ErrorCode.AUTH_LOGIN_BAD_CREDENTIALS);
         var token = generateToken(user);
         return AuthenticationResponse.builder()
                 .token(token.getTokenValue())
@@ -90,13 +90,13 @@ public class AuthService {
                     .build();
             invalidatedTokenRepository.save(invalidatedToken);
         } catch (AppException e) {
-            if (e.getErrorCode() == ErrorCode.TOKEN_EXPIRED) {
+            if (e.getErrorCode() == ErrorCode.TOKEN_ACCESS_EXPIRED) {
                 log.warn("Token was already expired, no need to blacklist.");
                 return;
             }
             throw e;
         } catch (ParseException | JOSEException e) {
-            throw new AppException(ErrorCode.TOKEN_INVALID);
+            throw new AppException(ErrorCode.TOKEN_PAYLOAD_INVALID);
         }
     }
 
@@ -112,11 +112,11 @@ public class AuthService {
             invalidatedTokenRepository.save(invalidatedToken);
             var username = signedToken.getJWTClaimsSet().getSubject();
             var user = userRepository.findByUsername(username)
-                    .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+                    .orElseThrow(() -> new AppException(ErrorCode.USER_PROFILE_NOT_FOUND));
             var issueTime = signedToken.getJWTClaimsSet().getIssueTime().toInstant();
             var refreshableTime = Date.from(issueTime.plus(REFRESHABLE_DURATION));
             if (refreshableTime.before(Date.from(Instant.now()))) {
-                throw new AppException(ErrorCode.REFRESH_TOKEN_EXPIRED);
+                throw new AppException(ErrorCode.TOKEN_REFRESH_EXPIRED);
             }
             var newToken = generateToken(user);
             return AuthenticationResponse.builder()
@@ -125,7 +125,7 @@ public class AuthService {
                     .expiryTime(newToken.getExpiryTime())
                     .build();
         } catch (ParseException | JOSEException e) {
-            throw new AppException(ErrorCode.TOKEN_INVALID);
+            throw new AppException(ErrorCode.TOKEN_PAYLOAD_INVALID);
         }
     }
 
@@ -153,7 +153,7 @@ public class AuthService {
                     .build();
         } catch (JOSEException e) {
             log.error("Critical error: Cannot sign JWT token due to key or algorithm issue", e);
-            throw new AppException(ErrorCode.UNCATEGORIZED);
+            throw new AppException(ErrorCode.SYSTEM_UNCATEGORIZED_ERROR);
         }
     }
 
@@ -163,18 +163,18 @@ public class AuthService {
         JWSVerifier verifier = new MACVerifier(SIGNER_KEY.getBytes());
         var verified = signedJWT.verify(verifier);
         if (!verified) {
-            throw new AppException(ErrorCode.TOKEN_INVALID);
+            throw new AppException(ErrorCode.TOKEN_PAYLOAD_INVALID);
         }
         Date expiryTime = isRefresh
                 ? Date.from(signedJWT.getJWTClaimsSet().getIssueTime().toInstant().plus(REFRESHABLE_DURATION))
                 : signedJWT.getJWTClaimsSet().getExpirationTime();
         if (!expiryTime.after(new Date())) {
             throw new AppException(isRefresh
-                    ? ErrorCode.REFRESH_TOKEN_EXPIRED
-                    : ErrorCode.TOKEN_EXPIRED);
+                    ? ErrorCode.TOKEN_REFRESH_EXPIRED
+                    : ErrorCode.TOKEN_ACCESS_EXPIRED);
         }
         if (invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())) {
-            throw new AppException(ErrorCode.TOKEN_INVALID);
+            throw new AppException(ErrorCode.TOKEN_PAYLOAD_INVALID);
         }
         return signedJWT;
     }

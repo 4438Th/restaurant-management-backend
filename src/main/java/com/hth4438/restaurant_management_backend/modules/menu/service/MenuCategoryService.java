@@ -71,7 +71,7 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
 
     public MenuCategoryResponse create(MenuCategoryCreateRequest request) {
         if (menuCategoryRepository.existsByCategoryName(request.getCategoryName()))
-            throw new AppException(ErrorCode.MENU_CATEGORY_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.MENU_CATEGORY_NAME_ALREADY_EXISTS);
         MenuCategory menuCategory = menuCategoryMapper.toMenuCategory(request);
         return menuCategoryMapper.toMenuCategoryResponse(menuCategoryRepository.save(menuCategory));
     }
@@ -87,7 +87,7 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
 
     public MenuCategoryResponse update(String id, MenuCategoryUpdateRequest request) {
         MenuCategory menuCategory = menuCategoryRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_RECORD_NOT_FOUND));
         menuCategoryMapper.updateMenuCategory(request, menuCategory);
         return menuCategoryMapper.toMenuCategoryResponse(menuCategoryRepository.saveAndFlush(menuCategory));
     }
@@ -95,16 +95,16 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
     @Override
     public void delete(String id) {
         MenuCategory menuCategory = menuCategoryRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_RECORD_NOT_FOUND));
 
         if (menuCategory.getStatus() == MenuCategoryStatus.DELETED)
-            throw new AppException(ErrorCode.MENU_CATEGORY_ALREADY_DELETED);
+            throw new AppException(ErrorCode.MENU_CATEGORY_STATUS_INVALID_FOR_DELETION);
 
         boolean hasActiveDishes = menuCategory.getDishes().stream()
                 .anyMatch(dish -> dish.getStatus() != DishStatus.DELETED);
 
         if (hasActiveDishes) {
-            throw new AppException(ErrorCode.MENU_CATEGORY_HAS_DISHES);
+            throw new AppException(ErrorCode.MENU_CATEGORY_DELETE_HAS_DISHES);
         }
 
         super.delete(id);
@@ -112,10 +112,10 @@ public class MenuCategoryService extends BaseServiceImpl<MenuCategory, MenuCateg
 
     public void restore(String id) {
         MenuCategory menuCategory = menuCategoryRepository.findByIdIncludeDeleted(id)
-                .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_RECORD_NOT_FOUND));
 
         if (menuCategory.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.MENU_CATEGORY_NOT_DELETED);
+            throw new AppException(ErrorCode.MENU_CATEGORY_STATUS_INVALID_FOR_RESTORATION);
         }
 
         menuCategory.restoreEntityState();

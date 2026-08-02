@@ -16,21 +16,21 @@ public class TableReservationCreateRequest {
     String tableId;
 
     @NotBlank(message = "FIELD_REQUIRED")
-    @Size(min = 2, max = 50, message = "USERNAME_INVALID_SIZE")
+    @Size(min = 2, max = 50, message = "USERNAME_SIZE_INVALID")
     String customerName;
 
     @NotBlank(message = "FIELD_REQUIRED")
-    @Pattern(regexp = "^[0-9]{10}$", message = "PHONE_INVALID_FORMAT")
+    @Pattern(regexp = "^[0-9]{10}$", message = "PHONE_FORMAT_INVALID")
     String customerPhone;
 
     @NotNull(message = "FIELD_REQUIRED")
-    @Min(value = 1, message = "GUEST_COUNT_INVALID")
+    @Min(value = 1, message = "RESERVATION_GUEST_COUNT_TOO_LOW")
     Integer guestCount;
 
     @NotNull(message = "FIELD_REQUIRED")
     @Future(message = "RESERVATION_TIME_INVALID")
     LocalDateTime reservationTime;
 
-    @Size(max = 255, message = "NOTE_INVALID_SIZE")
+    @Size(max = 255, message = "NOTE_SIZE_INVALID")
     String note;
 }

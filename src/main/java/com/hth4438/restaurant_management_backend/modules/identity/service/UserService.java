@@ -3,7 +3,6 @@ package com.hth4438.restaurant_management_backend.modules.identity.service;
 import com.hth4438.restaurant_management_backend.common.base.BaseServiceImpl;
 import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
 import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
-import com.hth4438.restaurant_management_backend.common.util.SqlSortHelper;
 import com.hth4438.restaurant_management_backend.core.seeding.preset.SystemAccount;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
@@ -77,16 +76,16 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
 
     public UserResponse create(UserCreateRequest request) {
         if (userRepository.existsByUsername(request.getUsername()))
-            throw new AppException(ErrorCode.USER_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.USER_USERNAME_ALREADY_EXISTS);
         if (userRepository.existsByEmail(request.getEmail()))
-            throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.USER_EMAIL_ALREADY_EXISTS);
         if (userRepository.existsByPhoneNumber(request.getPhoneNumber()))
-            throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.USER_PHONE_ALREADY_EXISTS);
         User user = userMapper.toUser(request);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         Set<Role> roles = fetchRoles(request.getRoles());
         if (roles.isEmpty())
-            throw new AppException(ErrorCode.ROLE_NOT_FOUND);
+            throw new AppException(ErrorCode.ROLE_RECORD_NOT_FOUND);
         user.setRoles(roles);
         return userMapper.toUserResponse(userRepository.save(user));
     }
@@ -106,11 +105,11 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
 
     public UserResponse update(String id, UserUpdateRequest request) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_PROFILE_NOT_FOUND));
         if (userRepository.existsByEmailAndIdNot(request.getEmail(), id))
-            throw new AppException(ErrorCode.EMAIL_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.USER_EMAIL_ALREADY_EXISTS);
         if (userRepository.existsByPhoneNumberAndIdNot(request.getPhoneNumber(), id))
-            throw new AppException(ErrorCode.PHONE_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.USER_PHONE_ALREADY_EXISTS);
         userMapper.updateUser(request, user);
         if (request.getPassword() != null && !request.getPassword().isBlank())
             user.setPassword(passwordEncoder.encode(request.getPassword()));
@@ -122,20 +121,20 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
     @Override
     public void delete(String id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_PROFILE_NOT_FOUND));
         if (user.getUsername().equals(SystemAccount.ADMIN.getUsername()))
-            throw new AppException(ErrorCode.USER_SYSTEM_PROTECTED);
+            throw new AppException(ErrorCode.USER_DELETE_SYSTEM_PROTECTED);
         if (user.getStatus() == UserStatus.DELETED)
-            throw new AppException(ErrorCode.USER_ALREADY_DELETED);
+            throw new AppException(ErrorCode.USER_STATUS_INVALID_FOR_DELETION);
         super.delete(id);
     }
 
     public void restore(String id) {
         User user = userRepository.findByIdIncludeDeleted(id)
-                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_PROFILE_NOT_FOUND));
 
         if (user.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.USER_NOT_DELETED);
+            throw new AppException(ErrorCode.USER_STATUS_INVALID_FOR_RESTORATION);
         }
 
         user.restoreEntityState();
@@ -162,7 +161,7 @@ public class UserService extends BaseServiceImpl<User, UserResponse, String> {
         if (CollectionUtils.isEmpty(roleNames)) return new HashSet<>();
         List<Role> roles = roleRepository.findAllById(roleNames);
         if (roles.size() != roleNames.size())
-            throw new AppException(ErrorCode.ROLE_NOT_FOUND);
+            throw new AppException(ErrorCode.ROLE_RECORD_NOT_FOUND);
         return new HashSet<>(roles);
     }
 }

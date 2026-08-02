@@ -12,8 +12,8 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class MenuCategoryCreateRequest {
     @NotBlank(message = "FIELD_REQUIRED")
-    @Size(min = 2, max = 100, message = "MENU_CATEGORY_NAME_INVALID_SIZE")
+    @Size(min = 2, max = 100, message = "MENU_CATEGORY_NAME_SIZE_INVALID")
     String categoryName;
-    @Size(max = 500, message = "DESCRIPTION_INVALID_SIZE")
+    @Size(max = 500, message = "DESCRIPTION_SIZE_INVALID")
     String description;
 }

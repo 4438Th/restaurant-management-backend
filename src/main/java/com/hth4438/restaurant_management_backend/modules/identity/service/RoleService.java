@@ -34,7 +34,7 @@ public class RoleService {
 
     public RoleResponse create(RoleCreateRequest request) {
         if (roleRepository.existsById(request.getName()))
-            throw new AppException(ErrorCode.ROLE_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.ROLE_NAME_ALREADY_EXISTS);
         var role = roleMapper.toRole(request);
         role.setPermissions(fetchPermissions(request.getPermissions()));
         var savedRole = roleRepository.save(role);
@@ -58,7 +58,7 @@ public class RoleService {
             return new HashSet<>();
         var permissions = permissionRepository.findAllById(permissionNames);
         if (permissions.size() != permissionNames.size())
-            throw new AppException(ErrorCode.PERMISSION_NOT_FOUND);
+            throw new AppException(ErrorCode.PERMISSION_RECORD_NOT_FOUND);
         return new HashSet<>(permissions);
     }
 }

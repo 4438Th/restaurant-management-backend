@@ -42,7 +42,7 @@ public class AuthController {
     ApiResponse<Void> logout(@RequestHeader("Authorization") String authorizationHeader)
             throws ParseException, JOSEException {
         if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            throw new AppException(ErrorCode.TOKEN_INVALID);
+            throw new AppException(ErrorCode.TOKEN_PAYLOAD_INVALID);
         }
         String token = authorizationHeader.substring(7);
         authService.logout(token);

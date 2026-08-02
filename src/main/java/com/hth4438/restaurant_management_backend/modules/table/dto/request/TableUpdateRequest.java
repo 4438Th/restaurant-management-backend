@@ -15,10 +15,10 @@ import lombok.experimental.FieldDefaults;
 @Builder
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TableUpdateRequest {
-    @Size(min = 2, max = 50, message = "TABLE_NAME_INVALID_SIZE")
+    @Size(min = 2, max = 50, message = "TABLE_NAME_SIZE_INVALID")
     String tableName;
-    @Min(value = 1, message = "TABLE_CAPACITY_NEGATIVE")
-    @Max(value = 50, message = "TABLE_CAPACITY_TOO_HIGH")
+    @Min(value = 1, message = "TABLE_CAPACITY_TOO_LOW")
+    @Max(value = 50, message = "TABLE_CAPACITY_EXCEEDED")
     Integer capacity;
     TableStatus status;
     TableType type;

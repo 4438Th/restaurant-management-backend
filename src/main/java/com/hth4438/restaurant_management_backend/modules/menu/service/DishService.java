@@ -74,11 +74,11 @@ public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
 
     public DishResponse create(DishCreateRequest request) {
         if (dishRepository.existsByDishName(request.getDishName()))
-            throw new AppException(ErrorCode.DISH_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.DISH_NAME_ALREADY_EXISTS);
         var dish = dishMapper.toDish(request);
         if (request.getCategoryId() != null && !request.getCategoryId().isBlank()) {
             var category = categoryRepository.findById(request.getCategoryId())
-                    .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
+                    .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_RECORD_NOT_FOUND));
             dish.setCategory(category);
         }
         return dishMapper.toDishResponse(dishRepository.save(dish));
@@ -97,11 +97,11 @@ public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
 
     public DishResponse update(String id, DishUpdateRequest request) {
         Dish dish = dishRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.DISH_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.DISH_RECORD_NOT_FOUND));
         dishMapper.updateDish(request, dish);
         if (request.getCategoryId() != null && !request.getCategoryId().isBlank()) {
             var category = categoryRepository.findById(request.getCategoryId())
-                    .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_NOT_FOUND));
+                    .orElseThrow(() -> new AppException(ErrorCode.MENU_CATEGORY_RECORD_NOT_FOUND));
             dish.setCategory(category);
         }
         return dishMapper.toDishResponse(dishRepository.saveAndFlush(dish));
@@ -110,18 +110,18 @@ public class DishService extends BaseServiceImpl<Dish, DishResponse, String> {
     @Override
     public void delete(String id) {
         Dish dish = dishRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.DISH_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.DISH_RECORD_NOT_FOUND));
         if (dish.getStatus() == DishStatus.DELETED)
-            throw new AppException(ErrorCode.DISH_ALREADY_DELETED);
+            throw new AppException(ErrorCode.DISH_STATUS_INVALID_FOR_DELETION);
         super.delete(id);
     }
 
     public void restore(String id) {
         Dish dish = dishRepository.findByIdIncludeDeleted(id)
-                .orElseThrow(() -> new AppException(ErrorCode.DISH_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.DISH_RECORD_NOT_FOUND));
 
         if (dish.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.DISH_NOT_DELETED);
+            throw new AppException(ErrorCode.DISH_STATUS_INVALID_FOR_RESTORATION);
         }
         dish.restoreEntityState();
         dishRepository.saveAndFlush(dish);

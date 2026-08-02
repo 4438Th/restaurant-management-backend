@@ -28,7 +28,7 @@ public class PermissionService {
 
     public PermissionResponse create(PermissionCreateRequest request) {
         if (permissionRepository.existsById(request.getName()))
-            throw new AppException(ErrorCode.PERMISSION_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.PERMISSION_NAME_ALREADY_EXISTS);
         var permission = permissionMapper.toPermission(request);
         return permissionMapper.toPermissionResponse(
                 permissionRepository.save(permission)
@@ -47,6 +47,6 @@ public class PermissionService {
     @Transactional(readOnly = true)
     public PermissionResponse getPermission(String name) {
         return permissionMapper.toPermissionResponse(permissionRepository.findById(name)
-                .orElseThrow(() -> new AppException(ErrorCode.PERMISSION_NOT_FOUND)));
+                .orElseThrow(() -> new AppException(ErrorCode.PERMISSION_RECORD_NOT_FOUND)));
     }
 }

@@ -13,11 +13,11 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class TableCreateRequest {
     @NotBlank(message = "FIELD_REQUIRED")
-    @Size(min = 2, max = 50, message = "TABLE_NAME_INVALID_SIZE")
+    @Size(min = 2, max = 50, message = "TABLE_NAME_SIZE_INVALID")
     String tableName;
     @NotNull(message = "FIELD_REQUIRED")
-    @Min(value = 1, message = "TABLE_CAPACITY_NEGATIVE")
-    @Max(value = 50, message = "TABLE_CAPACITY_TOO_HIGH")
+    @Min(value = 1, message = "TABLE_CAPACITY_TOO_LOW")
+    @Max(value = 50, message = "TABLE_CAPACITY_EXCEEDED")
     Integer capacity;
     @NotNull(message = "FIELD_REQUIRED")
     TableType type;

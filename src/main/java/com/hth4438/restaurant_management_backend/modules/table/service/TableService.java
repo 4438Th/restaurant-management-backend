@@ -72,7 +72,7 @@ public class TableService extends BaseServiceImpl<Table, TableResponse, String> 
 
     public TableResponse create(TableCreateRequest request) {
         if (tableRepository.existsByTableName(request.getTableName()))
-            throw new AppException(ErrorCode.TABLE_ALREADY_EXISTS);
+            throw new AppException(ErrorCode.TABLE_NAME_ALREADY_EXISTS);
         var table = tableMapper.toTable(request);
         return tableMapper.toTableResponse(tableRepository.save(table));
     }
@@ -90,7 +90,7 @@ public class TableService extends BaseServiceImpl<Table, TableResponse, String> 
 
     public TableResponse update(String id, TableUpdateRequest request) {
         Table table = tableRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
         tableMapper.updateTable(request, table);
         return tableMapper.toTableResponse(tableRepository.saveAndFlush(table));
     }
@@ -98,18 +98,18 @@ public class TableService extends BaseServiceImpl<Table, TableResponse, String> 
     @Override
     public void delete(String id) {
         Table table = tableRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
         if (table.getStatus() == TableStatus.DELETED)
-            throw new AppException(ErrorCode.TABLE_ALREADY_DELETED);
+            throw new AppException(ErrorCode.TABLE_STATUS_INVALID_FOR_DELETION);
         super.delete(id);
     }
 
     public void restore(String id) {
         Table table = tableRepository.findByIdIncludeDeleted(id)
-                .orElseThrow(() -> new AppException(ErrorCode.TABLE_NOT_FOUND));
+                .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
 
         if (table.getDeletedAt() == null) {
-            throw new AppException(ErrorCode.TABLE_NOT_DELETED);
+            throw new AppException(ErrorCode.TABLE_STATUS_INVALID_FOR_RESTORATION);
         }
         table.restoreEntityState();
         tableRepository.saveAndFlush(table);

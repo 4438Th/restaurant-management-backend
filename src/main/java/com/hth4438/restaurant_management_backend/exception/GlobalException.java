@@ -20,10 +20,10 @@ public class GlobalException {
     ResponseEntity<ApiResponse> handlingUncategorizedException(RuntimeException exception) {
         log.error("Uncategorized Exception!", exception);
         return ResponseEntity
-                .status(ErrorCode.UNCATEGORIZED.getStatusCode())
+                .status(ErrorCode.SYSTEM_UNCATEGORIZED_ERROR.getStatusCode())
                 .body(ApiResponse.builder()
-                        .code(ErrorCode.UNCATEGORIZED.getCode())
-                        .message(ErrorCode.UNCATEGORIZED.getMessage())
+                        .code(ErrorCode.SYSTEM_UNCATEGORIZED_ERROR.getCode())
+                        .message(ErrorCode.SYSTEM_UNCATEGORIZED_ERROR.getMessage())
                         .build()
                 );
     }
@@ -41,7 +41,7 @@ public class GlobalException {
 
     @ExceptionHandler(value = HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse> handlingHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
-        ErrorCode errorCode = ErrorCode.INVALID_ARGUMENT;
+        ErrorCode errorCode = ErrorCode.SYSTEM_PAYLOAD_INVALID;
 
         return ResponseEntity
                 .status(errorCode.getStatusCode())
@@ -55,10 +55,10 @@ public class GlobalException {
     @ExceptionHandler(value = AuthorizationDeniedException.class)
     ResponseEntity<ApiResponse> handlingAccessDeniedException(AuthorizationDeniedException exception) {
         return ResponseEntity
-                .status(ErrorCode.UNAUTHORIZED.getStatusCode())
+                .status(ErrorCode.AUTH_ACCESS_UNAUTHORIZED.getStatusCode())
                 .body(ApiResponse.builder()
-                        .code(ErrorCode.UNAUTHORIZED.getCode())
-                        .message(ErrorCode.UNAUTHORIZED.getMessage())
+                        .code(ErrorCode.AUTH_ACCESS_UNAUTHORIZED.getCode())
+                        .message(ErrorCode.AUTH_ACCESS_UNAUTHORIZED.getMessage())
                         .build()
                 );
     }
@@ -70,7 +70,7 @@ public class GlobalException {
                 .stream()
                 .map(fieldError -> {
                     String enumKey = fieldError.getDefaultMessage();
-                    ErrorCode errorCode = ErrorCode.INVALID_KEY;
+                    ErrorCode errorCode = ErrorCode.SYSTEM_KEY_INVALID;
                     Map<String, Object> attributes = null;
                     try {
                         errorCode = ErrorCode.valueOf(enumKey);
@@ -88,7 +88,7 @@ public class GlobalException {
                     );
                 })
                 .collect(java.util.stream.Collectors.toList());
-        ErrorCode mainErrorCode = ErrorCode.INVALID_ARGUMENT;
+        ErrorCode mainErrorCode = ErrorCode.SYSTEM_PAYLOAD_INVALID;
 
         return ResponseEntity
                 .status(mainErrorCode.getStatusCode())
