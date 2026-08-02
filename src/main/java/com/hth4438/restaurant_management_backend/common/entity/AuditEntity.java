@@ -1,6 +1,7 @@
 package com.hth4438.restaurant_management_backend.common.entity;
 
-import com.hth4438.restaurant_management_backend.common.base.SoftDeletable;
+import com.hth4438.restaurant_management_backend.common.contract.SoftDeletable;
+import com.hth4438.restaurant_management_backend.common.contract.Auditable;
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
@@ -50,28 +51,28 @@ public abstract class AuditEntity implements Auditable {
     @Column(name = "deleted_by")
     String deletedBy;
 
-    @PreUpdate
-    public void handleSoftDeleteAudit() {
-        if (this instanceof SoftDeletable softDeletable) {
-            if (softDeletable.isDeletedEntity()) {
-                if (this.deletedAt == null) {
-                    this.deletedAt = Instant.now();
-                    this.deletedBy = getCurrentUserAudit();
-                }
-            } else {
-                this.deletedAt = null;
-                this.deletedBy = null;
-            }
-        }
-    }
-
-    private String getCurrentUserAudit() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null ||
-                !authentication.isAuthenticated() ||
-                authentication instanceof AnonymousAuthenticationToken) {
-            return "SYSTEM";
-        }
-        return authentication.getName();
-    }
+//    @PreUpdate
+//    public void handleSoftDeleteAudit() {
+//        if (this instanceof SoftDeletable softDeletable) {
+//            if (softDeletable.isDeleted()) {
+//                if (this.deletedAt == null) {
+//                    this.deletedAt = Instant.now();
+//                    this.deletedBy = getCurrentUserAudit();
+//                }
+//            } else {
+//                this.deletedAt = null;
+//                this.deletedBy = null;
+//            }
+//        }
+//    }
+//
+//    private String getCurrentUserAudit() {
+//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+//        if (authentication == null ||
+//                !authentication.isAuthenticated() ||
+//                authentication instanceof AnonymousAuthenticationToken) {
+//            return "SYSTEM";
+//        }
+//        return authentication.getName();
+//    }
 }

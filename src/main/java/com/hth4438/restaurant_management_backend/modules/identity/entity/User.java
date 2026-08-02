@@ -1,24 +1,23 @@
 package com.hth4438.restaurant_management_backend.modules.identity.entity;
 
-import com.hth4438.restaurant_management_backend.common.base.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.constant.business.UserStatus;
+import com.hth4438.restaurant_management_backend.common.contract.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.Filter;
-import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Table(name = "users")
-@FilterDef(name = "excludeDeletedUserFilter")
-@Filter(name = "excludeDeletedUserFilter", condition = "deleted_at IS NULL")
+@SQLDelete(sql = "UPDATE users SET deleted_at = NOW(), status = 'DELETED' WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -65,17 +64,19 @@ public class User extends AuditEntity implements SoftDeletable {
     Set<Role> roles = new HashSet<>();
 
     @Override
-    public boolean isDeletedEntity() {
-        return this.status == UserStatus.DELETED;
+    public boolean isDeleted() {
+        return getDeletedAt() != null || getStatus() == UserStatus.DELETED;
     }
 
     @Override
-    public void applySoftDeleteState() {
-        this.status = UserStatus.DELETED;
+    public void softDelete() {
+        setStatus(UserStatus.DELETED);
     }
 
     @Override
-    public void restoreEntityState() {
-        this.status = UserStatus.PENDING;
+    public void restore() {
+        setDeletedAt(null);
+        setDeletedBy(null);
+        setStatus(UserStatus.PENDING);
     }
 }

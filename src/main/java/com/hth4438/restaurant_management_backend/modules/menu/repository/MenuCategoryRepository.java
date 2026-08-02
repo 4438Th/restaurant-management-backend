@@ -15,13 +15,18 @@ public interface MenuCategoryRepository extends JpaRepository<MenuCategory, Stri
 
     boolean existsByCategoryName(String categoryName);
 
-    @Query("SELECT mc FROM MenuCategory mc WHERE mc.id = :id")
-    Optional<MenuCategory> findByIdIncludeDeleted(@Param("id") String id);
+    @Query(value = "SELECT * FROM menu_categories WHERE id = :id AND deleted_at IS NOT NULL", nativeQuery = true)
+    Optional<MenuCategory> findDeletedById(@Param("id") String id);
 
-    @Query("SELECT mc FROM MenuCategory mc WHERE mc.deletedAt IS NOT NULL " +
+    @Query(value = "SELECT * FROM menu_categories WHERE deleted_at IS NOT NULL " +
             "AND (:search IS NULL OR :search = '' " +
-            "     OR LOWER(mc.categoryName) LIKE LOWER(CONCAT('%', :search, '%')) " +
-            "     OR LOWER(mc.description) LIKE LOWER(CONCAT('%', :search, '%')))")
+            "OR LOWER(category_name) LIKE LOWER(CONCAT('%', :search, '%')) " +
+            "OR LOWER(description) LIKE LOWER(CONCAT('%', :search, '%')))",
+            countQuery = "SELECT COUNT(*) FROM menu_categories WHERE deleted_at IS NOT NULL " +
+                    "AND (:search IS NULL OR :search = '' " +
+                    "OR LOWER(category_name) LIKE LOWER(CONCAT('%', :search, '%')) " +
+                    "OR LOWER(description) LIKE LOWER(CONCAT('%', :search, '%')))",
+            nativeQuery = true)
     Page<MenuCategory> findTrashWithFilter(@Param("search") String search, Pageable pageable);
 
     @Query(value = "SELECT mc.id as categoryId, mc.category_name as categoryName, " +

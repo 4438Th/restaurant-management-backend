@@ -13,5 +13,13 @@ public enum TableStatus {
     OCCUPIED,
     RESERVED,
     MAINTENANCE,
-    DELETED
+    DELETED;
+
+    public boolean canDelete() {
+        return this == MAINTENANCE;
+    }
+
+    public boolean canRestore() {
+        return this == DELETED;
+    }
 }

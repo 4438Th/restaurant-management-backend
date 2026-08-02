@@ -12,5 +12,13 @@ public enum UserStatus {
     PENDING,
     ACTIVE,
     INACTIVE,
-    DELETED
+    DELETED;
+
+    public boolean canDelete() {
+        return this == INACTIVE;
+    }
+
+    public boolean canRestore() {
+        return this == DELETED;
+    }
 }

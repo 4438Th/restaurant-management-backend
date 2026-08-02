@@ -15,5 +15,5 @@ public enum TableReservationStatus {
     COMPLETED,
     CANCELLED,
     DELAYED,
-    NO_SHOW
+    NO_SHOW;
 }

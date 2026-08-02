@@ -1,22 +1,22 @@
 package com.hth4438.restaurant_management_backend.modules.menu.entity;
 
-import com.hth4438.restaurant_management_backend.common.base.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
+import com.hth4438.restaurant_management_backend.common.contract.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.Filter;
-import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "dishes")
-@FilterDef(name = "excludeDeletedDishFilter")
-@Filter(name = "excludeDeletedDishFilter", condition = "deleted_at IS NULL")
+@SQLDelete(sql = "UPDATE dishes SET deleted_at = NOW(), status = 'DELETED' WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -25,6 +25,7 @@ import java.math.BigDecimal;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 public class Dish extends AuditEntity implements SoftDeletable {
+
     @Id
     @Builder.Default
     @EqualsAndHashCode.Include
@@ -57,17 +58,19 @@ public class Dish extends AuditEntity implements SoftDeletable {
     MenuCategory category;
 
     @Override
-    public boolean isDeletedEntity() {
-        return this.status == DishStatus.DELETED;
+    public boolean isDeleted() {
+        return getDeletedAt() != null || getStatus() == DishStatus.DELETED;
     }
 
     @Override
-    public void applySoftDeleteState() {
-        this.status = DishStatus.DELETED;
+    public void softDelete() {
+        setStatus(DishStatus.DELETED);
     }
 
     @Override
-    public void restoreEntityState() {
-        this.status = DishStatus.ARCHIVED;
+    public void restore() {
+        this.setDeletedAt(null);
+        this.setDeletedBy(null);
+        this.setStatus(DishStatus.ARCHIVED);
     }
 }

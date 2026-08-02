@@ -11,14 +11,19 @@ import org.springframework.data.repository.query.Param;
 import java.util.Optional;
 
 public interface TableRepository extends JpaRepository<Table, String>, JpaSpecificationExecutor<Table> {
+
     boolean existsByTableName(String tableName);
 
-    @Query("SELECT t FROM Table t WHERE t.id = :id")
-    Optional<Table> findByIdIncludeDeleted(@Param("id") String id);
+    @Query(value = "SELECT * FROM tables WHERE id = :id AND deleted_at IS NOT NULL", nativeQuery = true)
+    Optional<Table> findDeletedById(@Param("id") String id);
 
-    @Query("SELECT t FROM Table t WHERE t.deletedAt IS NOT NULL " +
+    @Query(value = "SELECT * FROM tables WHERE deleted_at IS NOT NULL " +
             "AND (:search IS NULL OR :search = '' " +
-            "     OR LOWER(t.tableName) LIKE LOWER(CONCAT('%', :search, '%')))")
+            "OR LOWER(table_name) LIKE LOWER(CONCAT('%', :search, '%')))",
+            countQuery = "SELECT COUNT(*) FROM tables WHERE deleted_at IS NOT NULL " +
+                    "AND (:search IS NULL OR :search = '' " +
+                    "OR LOWER(table_name) LIKE LOWER(CONCAT('%', :search, '%')))",
+            nativeQuery = true)
     Page<Table> findTrashWithFilter(@Param("search") String search, Pageable pageable);
 
     @Query(value = "SELECT " +

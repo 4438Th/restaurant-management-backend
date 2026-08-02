@@ -1,21 +1,21 @@
 package com.hth4438.restaurant_management_backend.modules.table.entity;
 
-import com.hth4438.restaurant_management_backend.common.base.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableArea;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableType;
+import com.hth4438.restaurant_management_backend.common.contract.SoftDeletable;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import lombok.experimental.SuperBuilder;
-import org.hibernate.annotations.Filter;
-import org.hibernate.annotations.FilterDef;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.SQLRestriction;
 
 @Entity
 @jakarta.persistence.Table(name = "tables")
-@FilterDef(name = "excludeDeletedTableFilter")
-@Filter(name = "excludeDeletedTableFilter", condition = "deleted_at IS NULL")
+@SQLDelete(sql = "UPDATE tables SET deleted_at = NOW(), status = 'DELETED' WHERE id = ?")
+@SQLRestriction("deleted_at IS NULL")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -51,17 +51,19 @@ public class Table extends AuditEntity implements SoftDeletable {
     TableStatus status = TableStatus.AVAILABLE;
 
     @Override
-    public boolean isDeletedEntity() {
-        return this.status == TableStatus.DELETED;
+    public boolean isDeleted() {
+        return getDeletedAt() != null || getStatus() == TableStatus.DELETED;
     }
 
     @Override
-    public void applySoftDeleteState() {
-        this.status = TableStatus.DELETED;
+    public void softDelete() {
+        setStatus(TableStatus.DELETED);
     }
 
     @Override
-    public void restoreEntityState() {
-        this.status = TableStatus.MAINTENANCE;
+    public void restore() {
+        this.setDeletedAt(null);
+        this.setDeletedBy(null);
+        this.setStatus(TableStatus.MAINTENANCE);
     }
 }

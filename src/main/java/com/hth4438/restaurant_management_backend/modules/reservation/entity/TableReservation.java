@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 public class TableReservation extends AuditEntity {
+
     @Id
     @Builder.Default
     @EqualsAndHashCode.Include

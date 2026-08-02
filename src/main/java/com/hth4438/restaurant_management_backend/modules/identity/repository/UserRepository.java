@@ -5,24 +5,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, String>, JpaSpecificationExecutor<User> {
+
     boolean existsByUsername(String username);
 
     Optional<User> findByUsername(String username);
-
-    @Query("SELECT u FROM User u WHERE u.id = :id")
-    Optional<User> findByIdIncludeDeleted(@Param("id") String id);
-
-    @Query("SELECT u FROM User u WHERE u.deletedAt IS NOT NULL " +
-            "AND (:search IS NULL OR :search = '' " +
-            "     OR LOWER(u.fullName) LIKE LOWER(CONCAT('%', :search, '%')) " +
-            "     OR LOWER(u.username) LIKE LOWER(CONCAT('%', :search, '%')))")
-    Page<User> findTrashWithFilter(@Param("search") String search, Pageable pageable);
 
     boolean existsByEmail(String email);
 
@@ -31,4 +24,18 @@ public interface UserRepository extends JpaRepository<User, String>, JpaSpecific
     boolean existsByEmailAndIdNot(String email, String id);
 
     boolean existsByPhoneNumberAndIdNot(String phoneNumber, String id);
+
+    @Query(value = "SELECT * FROM users WHERE id = :id AND deleted_at IS NOT NULL", nativeQuery = true)
+    Optional<User> findDeletedById(@Param("id") String id);
+
+    @Query(value = "SELECT * FROM users WHERE deleted_at IS NOT NULL " +
+            "AND (:search IS NULL OR :search = '' " +
+            "OR LOWER(full_name) LIKE LOWER(CONCAT('%', :search, '%')) " +
+            "OR LOWER(username) LIKE LOWER(CONCAT('%', :search, '%')))",
+            countQuery = "SELECT COUNT(*) FROM users WHERE deleted_at IS NOT NULL " +
+                    "AND (:search IS NULL OR :search = '' " +
+                    "OR LOWER(full_name) LIKE LOWER(CONCAT('%', :search, '%')) " +
+                    "OR LOWER(username) LIKE LOWER(CONCAT('%', :search, '%')))",
+            nativeQuery = true)
+    Page<User> findTrashWithFilter(@Param("search") String search, Pageable pageable);
 }

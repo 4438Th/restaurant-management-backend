@@ -13,8 +13,7 @@ import java.time.Instant;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CursorPageRequest {
-    String lastId;
-    Instant lastCreatedAt;
+    String cursor;
     int size = 10;
     String direction = "DESC";
 }

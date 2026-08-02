@@ -12,5 +12,13 @@ public enum MenuCategoryStatus {
     DRAFT,
     ACTIVE,
     INACTIVE,
-    DELETED
+    DELETED;
+
+    public boolean canDelete() {
+        return this == INACTIVE || this == DRAFT;
+    }
+
+    public boolean canRestore() {
+        return this == DELETED;
+    }
 }

@@ -1,4 +1,4 @@
-package com.hth4438.restaurant_management_backend.common.entity;
+package com.hth4438.restaurant_management_backend.common.contract;
 
 import java.time.Instant;
 
