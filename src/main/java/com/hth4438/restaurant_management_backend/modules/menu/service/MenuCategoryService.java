@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.menu.service;
 
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
-import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;

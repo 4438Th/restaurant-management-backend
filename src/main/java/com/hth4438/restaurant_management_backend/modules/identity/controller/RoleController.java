@@ -1,7 +1,9 @@
 package com.hth4438.restaurant_management_backend.modules.identity.controller;
 
-import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.request.OffsetPageRequest;
+import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.PageResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.RoleCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.response.RoleResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.service.RoleService;
@@ -25,12 +27,9 @@ public class RoleController {
     }
 
     @GetMapping
-    ApiResponse<PageResponse<RoleResponse>> getAll(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        return ApiResponse.<PageResponse<RoleResponse>>builder()
-                .result(roleService.getAll(page, size))
+    ApiResponse<OffsetPageResponse<RoleResponse>> getAll(OffsetPageRequest request) {
+        return ApiResponse.<OffsetPageResponse<RoleResponse>>builder()
+                .result(roleService.getAll(request))
                 .build();
     }
 

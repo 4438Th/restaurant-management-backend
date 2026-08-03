@@ -1,26 +1,27 @@
 package com.hth4438.restaurant_management_backend.modules.identity.service;
 
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.request.OffsetPageRequest;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.util.PageUtils;
+import com.hth4438.restaurant_management_backend.exception.AppException;
+import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.RoleCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.response.RoleResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.entity.Permission;
-import com.hth4438.restaurant_management_backend.modules.identity.entity.Role;
-import com.hth4438.restaurant_management_backend.exception.AppException;
-import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.identity.mapper.RoleMapper;
 import com.hth4438.restaurant_management_backend.modules.identity.repository.PermissionRepository;
 import com.hth4438.restaurant_management_backend.modules.identity.repository.RoleRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Service
@@ -44,12 +45,10 @@ public class RoleService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<RoleResponse> getAll(int page, int size) {
-        Page<Role> rolePage = roleRepository.findAll(PageRequest.of(page - 1, size));
-        List<RoleResponse> roleResponses = rolePage.getContent().stream()
-                .map(roleMapper::toRoleResponse)
-                .toList();
-        return PageResponse.of(rolePage, roleResponses);
+    public OffsetPageResponse<RoleResponse> getAll(OffsetPageRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+        return PageUtils.toOffsetPage(roleRepository, null, pageable, roleMapper::toRoleResponse);
     }
 
 

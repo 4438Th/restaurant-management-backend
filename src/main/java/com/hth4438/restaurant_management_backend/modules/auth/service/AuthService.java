@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.auth.service;
 
-import com.hth4438.restaurant_management_backend.common.dto.TokenInfo;
+import com.hth4438.restaurant_management_backend.common.dto.response.TokenInfo;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.auth.repository.InvalidatedTokenRepository;

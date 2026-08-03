@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.common.util;
 
-import com.hth4438.restaurant_management_backend.common.dto.CursorPageResponse;
-import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.CursorPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.Path;
@@ -135,9 +135,6 @@ public class PageUtils {
                 .build();
     }
 
-    /**
-     * Helper safe generic casting for Comparable expressions in JPA Criteria
-     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static Predicate buildComparePredicate(CriteriaBuilder cb, Path<?> path, Object value, boolean isLessThan) {
         if (isLessThan) {

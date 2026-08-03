@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.auth.controller;
 
-import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.auth.dto.request.LoginRequest;

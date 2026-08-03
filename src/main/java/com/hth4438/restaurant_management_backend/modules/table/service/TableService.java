@@ -3,7 +3,7 @@ package com.hth4438.restaurant_management_backend.modules.table.service;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableArea;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableType;
-import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;

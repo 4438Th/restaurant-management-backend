@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.reservation.controller;
 
-import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.CursorPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.CursorPageResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationFilterRequest;

@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.menu.controller;
 
-import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.MenuCategoryUpdateRequest;

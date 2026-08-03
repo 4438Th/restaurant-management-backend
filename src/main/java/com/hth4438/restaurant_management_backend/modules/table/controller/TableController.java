@@ -1,7 +1,7 @@
 package com.hth4438.restaurant_management_backend.modules.table.controller;
 
-import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateRequest;

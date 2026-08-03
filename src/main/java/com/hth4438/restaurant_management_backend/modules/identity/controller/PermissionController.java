@@ -1,8 +1,9 @@
 package com.hth4438.restaurant_management_backend.modules.identity.controller;
 
+import com.hth4438.restaurant_management_backend.common.dto.request.OffsetPageRequest;
+import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.PermissionCreateRequest;
-import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.response.PermissionResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.service.PermissionService;
 import lombok.AccessLevel;
@@ -25,12 +26,9 @@ public class PermissionController {
     }
 
     @GetMapping
-    ApiResponse<PageResponse<PermissionResponse>> getAll(
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        return ApiResponse.<PageResponse<PermissionResponse>>builder()
-                .result(permissionService.getAll(page, size))
+    ApiResponse<OffsetPageResponse<PermissionResponse>> getAll(OffsetPageRequest request) {
+        return ApiResponse.<OffsetPageResponse<PermissionResponse>>builder()
+                .result(permissionService.getAll(request))
                 .build();
     }
 

@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.core.security;
 
-import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.ServletException;

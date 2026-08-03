@@ -1,4 +1,4 @@
-package com.hth4438.restaurant_management_backend.common.dto;
+package com.hth4438.restaurant_management_backend.common.dto.request;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -10,9 +10,8 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
-public class OffsetPageRequest {
-    int page = 1;
+public class CursorPageRequest {
+    String cursor;
     int size = 10;
-    String sortBy = "createdAt";
-    String direction = "desc";
+    String direction = "DESC";
 }

@@ -2,11 +2,10 @@ package com.hth4438.restaurant_management_backend.modules.menu.service;
 
 import com.hth4438.restaurant_management_backend.common.constant.business.DishStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.DishType;
-import com.hth4438.restaurant_management_backend.common.dto.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
 import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
-import com.hth4438.restaurant_management_backend.modules.identity.entity.User;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.menu.dto.request.DishUpdateRequest;

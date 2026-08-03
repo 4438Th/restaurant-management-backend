@@ -1,6 +1,6 @@
 package com.hth4438.restaurant_management_backend.exception;
 
-import com.hth4438.restaurant_management_backend.common.dto.ApiResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
 import jakarta.validation.ConstraintViolation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;

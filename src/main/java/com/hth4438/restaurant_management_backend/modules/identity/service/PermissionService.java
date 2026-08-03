@@ -1,7 +1,10 @@
 package com.hth4438.restaurant_management_backend.modules.identity.service;
 
+import com.hth4438.restaurant_management_backend.common.dto.request.OffsetPageRequest;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.request.PermissionCreateRequest;
-import com.hth4438.restaurant_management_backend.common.dto.PageResponse;
+import com.hth4438.restaurant_management_backend.common.dto.response.PageResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.dto.response.PermissionResponse;
 import com.hth4438.restaurant_management_backend.modules.identity.entity.Permission;
 import com.hth4438.restaurant_management_backend.exception.AppException;
@@ -13,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,12 +41,10 @@ public class PermissionService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<PermissionResponse> getAll(int page, int size) {
-        Page<Permission> permissionPage = permissionRepository.findAll(PageRequest.of(page - 1, size));
-        List<PermissionResponse> permissionResponses = permissionPage.getContent().stream()
-                .map(permissionMapper::toPermissionResponse)
-                .toList();
-        return PageResponse.of(permissionPage, permissionResponses);
+    public OffsetPageResponse<PermissionResponse> getAll(OffsetPageRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+        return PageUtils.toOffsetPage(permissionRepository,null,pageable,permissionMapper::toPermissionResponse);
     }
 
     @Transactional(readOnly = true)
