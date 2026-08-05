@@ -29,6 +29,7 @@ import java.util.List;
 @EnableMethodSecurity
 @SuppressWarnings({"unused", "RedundantThrows"})
 public class SecurityConfig {
+
     static String[] PUBLIC_ENDPOINT = {
             "/api-docs",
             "/docs",
@@ -36,18 +37,24 @@ public class SecurityConfig {
             "/auth/introspect",
             "/auth/logout",
             "/auth/refreshToken"};
+
     static String[] DOCS_ENDPOINT = {
             "/api-docs",
             "/docs",
             "/api-docs/**",
             "/swagger-ui/**",
             "/swagger-ui.html"};
+
     AuthEntryPoint authEntryPoint;
     CustomJwtDecoder customJwtDecoder;
+
     @NonFinal
     @Value("${jwt.signerKey}")
     String SIGNER_KEY;
 
+    @NonFinal
+    @Value("${app.cors.allowed-origins}")
+    List<String> allowedOrigins;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -56,6 +63,7 @@ public class SecurityConfig {
                 request.requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINT).permitAll()
                         .requestMatchers(HttpMethod.GET, DOCS_ENDPOINT).permitAll()
                         .anyRequest().authenticated());
+
         http.oauth2ResourceServer(oauth2 ->
                 oauth2.jwt(jwtConfigurer -> jwtConfigurer
                                 .decoder(customJwtDecoder)
@@ -63,6 +71,7 @@ public class SecurityConfig {
                         )
                         .authenticationEntryPoint(authEntryPoint)
         );
+
         http.csrf(AbstractHttpConfigurer::disable);
         return http.build();
     }
@@ -71,11 +80,12 @@ public class SecurityConfig {
     public CorsFilter corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
 
-        corsConfiguration.setAllowedOrigins(List.of("http://localhost:3000"));
-
+        corsConfiguration.setAllowedOrigins(allowedOrigins);
         corsConfiguration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        corsConfiguration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Cache-Control"));
+        corsConfiguration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Cache-Control", "X-Requested-With"));
+        corsConfiguration.setExposedHeaders(List.of("Authorization"));
         corsConfiguration.setAllowCredentials(true);
+        corsConfiguration.setMaxAge(3600L);
 
         UrlBasedCorsConfigurationSource urlBasedCorsConfigurationSource = new UrlBasedCorsConfigurationSource();
         urlBasedCorsConfigurationSource.registerCorsConfiguration("/**", corsConfiguration);
@@ -83,15 +93,14 @@ public class SecurityConfig {
         return new CorsFilter(urlBasedCorsConfigurationSource);
     }
 
-
     @Bean
     JwtAuthenticationConverter converter() {
         JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
         grantedAuthoritiesConverter.setAuthorityPrefix("");
         grantedAuthoritiesConverter.setAuthoritiesClaimName("scope");
+
         JwtAuthenticationConverter authenticationConverter = new JwtAuthenticationConverter();
         authenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
         return authenticationConverter;
     }
-
 }
