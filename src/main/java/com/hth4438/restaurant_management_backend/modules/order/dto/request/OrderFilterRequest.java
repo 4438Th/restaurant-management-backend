@@ -1,0 +1,15 @@
+package com.hth4438.restaurant_management_backend.modules.order.dto.request;
+
+import com.hth4438.restaurant_management_backend.common.dto.request.CursorPageRequest;
+import lombok.AccessLevel;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.experimental.FieldDefaults;
+
+@Data
+@EqualsAndHashCode(callSuper = true)
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class OrderFilterRequest extends CursorPageRequest {
+    String search;
+    String status;
+}

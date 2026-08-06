@@ -10,83 +10,126 @@ import org.springframework.http.HttpStatus;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum ErrorCode {
-    //    GLOBAL & SYSTEM ERRORS (1000 - 1999)
-    SYSTEM_UNCATEGORIZED_ERROR(1001, "An uncategorized system error occurred.", HttpStatus.INTERNAL_SERVER_ERROR),
-    SYSTEM_KEY_INVALID(1002, "Invalid error key configuration.", HttpStatus.BAD_REQUEST),
-    SYSTEM_PAYLOAD_INVALID(1003, "Invalid request payload format or validation failed.", HttpStatus.BAD_REQUEST),
-    SYSTEM_DATABASE_UNAVAILABLE(1005, "Database service is temporarily unavailable. Please try again later.", HttpStatus.SERVICE_UNAVAILABLE),
-    SYSTEM_METHOD_NOT_ALLOWED(1006, "HTTP request method is not supported for this endpoint.", HttpStatus.METHOD_NOT_ALLOWED),
-    //    USER MANAGEMENT ERRORS (2000 - 2999)
-    USER_USERNAME_ALREADY_EXISTS(2001, "Username is already registered in the system.", HttpStatus.BAD_REQUEST),
-    USER_PROFILE_NOT_FOUND(2002, "User was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
-    USER_PHONE_ALREADY_EXISTS(2003, "Phone number is already registered in the system.", HttpStatus.BAD_REQUEST),
-    USER_EMAIL_ALREADY_EXISTS(2004, "Email address is already registered in the system.", HttpStatus.BAD_REQUEST),
-    USER_STATUS_INVALID_FOR_DELETION(2005, "The user status is invalid for deletion.", HttpStatus.BAD_REQUEST),
-    USER_STATUS_INVALID_FOR_RESTORATION(2006, "The user status is invalid for restoration.", HttpStatus.BAD_REQUEST),
-    USER_DELETE_SYSTEM_PROTECTED(2007, "System-protected accounts cannot be deleted.", HttpStatus.BAD_REQUEST),
-    //    ROLE & PERMISSION ERRORS (3000 - 3999)
-    PERMISSION_NAME_ALREADY_EXISTS(3001, "Permission name already exists.", HttpStatus.BAD_REQUEST),
-    PERMISSION_RECORD_NOT_FOUND(3002, "Requested permission does not exist.", HttpStatus.NOT_FOUND),
-    ROLE_NAME_ALREADY_EXISTS(3003, "Role name already exists.", HttpStatus.BAD_REQUEST),
-    ROLE_RECORD_NOT_FOUND(3004, "Requested role does not exist.", HttpStatus.NOT_FOUND),
-    //    AUTHENTICATION & SECURITY ERRORS (4000 - 4999)
-    AUTH_ACCESS_UNAUTHENTICATED(4001, "Authentication is required to access this resource.", HttpStatus.UNAUTHORIZED),
-    AUTH_ACCESS_UNAUTHORIZED(4002, "You do not have permission to access this resource.", HttpStatus.FORBIDDEN),
-    AUTH_LOGIN_BAD_CREDENTIALS(4003, "Invalid username or password.", HttpStatus.BAD_REQUEST),
 
-    TOKEN_PAYLOAD_INVALID(4101, "Token is invalid, malformed, or has been blacklisted.", HttpStatus.UNAUTHORIZED),
-    TOKEN_ACCESS_EXPIRED(4102, "Access token has expired. Please refresh your token.", HttpStatus.UNAUTHORIZED),
-    TOKEN_REFRESH_EXPIRED(4103, "Refresh session has expired. Please log in again.", HttpStatus.UNAUTHORIZED),
-    //    VALIDATION ERRORS (5000 - 5999)
-    FIELD_REQUIRED(5001, "This field is required.", HttpStatus.BAD_REQUEST),
-    USERNAME_SIZE_INVALID(5002, "Username must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
-    USERNAME_PATTERN_INVALID(5003, "Username can only contain letters, numbers, and symbols: . _ -", HttpStatus.BAD_REQUEST),
-    PASSWORD_SIZE_INVALID(5004, "Password must be at least {min} characters long.", HttpStatus.BAD_REQUEST),
-    EMAIL_FORMAT_INVALID(5005, "Invalid email address format.", HttpStatus.BAD_REQUEST),
-    PHONE_FORMAT_INVALID(5006, "Phone number must consist of exactly 10 digits.", HttpStatus.BAD_REQUEST),
-    DOB_PAST_INVALID(5007, "Date of birth must be a valid date in the past.", HttpStatus.BAD_REQUEST),
-    ROLES_LIST_EMPTY(5008, "The account must be assigned at least one valid role.", HttpStatus.BAD_REQUEST),
-    DESCRIPTION_SIZE_INVALID(5009, "Description cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
-    DISH_NAME_SIZE_INVALID(5010, "Dish name must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
-    UNIT_SIZE_INVALID(5011, "Unit must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
-    DISH_PRICE_NEGATIVE(5012, "Price cannot be negative.", HttpStatus.BAD_REQUEST),
-    DISH_PRICE_EXCEEDED(5013, "Price exceeds the maximum allowed limit (999,999,999).", HttpStatus.BAD_REQUEST),
-    MENU_CATEGORY_NAME_SIZE_INVALID(5014, "Menu category name must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
-    TABLE_NAME_SIZE_INVALID(5015, "Table name must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
-    TABLE_CAPACITY_TOO_LOW(5016, "Table capacity must be at least {value}.", HttpStatus.BAD_REQUEST),
-    TABLE_CAPACITY_EXCEEDED(5017, "Table capacity cannot exceed {value} people.", HttpStatus.BAD_REQUEST),
-    RESERVATION_TIME_INVALID(5018, "Reservation time is invalid.", HttpStatus.BAD_REQUEST),
-    RESERVATION_GUEST_COUNT_TOO_LOW(5019, "Reservations must be for at least {min} guests.", HttpStatus.BAD_REQUEST),
-    NOTE_SIZE_INVALID(5020, "Note cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
-    CANCEL_REASON_SIZE_INVALID(5021, "Cancellation reason cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
-    //    MENU (6000 - 6999)
-    DISH_NAME_ALREADY_EXISTS(6001, "Dish is already registered in the system.", HttpStatus.BAD_REQUEST),
-    DISH_RECORD_NOT_FOUND(6002, "Dish was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
-    DISH_STATUS_INVALID_FOR_DELETION(6003, "The dish status is invalid for deletion.", HttpStatus.BAD_REQUEST),
-    DISH_STATUS_INVALID_FOR_RESTORATION(6004, "The dish status is invalid for restoration.", HttpStatus.BAD_REQUEST),
+    // =========================================================================
+    // 10xxx: SYSTEM & GLOBAL ERRORS
+    // =========================================================================
+    SYSTEM_UNCATEGORIZED_ERROR(10001, "An uncategorized system error occurred.", HttpStatus.INTERNAL_SERVER_ERROR),
+    SYSTEM_KEY_INVALID(10002, "Invalid error key configuration.", HttpStatus.BAD_REQUEST),
+    SYSTEM_PAYLOAD_INVALID(10003, "Invalid request payload format or validation failed.", HttpStatus.BAD_REQUEST),
+    SYSTEM_DATABASE_UNAVAILABLE(10005, "Database service is temporarily unavailable.", HttpStatus.SERVICE_UNAVAILABLE),
+    SYSTEM_METHOD_NOT_ALLOWED(10006, "HTTP request method is not supported for this endpoint.", HttpStatus.METHOD_NOT_ALLOWED),
 
-    MENU_CATEGORY_NAME_ALREADY_EXISTS(6101, "Menu category is already registered in the system.", HttpStatus.BAD_REQUEST),
-    MENU_CATEGORY_RECORD_NOT_FOUND(6102, "Menu category was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
-    MENU_CATEGORY_STATUS_INVALID_FOR_DELETION(6103, "The dish status is invalid for deletion.", HttpStatus.BAD_REQUEST),
-    MENU_CATEGORY_STATUS_INVALID_FOR_RESTORATION(6104, "The dish status is invalid for restoration.", HttpStatus.BAD_REQUEST),
-    MENU_CATEGORY_DELETE_HAS_DISHES(6105, "Cannot delete menu category because it contains associated dishes.", HttpStatus.BAD_REQUEST),
-    //    Table (7000 - 7999)
-    TABLE_NAME_ALREADY_EXISTS(7001, "Table is already registered in the system.", HttpStatus.BAD_REQUEST),
-    TABLE_RECORD_NOT_FOUND(7002, "Table was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
-    TABLE_STATUS_INVALID_FOR_DELETION(7003, "The table status is invalid for deletion.", HttpStatus.BAD_REQUEST),
-    TABLE_STATUS_INVALID_FOR_RESTORATION(7004, "The table status is invalid for restoration.", HttpStatus.BAD_REQUEST),
-    //    Table reservation (8000 - 8999)
-    RESERVATION_RECORD_ALREADY_EXISTS(8001, "Table reservation is already registered in the system.", HttpStatus.BAD_REQUEST),
-    RESERVATION_RECORD_NOT_FOUND(8002, "Table reservation was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
-    RESERVATION_TIME_DUPLICATED(8003, "This table has already been reserved for the requested time period.", HttpStatus.BAD_REQUEST),
-    RESERVATION_CAPACITY_INSUFFICIENT(8004, "The selected table capacity is insufficient.", HttpStatus.BAD_REQUEST),
-    TABLE_BOOKING_UNAVAILABLE(8005, "This table is currently unavailable for booking.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_CANCELLATION(8006, "Reservation status is invalid for cancellation.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_UPDATE(8007, "Unable to update completed or finalized table reservations.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_ARRIVAL(8008, "Reservation status is invalid for guest arrival.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_COMPLETION(8009, "Reservation status is invalid for completion.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_NO_SHOW(8010, "Reservation status is invalid for marking as no-show.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_DELAY(8011, "Reservation status is invalid for delay updates.", HttpStatus.BAD_REQUEST);
+    // =========================================================================
+    // 11xxx: COMMON VALIDATION ERRORS
+    // =========================================================================
+    FIELD_REQUIRED(11001, "This field is required.", HttpStatus.BAD_REQUEST),
+    DESCRIPTION_SIZE_INVALID(11002, "Description cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
+    NOTE_SIZE_INVALID(11003, "Note cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
+    CANCEL_REASON_SIZE_INVALID(11004, "Cancellation reason cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
+
+    // =========================================================================
+    // 20xxx: USER, AUTH & PERMISSION
+    // =========================================================================
+    USER_USERNAME_ALREADY_EXISTS(20001, "Username is already registered in the system.", HttpStatus.BAD_REQUEST),
+    USER_PROFILE_NOT_FOUND(20002, "User was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
+    USER_PHONE_ALREADY_EXISTS(20003, "Phone number is already registered in the system.", HttpStatus.BAD_REQUEST),
+    USER_EMAIL_ALREADY_EXISTS(20004, "Email address is already registered in the system.", HttpStatus.BAD_REQUEST),
+    USER_STATUS_INVALID_FOR_DELETION(20005, "The user status is invalid for deletion.", HttpStatus.BAD_REQUEST),
+    USER_STATUS_INVALID_FOR_RESTORATION(20006, "The user status is invalid for restoration.", HttpStatus.BAD_REQUEST),
+    USER_DELETE_SYSTEM_PROTECTED(20007, "System-protected accounts cannot be deleted.", HttpStatus.BAD_REQUEST),
+
+    PERMISSION_NAME_ALREADY_EXISTS(20101, "Permission name already exists.", HttpStatus.BAD_REQUEST),
+    PERMISSION_RECORD_NOT_FOUND(20102, "Requested permission does not exist.", HttpStatus.NOT_FOUND),
+    ROLE_NAME_ALREADY_EXISTS(20103, "Role name already exists.", HttpStatus.BAD_REQUEST),
+    ROLE_RECORD_NOT_FOUND(20104, "Requested role does not exist.", HttpStatus.NOT_FOUND),
+
+    AUTH_ACCESS_UNAUTHENTICATED(20201, "Authentication is required to access this resource.", HttpStatus.UNAUTHORIZED),
+    AUTH_ACCESS_UNAUTHORIZED(20202, "You do not have permission to access this resource.", HttpStatus.FORBIDDEN),
+    AUTH_LOGIN_BAD_CREDENTIALS(20203, "Invalid username or password.", HttpStatus.BAD_REQUEST),
+
+    TOKEN_PAYLOAD_INVALID(20301, "Token is invalid, malformed, or has been blacklisted.", HttpStatus.UNAUTHORIZED),
+    TOKEN_ACCESS_EXPIRED(20302, "Access token has expired. Please refresh your token.", HttpStatus.UNAUTHORIZED),
+    TOKEN_REFRESH_EXPIRED(20303, "Refresh session has expired. Please log in again.", HttpStatus.UNAUTHORIZED),
+
+    // Validation riêng User
+    USERNAME_SIZE_INVALID(20401, "Username must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
+    USERNAME_PATTERN_INVALID(20402, "Username can only contain letters, numbers, and symbols.", HttpStatus.BAD_REQUEST),
+    PASSWORD_SIZE_INVALID(20403, "Password must be at least {min} characters long.", HttpStatus.BAD_REQUEST),
+    EMAIL_FORMAT_INVALID(20404, "Invalid email address format.", HttpStatus.BAD_REQUEST),
+    PHONE_FORMAT_INVALID(20405, "Phone number must consist of exactly 10 digits.", HttpStatus.BAD_REQUEST),
+    DOB_PAST_INVALID(20406, "Date of birth must be a valid date in the past.", HttpStatus.BAD_REQUEST),
+    ROLES_LIST_EMPTY(20407, "The account must be assigned at least one valid role.", HttpStatus.BAD_REQUEST),
+
+    // =========================================================================
+    // 30xxx: MENU & DISH
+    // =========================================================================
+    DISH_NAME_ALREADY_EXISTS(30101, "Dish is already registered in the system.", HttpStatus.BAD_REQUEST),
+    DISH_RECORD_NOT_FOUND(30102, "Dish was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
+    DISH_STATUS_INVALID_FOR_DELETION(30103, "The dish status is invalid for deletion.", HttpStatus.BAD_REQUEST),
+    DISH_STATUS_INVALID_FOR_RESTORATION(30104, "The dish status is invalid for restoration.", HttpStatus.BAD_REQUEST),
+
+    MENU_CATEGORY_NAME_ALREADY_EXISTS(30201, "Menu category is already registered in the system.", HttpStatus.BAD_REQUEST),
+    MENU_CATEGORY_RECORD_NOT_FOUND(30202, "Menu category was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
+    MENU_CATEGORY_STATUS_INVALID_FOR_DELETION(30203, "The dish status is invalid for deletion.", HttpStatus.BAD_REQUEST),
+    MENU_CATEGORY_STATUS_INVALID_FOR_RESTORATION(30204, "The dish status is invalid for restoration.", HttpStatus.BAD_REQUEST),
+    MENU_CATEGORY_DELETE_HAS_DISHES(30205, "Cannot delete menu category because it contains associated dishes.", HttpStatus.BAD_REQUEST),
+
+    // Validation Menu
+    DISH_NAME_SIZE_INVALID(30301, "Dish name must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
+    UNIT_SIZE_INVALID(30302, "Unit must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
+    DISH_PRICE_NEGATIVE(30303, "Price cannot be negative.", HttpStatus.BAD_REQUEST),
+    DISH_PRICE_EXCEEDED(30304, "Price exceeds the maximum allowed limit.", HttpStatus.BAD_REQUEST),
+    MENU_CATEGORY_NAME_SIZE_INVALID(30305, "Menu category name must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
+
+    // =========================================================================
+    // 31xxx: TABLE MANAGEMENT
+    // =========================================================================
+    TABLE_NAME_ALREADY_EXISTS(31101, "Table is already registered in the system.", HttpStatus.BAD_REQUEST),
+    TABLE_RECORD_NOT_FOUND(31102, "Table was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
+    TABLE_STATUS_INVALID_FOR_DELETION(31103, "The table status is invalid for deletion.", HttpStatus.BAD_REQUEST),
+    TABLE_STATUS_INVALID_FOR_RESTORATION(31104, "The table status is invalid for restoration.", HttpStatus.BAD_REQUEST),
+
+    // Validation Table
+    TABLE_NAME_SIZE_INVALID(31201, "Table name must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
+    TABLE_CAPACITY_TOO_LOW(31202, "Table capacity must be at least {value}.", HttpStatus.BAD_REQUEST),
+    TABLE_CAPACITY_EXCEEDED(31203, "Table capacity cannot exceed {value} people.", HttpStatus.BAD_REQUEST),
+
+    // =========================================================================
+    // 32xxx: TABLE RESERVATION
+    // =========================================================================
+    RESERVATION_RECORD_ALREADY_EXISTS(32101, "Table reservation is already registered in the system.", HttpStatus.BAD_REQUEST),
+    RESERVATION_RECORD_NOT_FOUND(32102, "Table reservation was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
+    RESERVATION_TIME_DUPLICATED(32103, "This table has already been reserved for the requested time period.", HttpStatus.BAD_REQUEST),
+    RESERVATION_CAPACITY_INSUFFICIENT(32104, "The selected table capacity is insufficient.", HttpStatus.BAD_REQUEST),
+    TABLE_BOOKING_UNAVAILABLE(32105, "This table is currently unavailable for booking.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_CANCELLATION(32106, "Reservation status is invalid for cancellation.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_UPDATE(32107, "Unable to update completed or finalized table reservations.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_ARRIVAL(32108, "Reservation status is invalid for guest arrival.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_COMPLETION(32109, "Reservation status is invalid for completion.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_NO_SHOW(32110, "Reservation status is invalid for marking as no-show.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_DELAY(32111, "Reservation status is invalid for delay updates.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_CONFIRMATION(32112, "Reservation status is invalid for confirmation.", HttpStatus.BAD_REQUEST),
+    // Validation Reservation
+    RESERVATION_TIME_INVALID(32201, "Reservation time is invalid.", HttpStatus.BAD_REQUEST),
+    RESERVATION_GUEST_COUNT_TOO_LOW(32202, "Reservations must be for at least {min} guests.", HttpStatus.BAD_REQUEST),
+
+    // =========================================================================
+    // 40xxx: ORDER & ORDER ITEM
+    // =========================================================================
+    ORDER_RECORD_NOT_FOUND(40101, "Order was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
+    ORDER_CANNOT_BE_UPDATED(40102, "Cannot update an order that has already been completed or cancelled.", HttpStatus.BAD_REQUEST),
+    ORDER_STATUS_INVALID_FOR_CHECKOUT(40103, "Order status is invalid for checkout.", HttpStatus.BAD_REQUEST),
+    ORDER_STATUS_INVALID_FOR_CANCELLATION(40104, "Order status is invalid for cancellation.", HttpStatus.BAD_REQUEST),
+    ORDER_ACTIVE_EXISTS_FOR_TABLE(40105, "An active order already exists for this table.", HttpStatus.BAD_REQUEST),
+
+    ORDER_ITEM_RECORD_NOT_FOUND(40201, "Order item was not found or has been removed.", HttpStatus.NOT_FOUND),
+    ORDER_ITEM_CANNOT_BE_DELETED(40202, "Cannot delete an order item that is already being prepared or served.", HttpStatus.BAD_REQUEST),
+    ORDER_ITEM_STATUS_INVALID_FOR_UPDATE(40203, "Order item status is invalid for this update action.", HttpStatus.BAD_REQUEST),
+
+    // Validation Order
+    ORDER_ITEM_QUANTITY_TOO_LOW(40301, "Order item quantity must be at least {value}.", HttpStatus.BAD_REQUEST);
+
     int code;
     String message;
     HttpStatus statusCode;

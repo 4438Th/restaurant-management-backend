@@ -19,52 +19,68 @@ import org.springframework.web.bind.annotation.*;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @RequestMapping("/table-reservations")
 public class TableReservationController {
+
     TableReservationService tableReservationService;
 
     @PostMapping
-    ApiResponse<TableReservationResponse> create(@Valid @RequestBody TableReservationCreateRequest request) {
+    public ApiResponse<TableReservationResponse> create(@Valid @RequestBody TableReservationCreateRequest request) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.create(request))
                 .build();
     }
 
     @GetMapping
-    ApiResponse<CursorPageResponse<TableReservationResponse>> getAll(@Valid @ModelAttribute TableReservationFilterRequest request) {
+    public ApiResponse<CursorPageResponse<TableReservationResponse>> getAll(@Valid @ModelAttribute TableReservationFilterRequest request) {
         return ApiResponse.<CursorPageResponse<TableReservationResponse>>builder()
                 .result(tableReservationService.getAll(request))
                 .build();
     }
 
     @PatchMapping("/{id}")
-    ApiResponse<TableReservationResponse> update(@PathVariable String id, @Valid @RequestBody TableReservationUpdateRequest request) {
+    public ApiResponse<TableReservationResponse> update(@PathVariable String id, @Valid @RequestBody TableReservationUpdateRequest request) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.update(id, request))
                 .build();
     }
 
+    @PostMapping("/{id}/confirm")
+    public ApiResponse<TableReservationResponse> confirm(@PathVariable String id) {
+        return ApiResponse.<TableReservationResponse>builder()
+                .result(tableReservationService.confirm(id))
+                .build();
+    }
+
+//
+//    @PostMapping("/{id}/delay")
+//    public ApiResponse<TableReservationResponse> delay(@PathVariable String id) {
+//        return ApiResponse.<TableReservationResponse>builder()
+//                .result(tableReservationService.delay(id))
+//                .build();
+//    }
+
     @PostMapping("/{id}/cancel")
-    ApiResponse<TableReservationResponse> cancel(@PathVariable String id, @Valid @RequestBody TableReservationCancelRequest request) {
+    public ApiResponse<TableReservationResponse> cancel(@PathVariable String id, @Valid @RequestBody TableReservationCancelRequest request) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.cancel(id, request))
                 .build();
     }
 
     @PostMapping("/{id}/arrive")
-    ApiResponse<TableReservationResponse> arrive(@PathVariable String id) {
+    public ApiResponse<TableReservationResponse> arrive(@PathVariable String id) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.arrive(id))
                 .build();
     }
 
     @PostMapping("/{id}/complete")
-    ApiResponse<TableReservationResponse> complete(@PathVariable String id) {
+    public ApiResponse<TableReservationResponse> complete(@PathVariable String id) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.complete(id))
                 .build();
     }
 
     @PostMapping("/{id}/no-show")
-    ApiResponse<TableReservationResponse> noShow(@PathVariable String id) {
+    public ApiResponse<TableReservationResponse> noShow(@PathVariable String id) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.noShow(id))
                 .build();

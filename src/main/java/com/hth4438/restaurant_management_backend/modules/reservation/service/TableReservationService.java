@@ -6,6 +6,8 @@ import com.hth4438.restaurant_management_backend.common.dto.response.CursorPageR
 import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
+import com.hth4438.restaurant_management_backend.modules.order.dto.request.OrderCreateRequest;
+import com.hth4438.restaurant_management_backend.modules.order.service.OrderService;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationFilterRequest;
@@ -40,6 +42,7 @@ public class TableReservationService {
     TableReservationRepository reservationRepository;
     TableReservationMapper reservationMapper;
     TableRepository tableRepository;
+    OrderService orderService;
 
     @Value("${restaurant.business.meal-duration:PT2H}")
     @NonFinal
@@ -61,10 +64,12 @@ public class TableReservationService {
 
         TableReservation reservation = reservationMapper.toTableReservation(request);
         reservation.setTable(table);
-        reservation.setStatus(TableReservationStatus.CONFIRMED);
+
+        // Tạo mới mặc định là PENDING để chờ Nhà hàng xác nhận (có thể linh hoạt dựa theo luồng của bạn)
+        reservation.setStatus(TableReservationStatus.PENDING);
+
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
-
 
     @Transactional(readOnly = true)
     public CursorPageResponse<TableReservationResponse> getAll(TableReservationFilterRequest request) {
@@ -84,6 +89,30 @@ public class TableReservationService {
         );
     }
 
+    /**
+     * Xác nhận đơn đặt bàn -> Chuyển từ PENDING sang CONFIRMED
+     */
+    public TableReservationResponse confirm(String id) {
+        TableReservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
+
+        // 1. Kiểm tra trạng thái đơn phải là PENDING
+        if (reservation.getStatus() != TableReservationStatus.PENDING) {
+            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CONFIRMATION);
+        }
+
+        // 2. Re-validate xem thời gian đó có bị trùng với đơn khác đã confirm trước đó hay không
+        if (isOverlappingReservation(reservation.getReservationTime(), reservation.getTable().getId(), reservation.getId())) {
+            throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
+        }
+
+        reservation.setStatus(TableReservationStatus.CONFIRMED);
+
+        // Tùy chọn: Đổi trạng thái bàn sang RESERVED nếu muốn giữ bàn sớm
+        // reservation.getTable().setStatus(TableStatus.RESERVED);
+
+        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+    }
 
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {
         TableReservation reservation = reservationRepository.findById(id)
@@ -116,16 +145,32 @@ public class TableReservationService {
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
+    /**
+     * Khách đến nhận bàn -> Cập nhật trạng thái Reservation sang ARRIVED -> Tự động mở bàn & tạo Order
+     */
     public TableReservationResponse arrive(String id) {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
-        if (reservation.getStatus() != TableReservationStatus.CONFIRMED) {
+        if (reservation.getStatus() != TableReservationStatus.CONFIRMED
+                && reservation.getStatus() != TableReservationStatus.DELAYED) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_ARRIVAL);
         }
 
         reservation.setStatus(TableReservationStatus.ARRIVED);
-        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+        reservationRepository.saveAndFlush(reservation);
+
+        // Gọi OrderService tạo Order và chuyển bàn sang OCCUPIED
+        OrderCreateRequest orderCreateRequest = OrderCreateRequest.builder()
+                .tableId(reservation.getTable().getId())
+                .reservationId(reservation.getId())
+                .customerName(reservation.getCustomerName())
+                .customerPhone(reservation.getCustomerPhone())
+                .build();
+
+        orderService.create(orderCreateRequest);
+
+        return reservationMapper.toTableReservationResponse(reservation);
     }
 
     public TableReservationResponse complete(String id) {
@@ -150,6 +195,12 @@ public class TableReservationService {
         }
 
         reservation.setStatus(TableReservationStatus.NO_SHOW);
+
+        // Trả trạng thái bàn về AVAILABLE nếu trước đó bàn bị khóa dạng RESERVED
+        if (reservation.getTable().getStatus() == TableStatus.RESERVED) {
+            reservation.getTable().setStatus(TableStatus.AVAILABLE);
+        }
+
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
@@ -165,6 +216,12 @@ public class TableReservationService {
 
         reservation.setStatus(TableReservationStatus.CANCELLED);
         reservation.setCancelReason(request.getCancelReason());
+
+        // Trả trạng thái bàn về AVAILABLE nếu trước đó bàn bị khóa dạng RESERVED
+        if (reservation.getTable().getStatus() == TableStatus.RESERVED) {
+            reservation.getTable().setStatus(TableStatus.AVAILABLE);
+        }
+
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
