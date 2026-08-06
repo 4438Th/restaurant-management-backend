@@ -50,7 +50,7 @@ public class AuthController {
                 .build();
     }
 
-    @PostMapping("/refreshToken")
+    @PostMapping("/refresh-token")
     ApiResponse<AuthenticationResponse> refreshToken(@RequestBody RefreshTokenRequest request)
             throws ParseException, JOSEException {
         return ApiResponse.<AuthenticationResponse>builder()

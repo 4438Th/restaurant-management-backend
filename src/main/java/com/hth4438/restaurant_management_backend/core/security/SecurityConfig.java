@@ -36,7 +36,7 @@ public class SecurityConfig {
             "/auth/login",
             "/auth/introspect",
             "/auth/logout",
-            "/auth/refreshToken"};
+            "/auth/refresh-token"};
 
     static String[] DOCS_ENDPOINT = {
             "/api-docs",
