@@ -122,11 +122,11 @@ public enum ErrorCode {
     ORDER_STATUS_INVALID_FOR_CHECKOUT(40103, "Order status is invalid for checkout.", HttpStatus.BAD_REQUEST),
     ORDER_STATUS_INVALID_FOR_CANCELLATION(40104, "Order status is invalid for cancellation.", HttpStatus.BAD_REQUEST),
     ORDER_ACTIVE_EXISTS_FOR_TABLE(40105, "An active order already exists for this table.", HttpStatus.BAD_REQUEST),
+    ORDER_CHECKOUT_HAS_UNSERVED_ITEMS(40106, "Cannot checkout order because some items are not served yet", HttpStatus.BAD_REQUEST),
 
     ORDER_ITEM_RECORD_NOT_FOUND(40201, "Order item was not found or has been removed.", HttpStatus.NOT_FOUND),
     ORDER_ITEM_CANNOT_BE_DELETED(40202, "Cannot delete an order item that is already being prepared or served.", HttpStatus.BAD_REQUEST),
     ORDER_ITEM_STATUS_INVALID_FOR_UPDATE(40203, "Order item status is invalid for this update action.", HttpStatus.BAD_REQUEST),
-
     // Validation Order
     ORDER_ITEM_QUANTITY_TOO_LOW(40301, "Order item quantity must be at least {value}.", HttpStatus.BAD_REQUEST);
 

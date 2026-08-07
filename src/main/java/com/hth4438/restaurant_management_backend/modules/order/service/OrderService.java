@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.order.service;
 
+import com.hth4438.restaurant_management_backend.common.constant.business.OrderItemStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.OrderStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableReservationStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
@@ -174,18 +175,32 @@ public class OrderService {
         return orderMapper.toOrderResponse(order);
     }
 
+    @Transactional
     public OrderResponse checkout(String id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_RECORD_NOT_FOUND));
 
-        if (order.getStatus() != OrderStatus.DRAFT) {
+        if (order.getStatus() == OrderStatus.COMPLETED || order.getStatus() == OrderStatus.CANCELLED) {
             throw new AppException(ErrorCode.ORDER_STATUS_INVALID_FOR_CHECKOUT);
+        }
+
+        boolean hasUnservedItems = order.getItems().stream()
+                .anyMatch(item -> item.getStatus() != OrderItemStatus.SERVED
+                        && item.getStatus() != OrderItemStatus.CANCELLED);
+
+        if (hasUnservedItems) {
+            throw new AppException(ErrorCode.ORDER_CHECKOUT_HAS_UNSERVED_ITEMS);
         }
 
         order.setStatus(OrderStatus.COMPLETED);
 
         Table table = order.getTable();
-        table.setStatus(TableStatus.AVAILABLE);
+        if (table != null) {
+            table.setStatus(TableStatus.AVAILABLE);
+            tableRepository.save(table);
+        }
+
+        orderRepository.save(order);
 
         return orderMapper.toOrderResponse(order);
     }

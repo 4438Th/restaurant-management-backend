@@ -32,7 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Slf4j
 @Service
@@ -50,9 +49,7 @@ public class OrderItemService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_RECORD_NOT_FOUND));
 
-        if (order.getStatus() == OrderStatus.COMPLETED || order.getStatus() == OrderStatus.CANCELLED) {
-            throw new AppException(ErrorCode.ORDER_CANNOT_BE_UPDATED);
-        }
+        validateOrderModifiable(order);
 
         List<OrderItem> newItems = new ArrayList<>();
         BigDecimal additionalTotal = BigDecimal.ZERO;
@@ -74,12 +71,10 @@ public class OrderItemService {
             newItems.add(orderItem);
         }
 
-        BigDecimal currentTotal = Optional.ofNullable(order.getTotalAmount()).orElse(BigDecimal.ZERO);
-        order.setTotalAmount(currentTotal.add(additionalTotal));
+        order.addTotalAmount(additionalTotal);
+        orderRepository.save(order);
 
-        List<OrderItem> savedItems = orderItemRepository.saveAll(newItems);
-
-        return savedItems.stream()
+        return newItems.stream()
                 .map(orderItemMapper::toOrderItemResponse)
                 .toList();
     }
@@ -103,14 +98,10 @@ public class OrderItemService {
     }
 
     public OrderItemResponse updateItem(String itemId, OrderItemUpdateRequest request) {
-        OrderItem item = orderItemRepository.findById(itemId)
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_ITEM_RECORD_NOT_FOUND));
-
+        OrderItem item = getOrderItemById(itemId);
         Order order = item.getOrder();
 
-        if (order.getStatus() == OrderStatus.COMPLETED || order.getStatus() == OrderStatus.CANCELLED) {
-            throw new AppException(ErrorCode.ORDER_CANNOT_BE_UPDATED);
-        }
+        validateOrderModifiable(order);
 
         if (item.getStatus() != OrderItemStatus.PENDING) {
             throw new AppException(ErrorCode.ORDER_ITEM_STATUS_INVALID_FOR_UPDATE);
@@ -128,44 +119,49 @@ public class OrderItemService {
     }
 
     public OrderItemResponse updateStatus(String itemId, OrderItemStatus newStatus) {
-        OrderItem item = orderItemRepository.findById(itemId)
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_ITEM_RECORD_NOT_FOUND));
-
+        OrderItem item = getOrderItemById(itemId);
         OrderItemStatus oldStatus = item.getStatus();
 
         if (oldStatus != newStatus) {
             Order order = item.getOrder();
             BigDecimal itemTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-            BigDecimal currentTotal = Optional.ofNullable(order.getTotalAmount()).orElse(BigDecimal.ZERO);
 
             if (newStatus == OrderItemStatus.CANCELLED) {
-                order.setTotalAmount(currentTotal.subtract(itemTotal));
+                order.subtractTotalAmount(itemTotal);
             } else if (oldStatus == OrderItemStatus.CANCELLED) {
-                order.setTotalAmount(currentTotal.add(itemTotal));
+                order.addTotalAmount(itemTotal);
             }
         }
 
         item.setStatus(newStatus);
-
         return orderItemMapper.toOrderItemResponse(item);
     }
 
     public void removeItem(String itemId) {
-        OrderItem item = orderItemRepository.findById(itemId)
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_ITEM_RECORD_NOT_FOUND));
-
+        OrderItem item = getOrderItemById(itemId);
         Order order = item.getOrder();
-        if (order.getStatus() != OrderStatus.DRAFT) {
-            throw new AppException(ErrorCode.ORDER_CANNOT_BE_UPDATED);
+
+        validateOrderModifiable(order);
+
+        if (item.getStatus() != OrderItemStatus.PENDING) {
+            throw new AppException(ErrorCode.ORDER_ITEM_CANNOT_BE_DELETED);
         }
 
-        if (item.getStatus() != OrderItemStatus.CANCELLED) {
-            BigDecimal itemTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-            BigDecimal currentTotal = Optional.ofNullable(order.getTotalAmount()).orElse(BigDecimal.ZERO);
-            order.setTotalAmount(currentTotal.subtract(itemTotal));
-        }
+        BigDecimal itemTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+        order.subtractTotalAmount(itemTotal);
 
         order.removeItem(item);
         orderItemRepository.delete(item);
+    }
+
+    private OrderItem getOrderItemById(String itemId) {
+        return orderItemRepository.findById(itemId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_ITEM_RECORD_NOT_FOUND));
+    }
+
+    private void validateOrderModifiable(Order order) {
+        if (order.getStatus() == OrderStatus.COMPLETED || order.getStatus() == OrderStatus.CANCELLED) {
+            throw new AppException(ErrorCode.ORDER_CANNOT_BE_UPDATED);
+        }
     }
 }

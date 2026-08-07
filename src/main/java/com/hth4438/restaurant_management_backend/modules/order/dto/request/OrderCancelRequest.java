@@ -13,6 +13,6 @@ import lombok.experimental.FieldDefaults;
 public class OrderCancelRequest {
 
     @NotBlank(message = "FIELD_REQUIRED")
-    @Size(max = 255, message = "CANCEL_REASON_INVALID_SIZE")
+    @Size(max = 255, message = "CANCEL_REASON_SIZE_INVALID")
     String cancelReason;
 }

@@ -69,9 +69,21 @@ public class Order extends AuditEntity {
         items.remove(item);
         item.setOrder(null);
     }
+
     public void updateTotalAmount(BigDecimal price, int oldQty, int newQty) {
         BigDecimal currentTotal = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
         BigDecimal diff = price.multiply(BigDecimal.valueOf(newQty - oldQty));
         this.totalAmount = currentTotal.add(diff);
+    }
+
+    public void addTotalAmount(BigDecimal amount) {
+        BigDecimal currentTotal = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
+        this.totalAmount = currentTotal.add(amount);
+    }
+
+    public void subtractTotalAmount(BigDecimal amount) {
+        BigDecimal currentTotal = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
+        BigDecimal newTotal = currentTotal.subtract(amount);
+        this.totalAmount = newTotal.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : newTotal;
     }
 }

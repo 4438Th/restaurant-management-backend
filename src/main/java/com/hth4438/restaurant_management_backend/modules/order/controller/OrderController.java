@@ -19,6 +19,13 @@ public class OrderController {
 
     OrderService orderService;
 
+    @PostMapping
+    public ApiResponse<OrderResponse> create(@Valid @RequestBody OrderCreateRequest request) {
+        return ApiResponse.<OrderResponse>builder()
+                .result(orderService.create(request))
+                .build();
+    }
+
     @GetMapping
     public ApiResponse<OffsetPageResponse<OrderResponse>> getAll(@Valid @ModelAttribute OrderFilterRequest request) {
         return ApiResponse.<OffsetPageResponse<OrderResponse>>builder()
@@ -26,12 +33,6 @@ public class OrderController {
                 .build();
     }
 
-    @PostMapping
-    public ApiResponse<OrderResponse> create(@Valid @RequestBody OrderCreateRequest request) {
-        return ApiResponse.<OrderResponse>builder()
-                .result(orderService.create(request))
-                .build();
-    }
 
     @GetMapping("/{id}")
     public ApiResponse<OrderResponse> getById(@PathVariable String id) {
@@ -67,7 +68,7 @@ public class OrderController {
     }
 
     @PutMapping("/{id}/cancel")
-    public ApiResponse<Void> cancelOrder(
+    public ApiResponse<Void> cancel(
             @PathVariable String id,
             @Valid @RequestBody OrderCancelRequest request) {
         orderService.cancel(id, request);

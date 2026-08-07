@@ -22,8 +22,5 @@ public class OrderItemCreateRequest {
     @Min(value = 1, message = "DISH_PRICE_NEGATIVE")
     Integer quantity;
 
-    @NotNull(message = "FIELD_REQUIRED")
-    BigDecimal price;
-
     String note;
 }

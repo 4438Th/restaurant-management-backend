@@ -25,12 +25,6 @@ public interface OrderItemMapper {
     @Mapping(target = "totalPrice", expression = "java(calculateTotalPrice(orderItem))")
     OrderItemResponse toOrderItemResponse(OrderItem orderItem);
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "order", ignore = true)
-    @Mapping(target = "dish", ignore = true)
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
-    void updateOrderItem(OrderItemUpdateRequest request, @MappingTarget OrderItem orderItem);
-
     default BigDecimal calculateTotalPrice(OrderItem item) {
         if (item == null || item.getPrice() == null || item.getQuantity() == null) {
             return BigDecimal.ZERO;
