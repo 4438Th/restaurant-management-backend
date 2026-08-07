@@ -22,6 +22,4 @@ public class OrderUpdateInfoRequest {
     @Pattern(regexp = "^[0-9]{10}$", message = "PHONE_FORMAT_INVALID")
     String customerPhone;
 
-    @Size(max = 255, message = "CANCEL_REASON_SIZE_INVALID")
-    String cancelReason;
 }

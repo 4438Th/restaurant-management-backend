@@ -133,10 +133,6 @@ public class OrderService {
             order.setReservation(reservation);
         }
 
-        if (StringUtils.hasText(request.getCancelReason())) {
-            order.setCancelReason(request.getCancelReason());
-        }
-
         updateCustomerInfo(order, request, reservation);
 
         return orderMapper.toOrderResponse(order);
