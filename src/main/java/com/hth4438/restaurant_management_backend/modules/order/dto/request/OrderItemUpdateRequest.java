@@ -14,12 +14,8 @@ import lombok.experimental.FieldDefaults;
 public class OrderItemUpdateRequest {
 
     @NotNull(message = "FIELD_REQUIRED")
-    @Min(value = 1, message = "DISH_PRICE_NEGATIVE")
+    @Min(value = 1, message = "ORDER_ITEM_QUANTITY_TOO_LOW")
     Integer quantity;
 
-    OrderItemStatus status;
-
     String note;
-
-    String cancelReason;
 }

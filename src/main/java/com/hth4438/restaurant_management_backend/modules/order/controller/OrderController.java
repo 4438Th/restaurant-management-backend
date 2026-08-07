@@ -1,9 +1,8 @@
 package com.hth4438.restaurant_management_backend.modules.order.controller;
 
 import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
-import com.hth4438.restaurant_management_backend.modules.order.dto.request.OrderCancelRequest;
-import com.hth4438.restaurant_management_backend.modules.order.dto.request.OrderCreateRequest;
-import com.hth4438.restaurant_management_backend.modules.order.dto.request.OrderUpdateInfoRequest;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.modules.order.dto.request.*;
 import com.hth4438.restaurant_management_backend.modules.order.dto.response.OrderResponse;
 import com.hth4438.restaurant_management_backend.modules.order.service.OrderService;
 import jakarta.validation.Valid;
@@ -20,6 +19,13 @@ public class OrderController {
 
     OrderService orderService;
 
+    @GetMapping
+    public ApiResponse<OffsetPageResponse<OrderResponse>> getAll(@Valid @ModelAttribute OrderFilterRequest request) {
+        return ApiResponse.<OffsetPageResponse<OrderResponse>>builder()
+                .result(orderService.getAll(request))
+                .build();
+    }
+
     @PostMapping
     public ApiResponse<OrderResponse> create(@Valid @RequestBody OrderCreateRequest request) {
         return ApiResponse.<OrderResponse>builder()
@@ -34,6 +40,7 @@ public class OrderController {
                 .build();
     }
 
+
     @PutMapping("/{id}")
     public ApiResponse<OrderResponse> updateOrderInfo(
             @PathVariable String id,
@@ -43,10 +50,12 @@ public class OrderController {
                 .build();
     }
 
-    @GetMapping("/active-table/{tableId}")
-    public ApiResponse<OrderResponse> getActiveOrderByTable(@PathVariable String tableId) {
+    @PatchMapping("/{id}/change-table")
+    public ApiResponse<OrderResponse> changeTable(
+            @PathVariable String id,
+            @Valid @RequestBody OrderChangeTableRequest request) {
         return ApiResponse.<OrderResponse>builder()
-                .result(orderService.getActiveOrderByTable(tableId))
+                .result(orderService.changeTable(id, request))
                 .build();
     }
 

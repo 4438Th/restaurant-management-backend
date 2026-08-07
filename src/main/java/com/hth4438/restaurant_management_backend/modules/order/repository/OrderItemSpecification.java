@@ -9,36 +9,54 @@ import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
+import java.util.Collection;
+
 public class OrderItemSpecification {
 
     public static Specification<OrderItem> hasStatus(OrderItemStatus status) {
-        return (root, query, criteriaBuilder) -> {
-            if (status == null) return null;
-            return criteriaBuilder.equal(root.get("status"), status);
+        return (root, query, cb) -> status == null ? cb.conjunction() : cb.equal(root.get("status"), status);
+    }
+
+    public static Specification<OrderItem> hasStatusIn(Collection<OrderItemStatus> statuses) {
+        return (root, query, cb) -> (statuses == null || statuses.isEmpty())
+                ? cb.conjunction()
+                : root.get("status").in(statuses);
+    }
+
+    public static Specification<OrderItem> hasTableId(String tableId) {
+        return (root, query, cb) -> {
+            if (!StringUtils.hasText(tableId)) return cb.conjunction();
+            Join<OrderItem, Order> orderJoin = root.join("order", JoinType.INNER);
+            return cb.equal(orderJoin.get("table").get("id"), tableId);
         };
     }
 
     public static Specification<OrderItem> hasOrderId(String orderId) {
-        return (root, query, criteriaBuilder) -> {
-            if (!StringUtils.hasText(orderId)) return null;
-            return criteriaBuilder.equal(root.get("order").get("id"), orderId);
-        };
+        return (root, query, cb) -> !StringUtils.hasText(orderId)
+                ? cb.conjunction()
+                : cb.equal(root.get("order").get("id"), orderId);
     }
 
     public static Specification<OrderItem> hasSearchText(String search) {
-        return (root, query, criteriaBuilder) -> {
-            if (!StringUtils.hasText(search)) return null;
-            String likePattern = "%" + search.trim().toLowerCase() + "%";
-
-            // Join sang Dish để tìm món theo tên món ăn
+        return (root, query, cb) -> {
+            if (!StringUtils.hasText(search)) return cb.conjunction();
+            String pattern = "%" + search.trim().toLowerCase() + "%";
             Join<OrderItem, Dish> dishJoin = root.join("dish", JoinType.LEFT);
-            // Join sang Order để tìm theo ghi chú hoặc thông tin đơn
-            Join<OrderItem, Order> orderJoin = root.join("order", JoinType.LEFT);
 
-            return criteriaBuilder.or(
-                    criteriaBuilder.like(criteriaBuilder.lower(dishJoin.get("name")), likePattern),
-                    criteriaBuilder.like(criteriaBuilder.lower(root.get("note")), likePattern)
+            return cb.or(
+                    cb.like(cb.lower(dishJoin.get("name")), pattern),
+                    cb.like(cb.lower(root.get("note")), pattern)
             );
+        };
+    }
+
+    public static Specification<OrderItem> createdBetween(LocalDateTime fromDate, LocalDateTime toDate) {
+        return (root, query, cb) -> {
+            if (fromDate == null && toDate == null) return cb.conjunction();
+            if (fromDate != null && toDate != null) return cb.between(root.get("createdAt"), fromDate, toDate);
+            if (fromDate != null) return cb.greaterThanOrEqualTo(root.get("createdAt"), fromDate);
+            return cb.lessThanOrEqualTo(root.get("createdAt"), toDate);
         };
     }
 }

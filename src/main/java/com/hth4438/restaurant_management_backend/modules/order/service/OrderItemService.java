@@ -2,10 +2,13 @@ package com.hth4438.restaurant_management_backend.modules.order.service;
 
 import com.hth4438.restaurant_management_backend.common.constant.business.OrderItemStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.OrderStatus;
+import com.hth4438.restaurant_management_backend.common.dto.response.OffsetPageResponse;
+import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.menu.entity.Dish;
 import com.hth4438.restaurant_management_backend.modules.menu.repository.DishRepository;
+import com.hth4438.restaurant_management_backend.modules.order.dto.request.KitchenItemFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.order.dto.request.OrderItemCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.order.dto.request.OrderItemUpdateRequest;
 import com.hth4438.restaurant_management_backend.modules.order.dto.response.OrderItemResponse;
@@ -13,11 +16,16 @@ import com.hth4438.restaurant_management_backend.modules.order.entity.Order;
 import com.hth4438.restaurant_management_backend.modules.order.entity.OrderItem;
 import com.hth4438.restaurant_management_backend.modules.order.mapper.OrderItemMapper;
 import com.hth4438.restaurant_management_backend.modules.order.repository.OrderItemRepository;
+import com.hth4438.restaurant_management_backend.modules.order.repository.OrderItemSpecification;
 import com.hth4438.restaurant_management_backend.modules.order.repository.OrderRepository;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,34 +84,45 @@ public class OrderItemService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public OffsetPageResponse<OrderItemResponse> getKitchenItems(KitchenItemFilterRequest request) {
+        Sort sort = Sort.by(Sort.Direction.fromString(request.getDirection()), request.getSortBy());
+        Pageable pageable = PageRequest.of(request.getPage() - 1, request.getSize(), sort);
+
+        Specification<OrderItem> statusSpec = (request.getStatus() != null)
+                ? OrderItemSpecification.hasStatus(request.getStatus())
+                : OrderItemSpecification.hasStatusIn(List.of(OrderItemStatus.PENDING, OrderItemStatus.PREPARING));
+
+        Specification<OrderItem> spec = Specification.where(statusSpec)
+                .and(OrderItemSpecification.hasTableId(request.getTableId()))
+                .and(OrderItemSpecification.hasOrderId(request.getOrderId()))
+                .and(OrderItemSpecification.hasSearchText(request.getSearch()))
+                .and(OrderItemSpecification.createdBetween(request.getFromDate(), request.getToDate()));
+
+        return PageUtils.toOffsetPage(orderItemRepository, spec, pageable, orderItemMapper::toOrderItemResponse);
+    }
+
     public OrderItemResponse updateItem(String itemId, OrderItemUpdateRequest request) {
         OrderItem item = orderItemRepository.findById(itemId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_ITEM_RECORD_NOT_FOUND));
 
         Order order = item.getOrder();
-        if (order.getStatus() != OrderStatus.DRAFT) {
+
+        if (order.getStatus() == OrderStatus.COMPLETED || order.getStatus() == OrderStatus.CANCELLED) {
             throw new AppException(ErrorCode.ORDER_CANNOT_BE_UPDATED);
         }
 
-        // Không cho phép chỉnh sửa món đã bị hủy
-        if (item.getStatus() == OrderItemStatus.CANCELLED) {
-            throw new AppException(ErrorCode.ORDER_ITEM_RECORD_NOT_FOUND);
+        if (item.getStatus() != OrderItemStatus.PENDING) {
+            throw new AppException(ErrorCode.ORDER_ITEM_STATUS_INVALID_FOR_UPDATE);
         }
 
-        // 1. Trừ tổng tiền cũ
-        BigDecimal oldTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-        BigDecimal currentTotal = Optional.ofNullable(order.getTotalAmount()).orElse(BigDecimal.ZERO);
-        BigDecimal updatedTotal = currentTotal.subtract(oldTotal);
-
-        // 2. Cập nhật thông tin mới
+        int oldQuantity = item.getQuantity();
         item.setQuantity(request.getQuantity());
         if (request.getNote() != null) {
             item.setNote(request.getNote());
         }
 
-        // 3. Cộng lại tổng tiền mới
-        BigDecimal newTotal = item.getPrice().multiply(BigDecimal.valueOf(request.getQuantity()));
-        order.setTotalAmount(updatedTotal.add(newTotal));
+        order.updateTotalAmount(item.getPrice(), oldQuantity, request.getQuantity());
 
         return orderItemMapper.toOrderItemResponse(item);
     }
@@ -114,18 +133,14 @@ public class OrderItemService {
 
         OrderItemStatus oldStatus = item.getStatus();
 
-        // Xử lý biến động tổng tiền đơn hàng khi đổi trạng thái món
         if (oldStatus != newStatus) {
             Order order = item.getOrder();
             BigDecimal itemTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             BigDecimal currentTotal = Optional.ofNullable(order.getTotalAmount()).orElse(BigDecimal.ZERO);
 
-            // Chuyển từ tráng thái BÌNH THƯỜNG -> CANCELLED: Trừ tiền
             if (newStatus == OrderItemStatus.CANCELLED) {
                 order.setTotalAmount(currentTotal.subtract(itemTotal));
-            }
-            // Chuyển từ CANCELLED -> Trạng thái BÌNH THƯỜNG: Cộng tiền lại
-            else if (oldStatus == OrderItemStatus.CANCELLED) {
+            } else if (oldStatus == OrderItemStatus.CANCELLED) {
                 order.setTotalAmount(currentTotal.add(itemTotal));
             }
         }
@@ -144,14 +159,12 @@ public class OrderItemService {
             throw new AppException(ErrorCode.ORDER_CANNOT_BE_UPDATED);
         }
 
-        // Chỉ trừ tiền nếu món ăn NÀY CHƯA BỊ CANCELLED trước đó
         if (item.getStatus() != OrderItemStatus.CANCELLED) {
             BigDecimal itemTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
             BigDecimal currentTotal = Optional.ofNullable(order.getTotalAmount()).orElse(BigDecimal.ZERO);
             order.setTotalAmount(currentTotal.subtract(itemTotal));
         }
 
-        // Xóa liên kết trong tập hợp danh sách của Order để tránh lỗi OrphanRemoval
         order.removeItem(item);
         orderItemRepository.delete(item);
     }

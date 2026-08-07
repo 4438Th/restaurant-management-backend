@@ -12,6 +12,7 @@ import lombok.experimental.SuperBuilder;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Entity
 @jakarta.persistence.Table(name = "orders")
@@ -34,7 +35,7 @@ public class Order extends AuditEntity {
     Table table;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reservation_id", nullable = true)
+    @JoinColumn(name = "reservation_id")
     TableReservation reservation;
 
     @Enumerated(EnumType.STRING)
@@ -52,7 +53,7 @@ public class Order extends AuditEntity {
     @Column(nullable = false, precision = 12, scale = 2)
     BigDecimal totalAmount = BigDecimal.ZERO;
 
-    @Column(length = 255)
+    @Column
     String cancelReason;
 
     @Builder.Default
@@ -67,5 +68,10 @@ public class Order extends AuditEntity {
     public void removeItem(OrderItem item) {
         items.remove(item);
         item.setOrder(null);
+    }
+    public void updateTotalAmount(BigDecimal price, int oldQty, int newQty) {
+        BigDecimal currentTotal = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
+        BigDecimal diff = price.multiply(BigDecimal.valueOf(newQty - oldQty));
+        this.totalAmount = currentTotal.add(diff);
     }
 }

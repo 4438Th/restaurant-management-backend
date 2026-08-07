@@ -40,10 +40,10 @@ public class OrderItem extends AuditEntity {
     @Column(nullable = false, precision = 12, scale = 2)
     BigDecimal price;
 
-    @Column(length = 255)
+    @Column
     String note;
 
-    @Column(length = 255)
+    @Column
     String cancelReason;
 
     @Enumerated(EnumType.STRING)

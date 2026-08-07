@@ -65,7 +65,6 @@ public class TableReservationService {
         TableReservation reservation = reservationMapper.toTableReservation(request);
         reservation.setTable(table);
 
-        // Tạo mới mặc định là PENDING để chờ Nhà hàng xác nhận (có thể linh hoạt dựa theo luồng của bạn)
         reservation.setStatus(TableReservationStatus.PENDING);
 
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
@@ -89,26 +88,20 @@ public class TableReservationService {
         );
     }
 
-    /**
-     * Xác nhận đơn đặt bàn -> Chuyển từ PENDING sang CONFIRMED
-     */
     public TableReservationResponse confirm(String id) {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
-        // 1. Kiểm tra trạng thái đơn phải là PENDING
         if (reservation.getStatus() != TableReservationStatus.PENDING) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CONFIRMATION);
         }
 
-        // 2. Re-validate xem thời gian đó có bị trùng với đơn khác đã confirm trước đó hay không
         if (isOverlappingReservation(reservation.getReservationTime(), reservation.getTable().getId(), reservation.getId())) {
             throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
         }
 
         reservation.setStatus(TableReservationStatus.CONFIRMED);
 
-        // Tùy chọn: Đổi trạng thái bàn sang RESERVED nếu muốn giữ bàn sớm
         // reservation.getTable().setStatus(TableStatus.RESERVED);
 
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
@@ -145,9 +138,6 @@ public class TableReservationService {
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 
-    /**
-     * Khách đến nhận bàn -> Cập nhật trạng thái Reservation sang ARRIVED -> Tự động mở bàn & tạo Order
-     */
     public TableReservationResponse arrive(String id) {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
@@ -160,7 +150,6 @@ public class TableReservationService {
         reservation.setStatus(TableReservationStatus.ARRIVED);
         reservationRepository.saveAndFlush(reservation);
 
-        // Gọi OrderService tạo Order và chuyển bàn sang OCCUPIED
         OrderCreateRequest orderCreateRequest = OrderCreateRequest.builder()
                 .tableId(reservation.getTable().getId())
                 .reservationId(reservation.getId())
@@ -196,7 +185,6 @@ public class TableReservationService {
 
         reservation.setStatus(TableReservationStatus.NO_SHOW);
 
-        // Trả trạng thái bàn về AVAILABLE nếu trước đó bàn bị khóa dạng RESERVED
         if (reservation.getTable().getStatus() == TableStatus.RESERVED) {
             reservation.getTable().setStatus(TableStatus.AVAILABLE);
         }
@@ -217,7 +205,6 @@ public class TableReservationService {
         reservation.setStatus(TableReservationStatus.CANCELLED);
         reservation.setCancelReason(request.getCancelReason());
 
-        // Trả trạng thái bàn về AVAILABLE nếu trước đó bàn bị khóa dạng RESERVED
         if (reservation.getTable().getStatus() == TableStatus.RESERVED) {
             reservation.getTable().setStatus(TableStatus.AVAILABLE);
         }
