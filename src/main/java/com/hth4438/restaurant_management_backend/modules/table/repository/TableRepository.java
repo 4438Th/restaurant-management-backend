@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface TableRepository extends JpaRepository<Table, String>, JpaSpecificationExecutor<Table> {
@@ -45,4 +47,13 @@ public interface TableRepository extends JpaRepository<Table, String>, JpaSpecif
             "COUNT(CASE WHEN type = 'ROUND_BANQUET' AND deleted_at IS NULL THEN 1 END) as roundBanquetCount " +
             "FROM tables", nativeQuery = true)
     TableSummaryProjection getTableSummaryAnalytics();
+
+    @Query(value = "SELECT table_id, MIN(reservation_time) FROM table_reservations " +
+            "WHERE table_id IN (:tableIds) AND reservation_time >= :nowTime " +
+            "AND status NOT IN ('CANCELLED', 'COMPLETED') " +
+            "GROUP BY table_id", nativeQuery = true)
+    List<Object[]> findNextReservationTimesForTables(
+            @Param("tableIds") List<String> tableIds,
+            @Param("nowTime") LocalDateTime nowTime
+    );
 }

@@ -29,8 +29,11 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -60,7 +63,15 @@ public class TableService {
                 .and(TableSpecification.hasType(request.getType()))
                 .and(TableSpecification.hasArea(request.getArea()));
 
-        return PageUtils.toOffsetPage(tableRepository, spec, pageable, tableMapper::toTableResponse);
+        OffsetPageResponse<TableResponse> pageResponse = PageUtils.toOffsetPage(tableRepository, spec, pageable, tableMapper::toTableResponse);
+
+        if (pageResponse.getData() == null || pageResponse.getData().isEmpty()) {
+            return pageResponse;
+        }
+
+        populateNextReservationTimes(pageResponse.getData());
+
+        return pageResponse;
     }
 
     public TableResponse update(String id, TableUpdateRequest request) {
@@ -145,5 +156,29 @@ public class TableService {
                 .totalByType(typeMap)
                 .totalByArea(areaMap)
                 .build();
+    }
+
+    private void populateNextReservationTimes(List<TableResponse> tableResponses) {
+        List<String> tableIds = tableResponses.stream()
+                .map(TableResponse::getId)
+                .toList();
+
+        LocalDateTime now = LocalDateTime.now();
+        List<Object[]> results = tableRepository.findNextReservationTimesForTables(tableIds, now);
+
+        Map<String, LocalDateTime> reservationMap = results.stream()
+                .collect(Collectors.toMap(
+                        row -> (String) row[0],
+                        row -> {
+                            Object timeObj = row[1];
+                            if (timeObj instanceof Timestamp) {
+                                return ((Timestamp) timeObj).toLocalDateTime();
+                            }
+                            return (LocalDateTime) timeObj;
+                        },
+                        (existing, replacement) -> existing
+                ));
+
+        tableResponses.forEach(res -> res.setNextReservationTime(reservationMap.get(res.getId())));
     }
 }

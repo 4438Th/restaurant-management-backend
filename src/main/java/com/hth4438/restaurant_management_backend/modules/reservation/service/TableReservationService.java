@@ -52,9 +52,6 @@ public class TableReservationService {
         Table table = tableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
 
-        if (table.getStatus() != TableStatus.AVAILABLE) {
-            throw new AppException(ErrorCode.TABLE_BOOKING_UNAVAILABLE);
-        }
         if (table.getCapacity() < request.getGuestCount()) {
             throw new AppException(ErrorCode.RESERVATION_CAPACITY_INSUFFICIENT);
         }

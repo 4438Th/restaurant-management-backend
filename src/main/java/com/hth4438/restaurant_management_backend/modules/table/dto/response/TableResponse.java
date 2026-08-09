@@ -7,6 +7,7 @@ import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Data
 @AllArgsConstructor
@@ -20,6 +21,7 @@ public class TableResponse {
     TableType type;
     TableStatus status;
     TableArea area;
+    LocalDateTime nextReservationTime;
     Instant createdAt;
     String createdBy;
     Instant updatedAt;
