@@ -37,6 +37,16 @@ public class DishSeeder implements Seeder {
         return 3;
     }
 
+    static List<String> imageUrls = List.of(
+            "https://res.cloudinary.com/vcifpggb/image/upload/v1786331337/nhcnvppdw5g0akghh3tw.webp",
+            "https://res.cloudinary.com/vcifpggb/image/upload/v1786329792/irp2390ekll86diauzob.webp",
+            "https://res.cloudinary.com/vcifpggb/image/upload/v1786329905/lpfs5x5rlrfr0iagepyi.jpg",
+            "https://res.cloudinary.com/vcifpggb/image/upload/v1786331504/ytcqhg7f02moyos3tx1x.jpg",
+            "https://res.cloudinary.com/vcifpggb/image/upload/v1786331548/cxusyhrdroorua1oyfvr.jpg",
+            "https://res.cloudinary.com/vcifpggb/image/upload/v1786331581/erhelkzqqckdgm7gvxyu.jpg",
+            "https://res.cloudinary.com/vcifpggb/image/upload/v1786331600/vm02aohbkeq2y85zztck.jpg"
+    );
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void seed() {
@@ -75,14 +85,21 @@ public class DishSeeder implements Seeder {
             generatedNames.add(dishName);
             MenuCategory randomCategory = faker.options().nextElement(categories);
 
+            String randomImageUrl = faker.options().nextElement(imageUrls);
+
             Dish dish = Dish.builder()
                     .dishName(dishName)
                     .description("Món ăn đặc sản được chế biến từ: " + faker.food().ingredient() + ", " + faker.food().ingredient() + ". " + faker.restaurant().description())
                     .price(BigDecimal.valueOf(faker.number().numberBetween(45, 450) * 1000L))
-                    .imageUrl("https://images.unsplash.com/photo-" + faker.random().hex(12) + "?w=500")
+                    .imageUrl(randomImageUrl)
                     .unit(faker.options().option("Đĩa", "Bát", "Phần", "Nồi", "Ly", "Chai"))
                     .type(faker.options().option(DishType.FOOD, DishType.BEVERAGE, DishType.OTHER))
-                    .status(faker.options().option(DishStatus.AVAILABLE, DishStatus.ARCHIVED, DishStatus.OUT_OF_STOCK, DishStatus.DISCONTINUED))
+                    .status(faker.options().option(
+                            DishStatus.AVAILABLE, DishStatus.AVAILABLE, DishStatus.AVAILABLE,
+                            DishStatus.AVAILABLE, DishStatus.AVAILABLE, DishStatus.AVAILABLE,
+                            DishStatus.AVAILABLE, DishStatus.ARCHIVED, DishStatus.OUT_OF_STOCK,
+                            DishStatus.DISCONTINUED
+                    ))
                     .category(randomCategory)
                     .build();
 

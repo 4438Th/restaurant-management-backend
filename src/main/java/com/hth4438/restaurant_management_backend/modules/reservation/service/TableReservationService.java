@@ -99,8 +99,6 @@ public class TableReservationService {
 
         reservation.setStatus(TableReservationStatus.CONFIRMED);
 
-        // reservation.getTable().setStatus(TableStatus.RESERVED);
-
         return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
     }
 

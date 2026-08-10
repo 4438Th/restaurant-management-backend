@@ -31,13 +31,15 @@ public class MenuCategorySeeder implements Seeder {
     }
 
     static List<String> CATEGORY_PRESETS = List.of(
-            "Khai Vị",
-            "Hải Sản",
-            "Nướng & Lẩu",
-            "Đồ ăn kèm",
+            "Khai vị",
+            "Món chính",
+            "Hải sản",
+            "Thịt & Gia cầm",
+            "Lẩu & Nướng",
+            "Món rau & Đồ ăn kèm",
             "Tráng miệng",
             "Đồ uống",
-            "Thức uống có cồn"
+            "Đồ uống có cồn"
     );
 
     @Override
