@@ -56,9 +56,7 @@ public class OrderService {
             throw new AppException(ErrorCode.ORDER_ACTIVE_EXISTS_FOR_TABLE);
         }
 
-        boolean isReservedTable = (table.getStatus() == TableStatus.RESERVED && StringUtils.hasText(request.getReservationId()));
-
-        if (table.getStatus() != TableStatus.AVAILABLE && !isReservedTable) {
+        if (table.getStatus() != TableStatus.AVAILABLE) {
             throw new AppException(ErrorCode.TABLE_BOOKING_UNAVAILABLE);
         }
 

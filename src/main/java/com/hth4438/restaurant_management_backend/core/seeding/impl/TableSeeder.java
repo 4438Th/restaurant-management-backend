@@ -89,8 +89,8 @@ public class TableSeeder implements Seeder {
                     .type(type)
                     .area(area)
                     .status(faker.options().option(
-                            TableStatus.AVAILABLE, TableStatus.AVAILABLE,
-                            TableStatus.OCCUPIED, TableStatus.RESERVED,
+                            TableStatus.AVAILABLE, TableStatus.AVAILABLE, TableStatus.AVAILABLE,
+                            TableStatus.OCCUPIED,
                             TableStatus.MAINTENANCE
                     ))
                     .build();

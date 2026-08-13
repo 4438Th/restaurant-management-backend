@@ -23,8 +23,10 @@ jwt:
   refreshable-duration: ${JWT_REFRESHABLE_DURATION}
 
 restaurant:
-  business:
-    meal-duration: ${RESTAURANT_MEAL_DURATION}
+  reservation:
+    meal-duration: ${RESERVATION_MEAL_DURATION:2h}
+    pending-timeout: ${RESERVATION_PENDING_TIMEOUT:15m}
+    cleanup-interval: ${RESERVATION_CLEANUP_INTERVAL:1m}
 
 app:
   cors:

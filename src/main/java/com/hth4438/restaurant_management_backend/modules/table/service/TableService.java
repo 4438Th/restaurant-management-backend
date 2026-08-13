@@ -131,7 +131,6 @@ public class TableService {
         Map<TableStatus, Long> statusMap = Map.of(
                 TableStatus.AVAILABLE, projection.getAvailableCount(),
                 TableStatus.OCCUPIED, projection.getOccupiedCount(),
-                TableStatus.RESERVED, projection.getReservedCount(),
                 TableStatus.MAINTENANCE, projection.getMaintenanceCount(),
                 TableStatus.DELETED, projection.getDeletedCount()
         );

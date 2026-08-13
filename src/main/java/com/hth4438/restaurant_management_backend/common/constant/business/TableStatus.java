@@ -11,7 +11,6 @@ import lombok.experimental.FieldDefaults;
 public enum TableStatus {
     AVAILABLE,
     OCCUPIED,
-    RESERVED,
     MAINTENANCE,
     DELETED;
 

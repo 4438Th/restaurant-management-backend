@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Slf4j
@@ -44,24 +45,37 @@ public class TableReservationService {
     TableRepository tableRepository;
     OrderService orderService;
 
-    @Value("${restaurant.business.meal-duration:PT2H}")
+    @Value("${restaurant.reservation.meal-duration:2h}")
     @NonFinal
     Duration mealDuration;
+    @Value("${restaurant.reservation.pending-timeout:15m}")
+    @NonFinal
+    Duration pendingTimeout;
+
+    public void autoCancelExpiredReservations() {
+        Instant threshold = Instant.now().minus(pendingTimeout);
+        String autoCancelReason = "Hệ thống tự động hủy do quá thời hạn xác nhận (" + pendingTimeout.toMinutes() + " phút)";
+
+        int updatedCount = reservationRepository.bulkUpdateExpiredStatus(
+                TableReservationStatus.PENDING,
+                TableReservationStatus.CANCELLED,
+                autoCancelReason,
+                threshold
+        );
+
+        if (updatedCount > 0) {
+            log.info("System Scheduler: Đã tự động hủy {} lịch đặt bàn do quá hạn xác nhận.", updatedCount);
+        }
+    }
 
     public TableReservationResponse create(TableReservationCreateRequest request) {
         Table table = tableRepository.findById(request.getTableId())
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
 
-        if (table.getCapacity() < request.getGuestCount()) {
-            throw new AppException(ErrorCode.RESERVATION_CAPACITY_INSUFFICIENT);
-        }
-        if (isOverlappingReservation(request.getReservationTime(), table.getId(), null)) {
-            throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
-        }
+        validateReservation(table, request.getGuestCount(), request.getReservationTime(), null);
 
         TableReservation reservation = reservationMapper.toTableReservation(request);
         reservation.setTable(table);
-
         reservation.setStatus(TableReservationStatus.PENDING);
 
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
@@ -93,13 +107,9 @@ public class TableReservationService {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CONFIRMATION);
         }
 
-        if (isOverlappingReservation(reservation.getReservationTime(), reservation.getTable().getId(), reservation.getId())) {
-            throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
-        }
-
         reservation.setStatus(TableReservationStatus.CONFIRMED);
 
-        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {
@@ -114,23 +124,18 @@ public class TableReservationService {
         LocalDateTime targetTime = request.getReservationTime() != null ? request.getReservationTime() : reservation.getReservationTime();
         Integer targetGuestCount = request.getGuestCount() != null ? request.getGuestCount() : reservation.getGuestCount();
 
-        Table currentTable = reservation.getTable();
-        if (request.getTableId() != null && !request.getTableId().equals(currentTable.getId())) {
-            currentTable = tableRepository.findById(request.getTableId())
+        Table targetTable = reservation.getTable();
+        if (request.getTableId() != null && !request.getTableId().equals(targetTable.getId())) {
+            targetTable = tableRepository.findById(request.getTableId())
                     .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
         }
 
-        if (currentTable.getCapacity() < targetGuestCount) {
-            throw new AppException(ErrorCode.RESERVATION_CAPACITY_INSUFFICIENT);
-        }
-
-        if (isOverlappingReservation(targetTime, targetTableId, reservation.getId())) {
-            throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
-        }
+        validateReservation(targetTable, targetGuestCount, targetTime, reservation.getId());
 
         reservationMapper.updateTableReservation(request, reservation);
-        reservation.setTable(currentTable);
-        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+        reservation.setTable(targetTable);
+
+        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
     public TableReservationResponse arrive(String id) {
@@ -143,7 +148,8 @@ public class TableReservationService {
         }
 
         reservation.setStatus(TableReservationStatus.ARRIVED);
-        reservationRepository.saveAndFlush(reservation);
+
+        reservation.getTable().setStatus(TableStatus.OCCUPIED);
 
         OrderCreateRequest orderCreateRequest = OrderCreateRequest.builder()
                 .tableId(reservation.getTable().getId())
@@ -154,7 +160,7 @@ public class TableReservationService {
 
         orderService.create(orderCreateRequest);
 
-        return reservationMapper.toTableReservationResponse(reservation);
+        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
     public TableReservationResponse complete(String id) {
@@ -166,7 +172,10 @@ public class TableReservationService {
         }
 
         reservation.setStatus(TableReservationStatus.COMPLETED);
-        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+
+        reservation.getTable().setStatus(TableStatus.AVAILABLE);
+
+        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
     public TableReservationResponse noShow(String id) {
@@ -179,12 +188,9 @@ public class TableReservationService {
         }
 
         reservation.setStatus(TableReservationStatus.NO_SHOW);
+        reservation.getTable().setStatus(TableStatus.AVAILABLE);
 
-        if (reservation.getTable().getStatus() == TableStatus.RESERVED) {
-            reservation.getTable().setStatus(TableStatus.AVAILABLE);
-        }
-
-        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
     public TableReservationResponse cancel(String id, TableReservationCancelRequest request) {
@@ -199,12 +205,19 @@ public class TableReservationService {
 
         reservation.setStatus(TableReservationStatus.CANCELLED);
         reservation.setCancelReason(request.getCancelReason());
+        reservation.getTable().setStatus(TableStatus.AVAILABLE);
 
-        if (reservation.getTable().getStatus() == TableStatus.RESERVED) {
-            reservation.getTable().setStatus(TableStatus.AVAILABLE);
+        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
+    }
+
+    private void validateReservation(Table table, int guestCount, LocalDateTime reservationTime, String excludeReservationId) {
+        if (table.getCapacity() < guestCount) {
+            throw new AppException(ErrorCode.RESERVATION_CAPACITY_INSUFFICIENT);
         }
 
-        return reservationMapper.toTableReservationResponse(reservationRepository.saveAndFlush(reservation));
+        if (isOverlappingReservation(reservationTime, table.getId(), excludeReservationId)) {
+            throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
+        }
     }
 
     private boolean isStatusFinalized(TableReservationStatus status) {
