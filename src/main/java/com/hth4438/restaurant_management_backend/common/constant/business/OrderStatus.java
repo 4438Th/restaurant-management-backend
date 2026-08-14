@@ -10,6 +10,7 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 public enum OrderStatus {
     DRAFT,
+    PRE_ORDER,
     PROCESSING,
     SERVED,
     PENDING_PAYMENT,

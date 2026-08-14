@@ -74,17 +74,27 @@ public class TableService {
         return pageResponse;
     }
 
-    public TableResponse update(String id, TableUpdateRequest request) {
-        Table table = tableRepository.findById(id)
+    @Transactional(readOnly = true)
+    public TableResponse getById(String id) {
+        Table table = getEntityById(id);
+        return tableMapper.toTableResponse(table);
+    }
+
+    @Transactional(readOnly = true)
+    public Table getEntityById(String id) {
+        return tableRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
+    }
+
+    public TableResponse update(String id, TableUpdateRequest request) {
+        Table table = getEntityById(id); // Tái sử dụng getEntityById
 
         tableMapper.updateTable(request, table);
         return tableMapper.toTableResponse(tableRepository.saveAndFlush(table));
     }
 
     public void delete(String id) {
-        Table table = tableRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
+        Table table = getEntityById(id); // Tái sử dụng getEntityById
 
         if (!table.getStatus().canDelete()) {
             throw new AppException(ErrorCode.TABLE_STATUS_INVALID_FOR_DELETION);

@@ -1,10 +1,12 @@
 package com.hth4438.restaurant_management_backend.modules.reservation.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -33,4 +35,7 @@ public class TableReservationCreateRequest {
 
     @Size(max = 255, message = "NOTE_SIZE_INVALID")
     String note;
+
+    @Valid
+    List<PreOrderItemRequest> preOrderItems;
 }

@@ -24,10 +24,17 @@ jwt:
 
 restaurant:
   reservation:
+    unconfirmed-sweep-interval: ${RESERVATION_UNCONFIRMED_SWEEP_INTERVAL:1m}
+    no-show-sweep-interval: ${RESERVATION_NO_SHOW_SWEEP_INTERVAL:5m}
+    unconfirmed-timeout: ${RESERVATION_UNCONFIRMED_TIMEOUT:15m}
     meal-duration: ${RESERVATION_MEAL_DURATION:2h}
-    pending-timeout: ${RESERVATION_PENDING_TIMEOUT:15m}
-    cleanup-interval: ${RESERVATION_CLEANUP_INTERVAL:1m}
-
+    min-advance: ${RESERVATION_MIN_ADVANCE:2m}
+    max-advance: ${RESERVATION_MAX_ADVANCE:30d}
+    early-check-in-window: ${RESERVATION_EARLY_CHECK_IN_WINDOW:15m}
+    late-check-in-window: ${RESERVATION_LATE_CHECK_IN_WINDOW:30m}
+    pre-order-cutoff-window: ${RESERVATION_PRE_ORDER_CUTOFF_WINDOW:24h}
+    base-guest-deposit: ${RESERVATION_BASE_GUEST_DEPOSIT:50000}
+    food-deposit-rate: ${RESERVATION_FOOD_DEPOSIT_RATE:0.30}
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}

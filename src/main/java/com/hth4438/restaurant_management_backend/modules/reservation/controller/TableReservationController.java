@@ -2,10 +2,7 @@ package com.hth4438.restaurant_management_backend.modules.reservation.controller
 
 import com.hth4438.restaurant_management_backend.common.dto.response.ApiResponse;
 import com.hth4438.restaurant_management_backend.common.dto.response.CursorPageResponse;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCreateRequest;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationFilterRequest;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.*;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.service.TableReservationService;
 import jakarta.validation.Valid;
@@ -43,6 +40,7 @@ public class TableReservationController {
                 .build();
     }
 
+
     @PostMapping("/{id}/confirm")
     public ApiResponse<TableReservationResponse> confirm(@PathVariable String id) {
         return ApiResponse.<TableReservationResponse>builder()
@@ -50,20 +48,16 @@ public class TableReservationController {
                 .build();
     }
 
-//
-//    @PostMapping("/{id}/delay")
-//    public ApiResponse<TableReservationResponse> delay(@PathVariable String id) {
-//        return ApiResponse.<TableReservationResponse>builder()
-//                .result(tableReservationService.delay(id))
-//                .build();
-//    }
-
-    @PostMapping("/{id}/cancel")
-    public ApiResponse<TableReservationResponse> cancel(@PathVariable String id, @Valid @RequestBody TableReservationCancelRequest request) {
+    @PostMapping("/{id}/confirm-deposit")
+    public ApiResponse<TableReservationResponse> confirmDeposit(
+            @PathVariable String id,
+            @Valid @RequestBody ConfirmDepositRequest request
+    ) {
         return ApiResponse.<TableReservationResponse>builder()
-                .result(tableReservationService.cancel(id, request))
+                .result(tableReservationService.confirmDeposit(id, request))
                 .build();
     }
+
 
     @PostMapping("/{id}/arrive")
     public ApiResponse<TableReservationResponse> arrive(@PathVariable String id) {
@@ -76,6 +70,14 @@ public class TableReservationController {
     public ApiResponse<TableReservationResponse> complete(@PathVariable String id) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.complete(id))
+                .build();
+    }
+
+
+    @PostMapping("/{id}/cancel")
+    public ApiResponse<TableReservationResponse> cancel(@PathVariable String id, @Valid @RequestBody TableReservationCancelRequest request) {
+        return ApiResponse.<TableReservationResponse>builder()
+                .result(tableReservationService.cancel(id, request))
                 .build();
     }
 

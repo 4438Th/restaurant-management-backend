@@ -8,30 +8,30 @@ import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.order.dto.request.OrderCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.order.service.OrderService;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCreateRequest;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationFilterRequest;
-import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.reservation.config.ReservationProperties;
+import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.*;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
+import com.hth4438.restaurant_management_backend.modules.reservation.event.PreOrderItemPayload;
+import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCreatedEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.mapper.TableReservationMapper;
 import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationRepository;
 import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationSpecification;
 import com.hth4438.restaurant_management_backend.modules.table.entity.Table;
-import com.hth4438.restaurant_management_backend.modules.table.repository.TableRepository;
+import com.hth4438.restaurant_management_backend.modules.table.service.TableService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
-import lombok.experimental.NonFinal;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Duration;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Slf4j
 @Service
@@ -42,35 +42,14 @@ public class TableReservationService {
 
     TableReservationRepository reservationRepository;
     TableReservationMapper reservationMapper;
-    TableRepository tableRepository;
+    TableService tableService;
     OrderService orderService;
+    ReservationProperties reservationProperties;
 
-    @Value("${restaurant.reservation.meal-duration:2h}")
-    @NonFinal
-    Duration mealDuration;
-    @Value("${restaurant.reservation.pending-timeout:15m}")
-    @NonFinal
-    Duration pendingTimeout;
-
-    public void autoCancelExpiredReservations() {
-        Instant threshold = Instant.now().minus(pendingTimeout);
-        String autoCancelReason = "Hệ thống tự động hủy do quá thời hạn xác nhận (" + pendingTimeout.toMinutes() + " phút)";
-
-        int updatedCount = reservationRepository.bulkUpdateExpiredStatus(
-                TableReservationStatus.PENDING,
-                TableReservationStatus.CANCELLED,
-                autoCancelReason,
-                threshold
-        );
-
-        if (updatedCount > 0) {
-            log.info("System Scheduler: Đã tự động hủy {} lịch đặt bàn do quá hạn xác nhận.", updatedCount);
-        }
-    }
+    ApplicationEventPublisher eventPublisher;
 
     public TableReservationResponse create(TableReservationCreateRequest request) {
-        Table table = tableRepository.findById(request.getTableId())
-                .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
+        Table table = tableService.getEntityById(request.getTableId());
 
         validateReservation(table, request.getGuestCount(), request.getReservationTime(), null);
 
@@ -78,7 +57,28 @@ public class TableReservationService {
         reservation.setTable(table);
         reservation.setStatus(TableReservationStatus.PENDING);
 
-        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
+        BigDecimal seatDeposit = reservationProperties.getBaseGuestDeposit()
+                .multiply(BigDecimal.valueOf(request.getGuestCount()));
+        reservation.setDepositAmount(seatDeposit);
+
+        TableReservation savedReservation = reservationRepository.save(reservation);
+
+        List<PreOrderItemPayload> preOrderPayloads = (request.getPreOrderItems() == null)
+                ? List.of()
+                : request.getPreOrderItems().stream()
+                .map(item -> new PreOrderItemPayload(
+                        item.getDishId(),
+                        item.getQuantity(),
+                        item.getNote()
+                ))
+                .toList();
+
+        eventPublisher.publishEvent(new ReservationCreatedEvent(savedReservation, preOrderPayloads));
+
+        TableReservation updatedReservation = reservationRepository.findById(savedReservation.getId())
+                .orElse(savedReservation);
+
+        return reservationMapper.toTableReservationResponse(updatedReservation);
     }
 
     @Transactional(readOnly = true)
@@ -112,6 +112,28 @@ public class TableReservationService {
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
+    public TableReservationResponse confirmDeposit(String id, ConfirmDepositRequest request) {
+        TableReservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
+
+        if (reservation.getStatus() != TableReservationStatus.PENDING) {
+            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CONFIRMATION);
+        }
+
+        reservation.setIsDepositPaid(true);
+        reservation.setDepositAmount(request.getDepositAmount());
+        reservation.setDepositMethod(request.getPaymentMethod());
+        reservation.setDepositPaidAt(LocalDateTime.now());
+        reservation.setDepositTransactionRef(request.getTransactionRef());
+        reservation.setStatus(TableReservationStatus.CONFIRMED);
+
+        if (reservation.getPreOrder() != null) {
+            reservation.getPreOrder().setDepositAmount(request.getDepositAmount());
+        }
+
+        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
+    }
+
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
@@ -120,14 +142,15 @@ public class TableReservationService {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_UPDATE);
         }
 
-        String targetTableId = request.getTableId() != null ? request.getTableId() : reservation.getTable().getId();
+        // Kiểm tra thời gian được phép chỉnh sửa
+        validateModificationWindow(reservation.getReservationTime());
+
         LocalDateTime targetTime = request.getReservationTime() != null ? request.getReservationTime() : reservation.getReservationTime();
         Integer targetGuestCount = request.getGuestCount() != null ? request.getGuestCount() : reservation.getGuestCount();
 
         Table targetTable = reservation.getTable();
         if (request.getTableId() != null && !request.getTableId().equals(targetTable.getId())) {
-            targetTable = tableRepository.findById(request.getTableId())
-                    .orElseThrow(() -> new AppException(ErrorCode.TABLE_RECORD_NOT_FOUND));
+            targetTable = tableService.getEntityById(request.getTableId());
         }
 
         validateReservation(targetTable, targetGuestCount, targetTime, reservation.getId());
@@ -142,17 +165,34 @@ public class TableReservationService {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
-        if (reservation.getStatus() != TableReservationStatus.CONFIRMED
-                && reservation.getStatus() != TableReservationStatus.DELAYED) {
+        if (reservation.getStatus() != TableReservationStatus.CONFIRMED) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_ARRIVAL);
         }
 
-        reservation.setStatus(TableReservationStatus.ARRIVED);
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime reservationTime = reservation.getReservationTime();
 
-        reservation.getTable().setStatus(TableStatus.OCCUPIED);
+        LocalDateTime minAllowedCheckIn = reservationTime.minus(reservationProperties.getEarlyCheckInWindow());
+        LocalDateTime maxAllowedCheckIn = reservationTime.plus(reservationProperties.getLateCheckInWindow());
+
+        if (now.isBefore(minAllowedCheckIn)) {
+            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TOO_EARLY);
+        }
+
+        if (now.isAfter(maxAllowedCheckIn)) {
+            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TOO_LATE);
+        }
+
+        Table table = reservation.getTable();
+        if (table.getStatus() != TableStatus.AVAILABLE) {
+            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TABLE_NOT_READY);
+        }
+
+        reservation.setStatus(TableReservationStatus.ARRIVED);
+        table.setStatus(TableStatus.OCCUPIED);
 
         OrderCreateRequest orderCreateRequest = OrderCreateRequest.builder()
-                .tableId(reservation.getTable().getId())
+                .tableId(table.getId())
                 .reservationId(reservation.getId())
                 .customerName(reservation.getCustomerName())
                 .customerPhone(reservation.getCustomerPhone())
@@ -172,7 +212,6 @@ public class TableReservationService {
         }
 
         reservation.setStatus(TableReservationStatus.COMPLETED);
-
         reservation.getTable().setStatus(TableStatus.AVAILABLE);
 
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
@@ -182,8 +221,7 @@ public class TableReservationService {
         TableReservation reservation = reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
 
-        if (reservation.getStatus() != TableReservationStatus.CONFIRMED
-                && reservation.getStatus() != TableReservationStatus.DELAYED) {
+        if (reservation.getStatus() != TableReservationStatus.CONFIRMED) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_NO_SHOW);
         }
 
@@ -203,6 +241,9 @@ public class TableReservationService {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CANCELLATION);
         }
 
+        // Kiểm tra khung giờ cho phép hủy lịch đặt
+        validateModificationWindow(reservation.getReservationTime());
+
         reservation.setStatus(TableReservationStatus.CANCELLED);
         reservation.setCancelReason(request.getCancelReason());
         reservation.getTable().setStatus(TableStatus.AVAILABLE);
@@ -210,13 +251,72 @@ public class TableReservationService {
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
+    public void autoCancelUnconfirmedReservations() {
+        Instant threshold = Instant.now().minus(reservationProperties.getUnconfirmedTimeout());
+        String autoCancelReason = "Hệ thống tự động hủy do quá thời hạn xác nhận";
+
+        int updatedCount = reservationRepository.bulkUpdateExpiredStatus(
+                TableReservationStatus.PENDING,
+                TableReservationStatus.CANCELLED,
+                autoCancelReason,
+                threshold
+        );
+
+        if (updatedCount > 0) {
+            log.info("Reservation Scheduler: Đã tự động hủy {} lịch đặt bàn do quá hạn xác nhận.", updatedCount);
+        }
+    }
+
+    public void autoMarkNoShowReservations() {
+        LocalDateTime threshold = LocalDateTime.now().minus(reservationProperties.getLateCheckInWindow());
+
+        int updatedCount = reservationRepository.bulkUpdateNoShowStatus(
+                TableReservationStatus.CONFIRMED,
+                TableReservationStatus.NO_SHOW,
+                threshold
+        );
+
+        if (updatedCount > 0) {
+            log.info("Reservation Scheduler: Đã tự động chuyển {} lịch đặt bàn quá hạn check-in sang NO_SHOW.", updatedCount);
+        }
+    }
+
     private void validateReservation(Table table, int guestCount, LocalDateTime reservationTime, String excludeReservationId) {
+        if (reservationTime == null) {
+            throw new AppException(ErrorCode.FIELD_REQUIRED);
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (reservationProperties.getMinAdvance() != null) {
+            LocalDateTime minAllowedTime = now.plus(reservationProperties.getMinAdvance());
+            if (reservationTime.isBefore(minAllowedTime)) {
+                throw new AppException(ErrorCode.RESERVATION_TIME_TOO_EARLY);
+            }
+        }
+
+        if (reservationProperties.getMaxAdvance() != null) {
+            LocalDateTime maxAllowedTime = now.plus(reservationProperties.getMaxAdvance());
+            if (reservationTime.isAfter(maxAllowedTime)) {
+                throw new AppException(ErrorCode.RESERVATION_TIME_TOO_LATE);
+            }
+        }
+
         if (table.getCapacity() < guestCount) {
             throw new AppException(ErrorCode.RESERVATION_CAPACITY_INSUFFICIENT);
         }
 
         if (isOverlappingReservation(reservationTime, table.getId(), excludeReservationId)) {
             throw new AppException(ErrorCode.RESERVATION_TIME_DUPLICATED);
+        }
+    }
+
+    private void validateModificationWindow(LocalDateTime reservationTime) {
+        if (reservationProperties.getPreOrderCutoffWindow() != null) {
+            LocalDateTime cutoffTime = reservationTime.minus(reservationProperties.getPreOrderCutoffWindow());
+            if (LocalDateTime.now().isAfter(cutoffTime)) {
+                throw new AppException(ErrorCode.RESERVATION_MODIFICATION_CUTOFF_EXCEEDED);
+            }
         }
     }
 
@@ -227,8 +327,8 @@ public class TableReservationService {
     }
 
     private boolean isOverlappingReservation(LocalDateTime reservationTime, String tableId, String excludeReservationId) {
-        LocalDateTime endTime = reservationTime.plus(mealDuration);
-        LocalDateTime startTimeMinusDuration = reservationTime.minus(mealDuration);
+        LocalDateTime endTime = reservationTime.plus(reservationProperties.getMealDuration());
+        LocalDateTime startTimeMinusDuration = reservationTime.minus(reservationProperties.getMealDuration());
 
         return reservationRepository.existsOverlappingReservation(
                 tableId,

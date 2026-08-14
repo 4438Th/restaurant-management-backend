@@ -22,20 +22,18 @@ import java.util.Optional;
 @NoArgsConstructor
 @SuperBuilder
 @FieldDefaults(level = AccessLevel.PRIVATE)
-@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
 public class Order extends AuditEntity {
 
     @Id
     @Builder.Default
-    @EqualsAndHashCode.Include
     String id = java.util.UUID.randomUUID().toString();
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "table_id", nullable = false)
+    @JoinColumn(name = "table_id")
     Table table;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "reservation_id")
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reservation_id", unique = true)
     TableReservation reservation;
 
     @Enumerated(EnumType.STRING)
@@ -52,6 +50,10 @@ public class Order extends AuditEntity {
     @Builder.Default
     @Column(nullable = false, precision = 12, scale = 2)
     BigDecimal totalAmount = BigDecimal.ZERO;
+
+    @Builder.Default
+    @Column(precision = 12, scale = 2)
+    BigDecimal depositAmount = BigDecimal.ZERO;
 
     @Column
     String cancelReason;
@@ -70,20 +72,24 @@ public class Order extends AuditEntity {
         item.setOrder(null);
     }
 
-    public void updateTotalAmount(BigDecimal price, int oldQty, int newQty) {
-        BigDecimal currentTotal = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
-        BigDecimal diff = price.multiply(BigDecimal.valueOf(newQty - oldQty));
-        this.totalAmount = currentTotal.add(diff);
-    }
-
     public void addTotalAmount(BigDecimal amount) {
-        BigDecimal currentTotal = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
-        this.totalAmount = currentTotal.add(amount);
+        if (amount != null) {
+            this.totalAmount = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO).add(amount);
+        }
     }
 
     public void subtractTotalAmount(BigDecimal amount) {
-        BigDecimal currentTotal = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
-        BigDecimal newTotal = currentTotal.subtract(amount);
-        this.totalAmount = newTotal.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : newTotal;
+        if (amount != null) {
+            BigDecimal current = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
+            BigDecimal result = current.subtract(amount);
+            this.totalAmount = result.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : result;
+        }
+    }
+
+    public BigDecimal getRemainingAmount() {
+        BigDecimal total = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
+        BigDecimal deposit = Optional.ofNullable(this.depositAmount).orElse(BigDecimal.ZERO);
+        BigDecimal remaining = total.subtract(deposit);
+        return remaining.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : remaining;
     }
 }

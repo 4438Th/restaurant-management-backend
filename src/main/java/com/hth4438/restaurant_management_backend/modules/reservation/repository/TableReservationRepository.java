@@ -42,4 +42,15 @@ public interface TableReservationRepository extends JpaRepository<TableReservati
             @Param("cancelReason") String cancelReason,
             @Param("expiredBeforeThreshold") Instant expiredBeforeThreshold
     );
+
+    @Modifying(clearAutomatically = true)
+    @Query("UPDATE TableReservation tr " +
+            "SET tr.status = :targetStatus " +
+            "WHERE tr.status = :sourceStatus " +
+            "AND tr.reservationTime < :expiredThreshold")
+    int bulkUpdateNoShowStatus(
+            @Param("sourceStatus") TableReservationStatus sourceStatus,
+            @Param("targetStatus") TableReservationStatus targetStatus,
+            @Param("expiredThreshold") LocalDateTime expiredThreshold
+    );
 }

@@ -14,13 +14,22 @@ import org.springframework.stereotype.Component;
 @FieldDefaults(level = AccessLevel.PRIVATE,makeFinal = true)
 public class ReservationScheduler {
     TableReservationService reservationService;
-    @Scheduled(fixedDelayString = "${restaurant.reservation.cleanup-interval:1m}")
-    public void autoCancelExpiredReservations() {
+    @Scheduled(fixedDelayString = "${restaurant.reservation.unconfirmed-sweep-interval:1m}")
+    public void sweepUnconfirmedReservations() {
         try {
-            log.trace("Cron Trigger: Quét dọn các lịch đặt bàn quá thời gian xác nhận...");
-            reservationService.autoCancelExpiredReservations();
+            log.trace("Cron Trigger: Dọn dẹp các đơn đặt bàn chưa xác nhận quá hạn...");
+            reservationService.autoCancelUnconfirmedReservations();
         } catch (Exception e) {
-            log.error("Lỗi khi chạy ReservationScheduler autoCancelExpiredReservations: {}", e.getMessage(), e);
+            log.error("Lỗi khi dọn dẹp đơn quá hạn xác nhận: {}", e.getMessage(), e);
+        }
+    }
+    @Scheduled(fixedDelayString = "${restaurant.reservation.no-show-sweep-interval:5m}")
+    public void sweepNoShowReservations() {
+        try {
+            log.trace("Cron Trigger: Dọn dẹp các đơn đặt bàn đã xác nhận nhưng quá giờ check-in...");
+            reservationService.autoMarkNoShowReservations();
+        } catch (Exception e) {
+            log.error("Lỗi khi dọn dẹp đơn quá hạn check-in: {}", e.getMessage(), e);
         }
     }
 }

@@ -17,8 +17,8 @@ public enum ErrorCode {
     SYSTEM_UNCATEGORIZED_ERROR(10001, "An uncategorized system error occurred.", HttpStatus.INTERNAL_SERVER_ERROR),
     SYSTEM_KEY_INVALID(10002, "Invalid error key configuration.", HttpStatus.BAD_REQUEST),
     SYSTEM_PAYLOAD_INVALID(10003, "Invalid request payload format or validation failed.", HttpStatus.BAD_REQUEST),
-    SYSTEM_DATABASE_UNAVAILABLE(10005, "Database service is temporarily unavailable.", HttpStatus.SERVICE_UNAVAILABLE),
-    SYSTEM_METHOD_NOT_ALLOWED(10006, "HTTP request method is not supported for this endpoint.", HttpStatus.METHOD_NOT_ALLOWED),
+    SYSTEM_DATABASE_UNAVAILABLE(10004, "Database service is temporarily unavailable.", HttpStatus.SERVICE_UNAVAILABLE),
+    SYSTEM_METHOD_NOT_ALLOWED(10005, "HTTP request method is not supported for this endpoint.", HttpStatus.METHOD_NOT_ALLOWED),
 
     // =========================================================================
     // 11xxx: COMMON VALIDATION ERRORS
@@ -52,7 +52,7 @@ public enum ErrorCode {
     TOKEN_ACCESS_EXPIRED(20302, "Access token has expired. Please refresh your token.", HttpStatus.UNAUTHORIZED),
     TOKEN_REFRESH_EXPIRED(20303, "Refresh session has expired. Please log in again.", HttpStatus.UNAUTHORIZED),
 
-    // Validation riêng User
+    // Validation User
     USERNAME_SIZE_INVALID(20401, "Username must be between {min} and {max} characters long.", HttpStatus.BAD_REQUEST),
     USERNAME_PATTERN_INVALID(20402, "Username can only contain letters, numbers, and symbols.", HttpStatus.BAD_REQUEST),
     PASSWORD_SIZE_INVALID(20403, "Password must be at least {min} characters long.", HttpStatus.BAD_REQUEST),
@@ -96,9 +96,9 @@ public enum ErrorCode {
     TABLE_CAPACITY_EXCEEDED(31203, "Table capacity cannot exceed {value} people.", HttpStatus.BAD_REQUEST),
 
     // =========================================================================
-    // 32xxx: TABLE RESERVATION
+    // 32xxx: TABLE RESERVATION & DEPOSIT
     // =========================================================================
-    RESERVATION_RECORD_ALREADY_EXISTS(32101, "Table reservation is already registered in the system.", HttpStatus.BAD_REQUEST),
+    RESERVATION_NAME_ALREADY_EXISTS(32101, "Reservation already exists.", HttpStatus.BAD_REQUEST),
     RESERVATION_RECORD_NOT_FOUND(32102, "Table reservation was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
     RESERVATION_TIME_DUPLICATED(32103, "This table has already been reserved for the requested time period.", HttpStatus.BAD_REQUEST),
     RESERVATION_CAPACITY_INSUFFICIENT(32104, "The selected table capacity is insufficient.", HttpStatus.BAD_REQUEST),
@@ -108,11 +108,20 @@ public enum ErrorCode {
     RESERVATION_STATUS_INVALID_FOR_ARRIVAL(32108, "Reservation status is invalid for guest arrival.", HttpStatus.BAD_REQUEST),
     RESERVATION_STATUS_INVALID_FOR_COMPLETION(32109, "Reservation status is invalid for completion.", HttpStatus.BAD_REQUEST),
     RESERVATION_STATUS_INVALID_FOR_NO_SHOW(32110, "Reservation status is invalid for marking as no-show.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_DELAY(32111, "Reservation status is invalid for delay updates.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_CONFIRMATION(32112, "Reservation status is invalid for confirmation.", HttpStatus.BAD_REQUEST),
-    // Validation Reservation
-    RESERVATION_TIME_INVALID(32201, "Reservation time is invalid.", HttpStatus.BAD_REQUEST),
-    RESERVATION_GUEST_COUNT_TOO_LOW(32202, "Reservations must be for at least {min} guests.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_CONFIRMATION(32111, "Reservation status is invalid for confirmation.", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_TOO_EARLY(32112, "Reservation time must be at least in advance of the required lead time.", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_TOO_LATE(32113, "Reservation time exceeds the maximum allowed advance booking window.", HttpStatus.BAD_REQUEST),
+    RESERVATION_CHECK_IN_TOO_EARLY(32114, "Check-in is too early. Please wait closer to your reservation time.", HttpStatus.BAD_REQUEST),
+    RESERVATION_CHECK_IN_TOO_LATE(32115, "Reservation time has expired for check-in.", HttpStatus.BAD_REQUEST),
+    RESERVATION_CHECK_IN_TABLE_NOT_READY(32116, "The reserved table is currently not ready for check-in.", HttpStatus.BAD_REQUEST),
+    RESERVATION_MODIFICATION_CUTOFF_EXCEEDED(32117, "Modification or cancellation time limit for this reservation has been exceeded.", HttpStatus.BAD_REQUEST),
+
+    // Validation Reservation & Deposit
+    RESERVATION_GUEST_COUNT_TOO_LOW(32201, "Reservations must be for at least {min} guests.", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_INVALID(32202, "Reservation time must be a date and time in the future.", HttpStatus.BAD_REQUEST),
+    DEPOSIT_AMOUNT_INVALID(32203, "Deposit amount must be greater than or equal to {value}.", HttpStatus.BAD_REQUEST),
+    PAYMENT_METHOD_INVALID(32204, "Payment method is invalid or exceeds allowed character limit.", HttpStatus.BAD_REQUEST),
+    TRANSACTION_REF_TOO_LONG(32205, "Transaction reference code cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
 
     // =========================================================================
     // 40xxx: ORDER & ORDER ITEM
@@ -122,11 +131,12 @@ public enum ErrorCode {
     ORDER_STATUS_INVALID_FOR_CHECKOUT(40103, "Order status is invalid for checkout.", HttpStatus.BAD_REQUEST),
     ORDER_STATUS_INVALID_FOR_CANCELLATION(40104, "Order status is invalid for cancellation.", HttpStatus.BAD_REQUEST),
     ORDER_ACTIVE_EXISTS_FOR_TABLE(40105, "An active order already exists for this table.", HttpStatus.BAD_REQUEST),
-    ORDER_CHECKOUT_HAS_UNSERVED_ITEMS(40106, "Cannot checkout order because some items are not served yet", HttpStatus.BAD_REQUEST),
+    ORDER_CHECKOUT_HAS_UNSERVED_ITEMS(40106, "Cannot checkout order because some items are not served yet.", HttpStatus.BAD_REQUEST),
 
     ORDER_ITEM_RECORD_NOT_FOUND(40201, "Order item was not found or has been removed.", HttpStatus.NOT_FOUND),
     ORDER_ITEM_CANNOT_BE_DELETED(40202, "Cannot delete an order item that is already being prepared or served.", HttpStatus.BAD_REQUEST),
     ORDER_ITEM_STATUS_INVALID_FOR_UPDATE(40203, "Order item status is invalid for this update action.", HttpStatus.BAD_REQUEST),
+
     // Validation Order
     ORDER_ITEM_QUANTITY_TOO_LOW(40301, "Order item quantity must be at least {value}.", HttpStatus.BAD_REQUEST);
 

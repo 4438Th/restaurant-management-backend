@@ -109,7 +109,7 @@ public class OrderService {
 
         return PageUtils.toOffsetPage(orderRepository, spec, pageable, orderMapper::toOrderResponse);
     }
-    
+
     @Transactional(readOnly = true)
     public OrderResponse getById(String id) {
         Order order = orderRepository.findById(id)

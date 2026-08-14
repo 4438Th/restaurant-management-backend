@@ -88,13 +88,28 @@ public class OrderItemService {
                 ? OrderItemSpecification.hasStatus(request.getStatus())
                 : OrderItemSpecification.hasStatusIn(List.of(OrderItemStatus.PENDING, OrderItemStatus.PREPARING));
 
+        // Bếp chỉ nhìn thấy món của các Order ĐANG PHỤC VỤ (Không lấy OrderStatus.PRE_ORDER)
+        Specification<OrderItem> orderStatusSpec = (root, query, cb) ->
+                cb.notEqual(root.get("order").get("status"), OrderStatus.PRE_ORDER);
+
         Specification<OrderItem> spec = Specification.where(statusSpec)
+                .and(orderStatusSpec)
                 .and(OrderItemSpecification.hasTableId(request.getTableId()))
                 .and(OrderItemSpecification.hasOrderId(request.getOrderId()))
                 .and(OrderItemSpecification.hasSearchText(request.getSearch()))
                 .and(OrderItemSpecification.createdBetween(request.getFromDate(), request.getToDate()));
 
         return PageUtils.toOffsetPage(orderItemRepository, spec, pageable, orderItemMapper::toOrderItemResponse);
+    }
+
+    public OrderItemResponse updateStatus(String itemId, OrderItemStatus newStatus) {
+        OrderItem item = getOrderItemById(itemId);
+        Order order = item.getOrder();
+
+        validateOrderModifiable(order);
+
+        item.setStatus(newStatus);
+        return orderItemMapper.toOrderItemResponse(orderItemRepository.save(item));
     }
 
     public OrderItemResponse updateItem(String itemId, OrderItemUpdateRequest request) {
@@ -108,33 +123,19 @@ public class OrderItemService {
         }
 
         int oldQuantity = item.getQuantity();
-        item.setQuantity(request.getQuantity());
-        if (request.getNote() != null) {
-            item.setNote(request.getNote());
+        int newQuantity = request.getQuantity();
+
+        if (oldQuantity != newQuantity) {
+            BigDecimal price = item.getPrice();
+            BigDecimal diffAmount = price.multiply(BigDecimal.valueOf(newQuantity - oldQuantity));
+
+            item.setQuantity(newQuantity);
+            order.addTotalAmount(diffAmount);
+
+            orderRepository.save(order);
         }
 
-        order.updateTotalAmount(item.getPrice(), oldQuantity, request.getQuantity());
-
-        return orderItemMapper.toOrderItemResponse(item);
-    }
-
-    public OrderItemResponse updateStatus(String itemId, OrderItemStatus newStatus) {
-        OrderItem item = getOrderItemById(itemId);
-        OrderItemStatus oldStatus = item.getStatus();
-
-        if (oldStatus != newStatus) {
-            Order order = item.getOrder();
-            BigDecimal itemTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-
-            if (newStatus == OrderItemStatus.CANCELLED) {
-                order.subtractTotalAmount(itemTotal);
-            } else if (oldStatus == OrderItemStatus.CANCELLED) {
-                order.addTotalAmount(itemTotal);
-            }
-        }
-
-        item.setStatus(newStatus);
-        return orderItemMapper.toOrderItemResponse(item);
+        return orderItemMapper.toOrderItemResponse(orderItemRepository.save(item));
     }
 
     public void removeItem(String itemId) {
@@ -147,21 +148,21 @@ public class OrderItemService {
             throw new AppException(ErrorCode.ORDER_ITEM_CANNOT_BE_DELETED);
         }
 
-        BigDecimal itemTotal = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
-        order.subtractTotalAmount(itemTotal);
-
+        BigDecimal reduceAmount = item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
         order.removeItem(item);
-        orderItemRepository.delete(item);
-    }
+        order.subtractTotalAmount(reduceAmount);
 
-    private OrderItem getOrderItemById(String itemId) {
-        return orderItemRepository.findById(itemId)
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_ITEM_RECORD_NOT_FOUND));
+        orderRepository.save(order);
     }
 
     private void validateOrderModifiable(Order order) {
         if (order.getStatus() == OrderStatus.COMPLETED || order.getStatus() == OrderStatus.CANCELLED) {
             throw new AppException(ErrorCode.ORDER_CANNOT_BE_UPDATED);
         }
+    }
+
+    private OrderItem getOrderItemById(String itemId) {
+        return orderItemRepository.findById(itemId)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_ITEM_RECORD_NOT_FOUND));
     }
 }

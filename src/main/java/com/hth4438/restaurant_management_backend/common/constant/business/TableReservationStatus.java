@@ -14,6 +14,5 @@ public enum TableReservationStatus {
     ARRIVED,
     COMPLETED,
     CANCELLED,
-    DELAYED,
     NO_SHOW;
 }
