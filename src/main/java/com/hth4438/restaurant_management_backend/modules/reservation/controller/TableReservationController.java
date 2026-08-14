@@ -41,13 +41,6 @@ public class TableReservationController {
     }
 
 
-    @PostMapping("/{id}/confirm")
-    public ApiResponse<TableReservationResponse> confirm(@PathVariable String id) {
-        return ApiResponse.<TableReservationResponse>builder()
-                .result(tableReservationService.confirm(id))
-                .build();
-    }
-
     @PostMapping("/{id}/confirm-deposit")
     public ApiResponse<TableReservationResponse> confirmDeposit(
             @PathVariable String id,

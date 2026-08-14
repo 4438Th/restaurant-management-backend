@@ -99,26 +99,27 @@ public class TableReservationService {
         );
     }
 
-    public TableReservationResponse confirm(String id) {
-        TableReservation reservation = reservationRepository.findById(id)
+    @Transactional(readOnly = true)
+    public TableReservation getEntityById(String id) {
+        return reservationRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
-
-        if (reservation.getStatus() != TableReservationStatus.PENDING) {
-            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CONFIRMATION);
-        }
-
-        reservation.setStatus(TableReservationStatus.CONFIRMED);
-
-        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
+    @Transactional(readOnly = true)
+    public TableReservationResponse getById(String id) {
+        TableReservation reservation = getEntityById(id);
+        return reservationMapper.toTableReservationResponse(reservation);
+    }
+
+
     public TableReservationResponse confirmDeposit(String id, ConfirmDepositRequest request) {
-        TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
+        TableReservation reservation = getEntityById(id);
 
         if (reservation.getStatus() != TableReservationStatus.PENDING) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CONFIRMATION);
         }
+
+        validateDepositAmount(request.getDepositAmount(), reservation);
 
         reservation.setIsDepositPaid(true);
         reservation.setDepositAmount(request.getDepositAmount());
@@ -131,7 +132,9 @@ public class TableReservationService {
             reservation.getPreOrder().setDepositAmount(request.getDepositAmount());
         }
 
-        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
+        TableReservation savedReservation = reservationRepository.saveAndFlush(reservation);
+
+        return reservationMapper.toTableReservationResponse(savedReservation);
     }
 
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {
@@ -142,7 +145,6 @@ public class TableReservationService {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_UPDATE);
         }
 
-        // Kiểm tra thời gian được phép chỉnh sửa
         validateModificationWindow(reservation.getReservationTime());
 
         LocalDateTime targetTime = request.getReservationTime() != null ? request.getReservationTime() : reservation.getReservationTime();
@@ -241,7 +243,6 @@ public class TableReservationService {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_CANCELLATION);
         }
 
-        // Kiểm tra khung giờ cho phép hủy lịch đặt
         validateModificationWindow(reservation.getReservationTime());
 
         reservation.setStatus(TableReservationStatus.CANCELLED);
@@ -317,6 +318,23 @@ public class TableReservationService {
             if (LocalDateTime.now().isAfter(cutoffTime)) {
                 throw new AppException(ErrorCode.RESERVATION_MODIFICATION_CUTOFF_EXCEEDED);
             }
+        }
+    }
+
+    private void validateDepositAmount(BigDecimal depositInput, TableReservation reservation) {
+        BigDecimal minRequiredDeposit = reservation.getDepositAmount();
+
+        if (depositInput.compareTo(minRequiredDeposit) < 0) {
+            throw new AppException(ErrorCode.DEPOSIT_AMOUNT_INSUFFICIENT);
+        }
+
+        BigDecimal maxAllowedDeposit = minRequiredDeposit;
+        if (reservation.getPreOrder() != null && reservation.getPreOrder().getTotalAmount() != null) {
+            maxAllowedDeposit = maxAllowedDeposit.add(reservation.getPreOrder().getTotalAmount());
+        }
+
+        if (depositInput.compareTo(maxAllowedDeposit) > 0) {
+            throw new AppException(ErrorCode.DEPOSIT_AMOUNT_EXCEEDED);
         }
     }
 

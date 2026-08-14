@@ -27,6 +27,7 @@ public enum ErrorCode {
     DESCRIPTION_SIZE_INVALID(11002, "Description cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
     NOTE_SIZE_INVALID(11003, "Note cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
     CANCEL_REASON_SIZE_INVALID(11004, "Cancellation reason cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
+    QUANTITY_INVALID(11005, "Quantity must be at least {min}.", HttpStatus.BAD_REQUEST),
 
     // =========================================================================
     // 20xxx: USER, AUTH & PERMISSION
@@ -71,8 +72,8 @@ public enum ErrorCode {
 
     MENU_CATEGORY_NAME_ALREADY_EXISTS(30201, "Menu category is already registered in the system.", HttpStatus.BAD_REQUEST),
     MENU_CATEGORY_RECORD_NOT_FOUND(30202, "Menu category was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
-    MENU_CATEGORY_STATUS_INVALID_FOR_DELETION(30203, "The dish status is invalid for deletion.", HttpStatus.BAD_REQUEST),
-    MENU_CATEGORY_STATUS_INVALID_FOR_RESTORATION(30204, "The dish status is invalid for restoration.", HttpStatus.BAD_REQUEST),
+    MENU_CATEGORY_STATUS_INVALID_FOR_DELETION(30203, "The category status is invalid for deletion.", HttpStatus.BAD_REQUEST),
+    MENU_CATEGORY_STATUS_INVALID_FOR_RESTORATION(30204, "The category status is invalid for restoration.", HttpStatus.BAD_REQUEST),
     MENU_CATEGORY_DELETE_HAS_DISHES(30205, "Cannot delete menu category because it contains associated dishes.", HttpStatus.BAD_REQUEST),
 
     // Validation Menu
@@ -98,29 +99,29 @@ public enum ErrorCode {
     // =========================================================================
     // 32xxx: TABLE RESERVATION & DEPOSIT
     // =========================================================================
-    RESERVATION_NAME_ALREADY_EXISTS(32101, "Reservation already exists.", HttpStatus.BAD_REQUEST),
-    RESERVATION_RECORD_NOT_FOUND(32102, "Table reservation was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
-    RESERVATION_TIME_DUPLICATED(32103, "This table has already been reserved for the requested time period.", HttpStatus.BAD_REQUEST),
-    RESERVATION_CAPACITY_INSUFFICIENT(32104, "The selected table capacity is insufficient.", HttpStatus.BAD_REQUEST),
-    TABLE_BOOKING_UNAVAILABLE(32105, "This table is currently unavailable for booking.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_CANCELLATION(32106, "Reservation status is invalid for cancellation.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_UPDATE(32107, "Unable to update completed or finalized table reservations.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_ARRIVAL(32108, "Reservation status is invalid for guest arrival.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_COMPLETION(32109, "Reservation status is invalid for completion.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_NO_SHOW(32110, "Reservation status is invalid for marking as no-show.", HttpStatus.BAD_REQUEST),
-    RESERVATION_STATUS_INVALID_FOR_CONFIRMATION(32111, "Reservation status is invalid for confirmation.", HttpStatus.BAD_REQUEST),
-    RESERVATION_TIME_TOO_EARLY(32112, "Reservation time must be at least in advance of the required lead time.", HttpStatus.BAD_REQUEST),
-    RESERVATION_TIME_TOO_LATE(32113, "Reservation time exceeds the maximum allowed advance booking window.", HttpStatus.BAD_REQUEST),
-    RESERVATION_CHECK_IN_TOO_EARLY(32114, "Check-in is too early. Please wait closer to your reservation time.", HttpStatus.BAD_REQUEST),
-    RESERVATION_CHECK_IN_TOO_LATE(32115, "Reservation time has expired for check-in.", HttpStatus.BAD_REQUEST),
-    RESERVATION_CHECK_IN_TABLE_NOT_READY(32116, "The reserved table is currently not ready for check-in.", HttpStatus.BAD_REQUEST),
-    RESERVATION_MODIFICATION_CUTOFF_EXCEEDED(32117, "Modification or cancellation time limit for this reservation has been exceeded.", HttpStatus.BAD_REQUEST),
+    RESERVATION_RECORD_NOT_FOUND(32101, "Table reservation was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
+    RESERVATION_TIME_DUPLICATED(32102, "This table has already been reserved for the requested time period.", HttpStatus.BAD_REQUEST),
+    RESERVATION_CAPACITY_INSUFFICIENT(32103, "The selected table capacity is insufficient.", HttpStatus.BAD_REQUEST),
+    TABLE_BOOKING_UNAVAILABLE(32104, "This table is currently unavailable for booking.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_CANCELLATION(32105, "Reservation status is invalid for cancellation.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_UPDATE(32106, "Unable to update completed or finalized table reservations.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_ARRIVAL(32107, "Reservation status is invalid for guest arrival.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_COMPLETION(32108, "Reservation status is invalid for completion.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_NO_SHOW(32109, "Reservation status is invalid for marking as no-show.", HttpStatus.BAD_REQUEST),
+    RESERVATION_STATUS_INVALID_FOR_CONFIRMATION(32110, "Reservation status is invalid for confirmation.", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_TOO_EARLY(32111, "Reservation time must be at least in advance of the required lead time.", HttpStatus.BAD_REQUEST),
+    RESERVATION_TIME_TOO_LATE(32112, "Reservation time exceeds the maximum allowed advance booking window.", HttpStatus.BAD_REQUEST),
+    RESERVATION_CHECK_IN_TOO_EARLY(32113, "Check-in is too early. Please wait closer to your reservation time.", HttpStatus.BAD_REQUEST),
+    RESERVATION_CHECK_IN_TOO_LATE(32114, "Reservation time has expired for check-in.", HttpStatus.BAD_REQUEST),
+    RESERVATION_CHECK_IN_TABLE_NOT_READY(32115, "The reserved table is currently not ready for check-in.", HttpStatus.BAD_REQUEST),
+    RESERVATION_MODIFICATION_CUTOFF_EXCEEDED(32116, "Modification or cancellation time limit for this reservation has been exceeded.", HttpStatus.BAD_REQUEST),
 
     // Validation Reservation & Deposit
     RESERVATION_GUEST_COUNT_TOO_LOW(32201, "Reservations must be for at least {min} guests.", HttpStatus.BAD_REQUEST),
     RESERVATION_TIME_INVALID(32202, "Reservation time must be a date and time in the future.", HttpStatus.BAD_REQUEST),
     DEPOSIT_AMOUNT_INVALID(32203, "Deposit amount must be greater than or equal to {value}.", HttpStatus.BAD_REQUEST),
-    PAYMENT_METHOD_INVALID(32204, "Payment method is invalid or exceeds allowed character limit.", HttpStatus.BAD_REQUEST),
+    DEPOSIT_AMOUNT_INSUFFICIENT(32204, "Paid deposit amount is lower than the required minimum deposit.", HttpStatus.BAD_REQUEST),
+    DEPOSIT_AMOUNT_EXCEEDED(32205, "Paid deposit amount exceeds the maximum allowed limit.", HttpStatus.BAD_REQUEST),
     TRANSACTION_REF_TOO_LONG(32205, "Transaction reference code cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
 
     // =========================================================================

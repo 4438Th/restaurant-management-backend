@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
-import java.math.BigDecimal;
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -19,7 +17,7 @@ public class OrderItemCreateRequest {
     String dishId;
 
     @NotNull(message = "FIELD_REQUIRED")
-    @Min(value = 1, message = "DISH_PRICE_NEGATIVE")
+    @Min(value = 1, message = "QUANTITY_INVALID")
     Integer quantity;
 
     String note;

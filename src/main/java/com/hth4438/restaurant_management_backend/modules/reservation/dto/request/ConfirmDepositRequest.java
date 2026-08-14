@@ -20,8 +20,7 @@ public class ConfirmDepositRequest {
     @DecimalMin(value = "1000", message = "DEPOSIT_AMOUNT_INVALID")
     BigDecimal depositAmount;
 
-    @NotBlank(message = "FIELD_REQUIRED")
-    @Size(max = 50, message = "PAYMENT_METHOD_INVALID")
+    @NotNull(message = "FIELD_REQUIRED")
     PaymentMethod paymentMethod;
 
     @Size(max = 100, message = "TRANSACTION_REF_TOO_LONG")
