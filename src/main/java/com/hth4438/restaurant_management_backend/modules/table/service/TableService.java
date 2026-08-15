@@ -10,6 +10,7 @@ import com.hth4438.restaurant_management_backend.exception.ErrorCode;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableCreateRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableFilterRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateRequest;
+import com.hth4438.restaurant_management_backend.modules.table.dto.request.TableUpdateStatusRequest;
 import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableAnalyticsResponse;
 import com.hth4438.restaurant_management_backend.modules.table.dto.response.TableResponse;
 import com.hth4438.restaurant_management_backend.modules.table.entity.Table;
@@ -87,10 +88,32 @@ public class TableService {
     }
 
     public TableResponse update(String id, TableUpdateRequest request) {
-        Table table = getEntityById(id); // Tái sử dụng getEntityById
+        Table table = getEntityById(id);
 
         tableMapper.updateTable(request, table);
         return tableMapper.toTableResponse(tableRepository.saveAndFlush(table));
+    }
+
+    public void updateStatus(String id, TableStatus status) {
+        Table table = getEntityById(id);
+
+        if (table.getStatus() == status) {
+            return;
+        }
+
+        table.setStatus(status);
+        tableRepository.save(table);
+    }
+
+    public TableResponse updateStatus(String id, TableUpdateStatusRequest request) {
+        Table table = getEntityById(id);
+
+        if (table.getStatus() != request.getStatus()) {
+            table.setStatus(request.getStatus());
+            tableRepository.save(table);
+        }
+
+        return tableMapper.toTableResponse(table);
     }
 
     public void delete(String id) {

@@ -12,9 +12,8 @@ public enum OrderStatus {
     DRAFT,
     PRE_ORDER,
     PROCESSING,
-    SERVED,
-    PENDING_PAYMENT,
     COMPLETED,
+    PENDING_PAYMENT,
     REFUNDED,
     CANCELLED;
 }

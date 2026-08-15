@@ -70,6 +70,17 @@ public class DishService {
         return PageUtils.toOffsetPage(dishRepository, spec, pageable, dishMapper::toDishResponse);
     }
 
+    @Transactional(readOnly = true)
+    public Dish getEntityById(String id) {
+        return dishRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.DISH_RECORD_NOT_FOUND));
+    }
+
+    @Transactional(readOnly = true)
+    public DishResponse getById(String id) {
+        Dish dish = getEntityById(id);
+        return dishMapper.toDishResponse(dish);
+    }
 
     public DishResponse update(String id, DishUpdateRequest request) {
         Dish dish = dishRepository.findById(id)

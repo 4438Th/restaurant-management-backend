@@ -50,4 +50,11 @@ public class OrderItem extends AuditEntity {
     @Builder.Default
     @Column(nullable = false, length = 20)
     OrderItemStatus status = OrderItemStatus.PENDING;
+
+    public BigDecimal getSubTotal() {
+        if (price == null || quantity == null) {
+            return BigDecimal.ZERO;
+        }
+        return price.multiply(BigDecimal.valueOf(quantity));
+    }
 }

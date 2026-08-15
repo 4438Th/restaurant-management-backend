@@ -6,13 +6,12 @@ import com.hth4438.restaurant_management_backend.common.dto.response.CursorPageR
 import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
-import com.hth4438.restaurant_management_backend.modules.order.dto.request.OrderCreateRequest;
-import com.hth4438.restaurant_management_backend.modules.order.service.OrderService;
 import com.hth4438.restaurant_management_backend.modules.reservation.config.ReservationProperties;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.*;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.PreOrderItemPayload;
+import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCheckInEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCreatedEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.mapper.TableReservationMapper;
 import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationRepository;
@@ -43,9 +42,7 @@ public class TableReservationService {
     TableReservationRepository reservationRepository;
     TableReservationMapper reservationMapper;
     TableService tableService;
-    OrderService orderService;
     ReservationProperties reservationProperties;
-
     ApplicationEventPublisher eventPublisher;
 
     public TableReservationResponse create(TableReservationCreateRequest request) {
@@ -111,7 +108,6 @@ public class TableReservationService {
         return reservationMapper.toTableReservationResponse(reservation);
     }
 
-
     public TableReservationResponse confirmDeposit(String id, ConfirmDepositRequest request) {
         TableReservation reservation = getEntityById(id);
 
@@ -138,8 +134,7 @@ public class TableReservationService {
     }
 
     public TableReservationResponse update(String id, TableReservationUpdateRequest request) {
-        TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
+        TableReservation reservation = getEntityById(id);
 
         if (isStatusFinalized(reservation.getStatus())) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_UPDATE);
@@ -163,79 +158,45 @@ public class TableReservationService {
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
-    public TableReservationResponse arrive(String id) {
-        TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
+    public TableReservationResponse checkIn(String id) {
+        TableReservation reservation = getEntityById(id);
 
-        if (reservation.getStatus() != TableReservationStatus.CONFIRMED) {
-            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_ARRIVAL);
-        }
-
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime reservationTime = reservation.getReservationTime();
-
-        LocalDateTime minAllowedCheckIn = reservationTime.minus(reservationProperties.getEarlyCheckInWindow());
-        LocalDateTime maxAllowedCheckIn = reservationTime.plus(reservationProperties.getLateCheckInWindow());
-
-        if (now.isBefore(minAllowedCheckIn)) {
-            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TOO_EARLY);
-        }
-
-        if (now.isAfter(maxAllowedCheckIn)) {
-            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TOO_LATE);
-        }
-
-        Table table = reservation.getTable();
-        if (table.getStatus() != TableStatus.AVAILABLE) {
-            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TABLE_NOT_READY);
-        }
+        validateCheckInConditions(reservation);
 
         reservation.setStatus(TableReservationStatus.ARRIVED);
-        table.setStatus(TableStatus.OCCUPIED);
+        TableReservation savedReservation = reservationRepository.save(reservation);
 
-        OrderCreateRequest orderCreateRequest = OrderCreateRequest.builder()
-                .tableId(table.getId())
-                .reservationId(reservation.getId())
-                .customerName(reservation.getCustomerName())
-                .customerPhone(reservation.getCustomerPhone())
-                .build();
+        eventPublisher.publishEvent(new ReservationCheckInEvent(savedReservation));
 
-        orderService.create(orderCreateRequest);
-
-        return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
+        return reservationMapper.toTableReservationResponse(savedReservation);
     }
 
     public TableReservationResponse complete(String id) {
-        TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
-
+        TableReservation reservation = getEntityById(id);
         if (reservation.getStatus() != TableReservationStatus.ARRIVED) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_COMPLETION);
         }
-
         reservation.setStatus(TableReservationStatus.COMPLETED);
-        reservation.getTable().setStatus(TableStatus.AVAILABLE);
-
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
     public TableReservationResponse noShow(String id) {
-        TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
+        TableReservation reservation = getEntityById(id);
 
         if (reservation.getStatus() != TableReservationStatus.CONFIRMED) {
             throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_NO_SHOW);
         }
 
         reservation.setStatus(TableReservationStatus.NO_SHOW);
-        reservation.getTable().setStatus(TableStatus.AVAILABLE);
+        if (reservation.getTable() != null) {
+            tableService.updateStatus(reservation.getTable().getId(), TableStatus.AVAILABLE);
+        }
 
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
 
     public TableReservationResponse cancel(String id, TableReservationCancelRequest request) {
-        TableReservation reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new AppException(ErrorCode.RESERVATION_RECORD_NOT_FOUND));
+        TableReservation reservation = getEntityById(id);
 
         if (reservation.getStatus() != TableReservationStatus.PENDING
                 && reservation.getStatus() != TableReservationStatus.NO_SHOW
@@ -247,7 +208,9 @@ public class TableReservationService {
 
         reservation.setStatus(TableReservationStatus.CANCELLED);
         reservation.setCancelReason(request.getCancelReason());
-        reservation.getTable().setStatus(TableStatus.AVAILABLE);
+        if (reservation.getTable() != null) {
+            tableService.updateStatus(reservation.getTable().getId(), TableStatus.AVAILABLE);
+        }
 
         return reservationMapper.toTableReservationResponse(reservationRepository.save(reservation));
     }
@@ -335,6 +298,30 @@ public class TableReservationService {
 
         if (depositInput.compareTo(maxAllowedDeposit) > 0) {
             throw new AppException(ErrorCode.DEPOSIT_AMOUNT_EXCEEDED);
+        }
+    }
+
+    private void validateCheckInConditions(TableReservation reservation) {
+        if (reservation.getStatus() != TableReservationStatus.CONFIRMED) {
+            throw new AppException(ErrorCode.RESERVATION_STATUS_INVALID_FOR_ARRIVAL);
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime reservationTime = reservation.getReservationTime();
+
+        LocalDateTime minAllowedCheckIn = reservationTime.minus(reservationProperties.getEarlyCheckInWindow());
+        LocalDateTime maxAllowedCheckIn = reservationTime.plus(reservationProperties.getLateCheckInWindow());
+
+        if (now.isBefore(minAllowedCheckIn)) {
+            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TOO_EARLY);
+        }
+
+        if (now.isAfter(maxAllowedCheckIn)) {
+            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TOO_LATE);
+        }
+
+        if (reservation.getTable().getStatus() != TableStatus.AVAILABLE) {
+            throw new AppException(ErrorCode.RESERVATION_CHECK_IN_TABLE_NOT_READY);
         }
     }
 

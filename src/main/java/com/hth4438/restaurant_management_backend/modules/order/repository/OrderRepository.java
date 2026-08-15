@@ -23,4 +23,6 @@ public interface OrderRepository extends JpaRepository<Order, String>, JpaSpecif
             @Param("tableId") String tableId,
             @Param("finishedStatuses") Collection<OrderStatus> finishedStatuses
     );
+
+    Optional<Order> findByReservationId(String reservationId);
 }

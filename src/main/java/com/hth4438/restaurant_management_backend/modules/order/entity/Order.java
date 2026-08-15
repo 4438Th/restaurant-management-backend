@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.order.entity;
 
+import com.hth4438.restaurant_management_backend.common.constant.business.OrderItemStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.OrderStatus;
 import com.hth4438.restaurant_management_backend.common.entity.AuditEntity;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
@@ -62,28 +63,34 @@ public class Order extends AuditEntity {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     List<OrderItem> items = new ArrayList<>();
 
+    public boolean isModifiable() {
+        return this.status != OrderStatus.COMPLETED && this.status != OrderStatus.CANCELLED;
+    }
+
+
     public void addItem(OrderItem item) {
         items.add(item);
         item.setOrder(this);
+        recalculateTotalAmount();
     }
+
 
     public void removeItem(OrderItem item) {
         items.remove(item);
         item.setOrder(null);
+        recalculateTotalAmount();
     }
 
-    public void addTotalAmount(BigDecimal amount) {
-        if (amount != null) {
-            this.totalAmount = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO).add(amount);
-        }
+    public void updateItemQuantity(OrderItem item, int newQuantity) {
+        item.setQuantity(newQuantity);
+        recalculateTotalAmount();
     }
 
-    public void subtractTotalAmount(BigDecimal amount) {
-        if (amount != null) {
-            BigDecimal current = Optional.ofNullable(this.totalAmount).orElse(BigDecimal.ZERO);
-            BigDecimal result = current.subtract(amount);
-            this.totalAmount = result.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : result;
-        }
+    public void recalculateTotalAmount() {
+        this.totalAmount = items.stream()
+                .filter(item -> item.getStatus() != OrderItemStatus.CANCELLED)
+                .map(OrderItem::getSubTotal)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public BigDecimal getRemainingAmount() {
@@ -91,5 +98,12 @@ public class Order extends AuditEntity {
         BigDecimal deposit = Optional.ofNullable(this.depositAmount).orElse(BigDecimal.ZERO);
         BigDecimal remaining = total.subtract(deposit);
         return remaining.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : remaining;
+    }
+
+    public boolean isAllItemsServedOrCancelled() {
+        if (items.isEmpty()) return true;
+        return items.stream().allMatch(item ->
+                item.getStatus() == OrderItemStatus.SERVED || item.getStatus() == OrderItemStatus.CANCELLED
+        );
     }
 }

@@ -139,8 +139,9 @@ public enum ErrorCode {
     ORDER_ITEM_STATUS_INVALID_FOR_UPDATE(40203, "Order item status is invalid for this update action.", HttpStatus.BAD_REQUEST),
 
     // Validation Order
-    ORDER_ITEM_QUANTITY_TOO_LOW(40301, "Order item quantity must be at least {value}.", HttpStatus.BAD_REQUEST);
-
+    ORDER_ITEM_QUANTITY_TOO_LOW(40301, "Order item quantity must be at least {value}.", HttpStatus.BAD_REQUEST),
+    ORDER_ITEMS_LIST_EMPTY(40302, "At least one order item must be selected.", HttpStatus.BAD_REQUEST),
+    ORDER_ITEM_ID_REQUIRED(40303, "Order item ID must not be blank.", HttpStatus.BAD_REQUEST);
     int code;
     String message;
     HttpStatus statusCode;
