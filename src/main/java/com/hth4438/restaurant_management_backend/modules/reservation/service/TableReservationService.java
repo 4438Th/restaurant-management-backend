@@ -18,6 +18,7 @@ import com.hth4438.restaurant_management_backend.modules.reservation.repository.
 import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationSpecification;
 import com.hth4438.restaurant_management_backend.modules.table.entity.Table;
 import com.hth4438.restaurant_management_backend.modules.table.service.TableService;
+import jakarta.persistence.EntityManager;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -44,6 +45,7 @@ public class TableReservationService {
     TableService tableService;
     ReservationProperties reservationProperties;
     ApplicationEventPublisher eventPublisher;
+    EntityManager entityManager;
 
     public TableReservationResponse create(TableReservationCreateRequest request) {
         Table table = tableService.getEntityById(request.getTableId());
@@ -71,9 +73,9 @@ public class TableReservationService {
                 .toList();
 
         eventPublisher.publishEvent(new ReservationCreatedEvent(savedReservation, preOrderPayloads));
-
-        TableReservation updatedReservation = reservationRepository.findById(savedReservation.getId())
-                .orElse(savedReservation);
+        entityManager.flush();
+        entityManager.clear();
+        TableReservation updatedReservation = getEntityById(savedReservation.getId());
 
         return reservationMapper.toTableReservationResponse(updatedReservation);
     }

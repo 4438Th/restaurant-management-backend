@@ -24,5 +24,5 @@ public class ReservationProperties {
     Duration lateCheckInWindow;
     Duration preOrderCutoffWindow;
     BigDecimal baseGuestDeposit;
-    BigDecimal foodDepositRate;
+    BigDecimal preOrderDepositRate;
 }

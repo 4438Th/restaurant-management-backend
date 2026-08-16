@@ -34,7 +34,7 @@ restaurant:
     late-check-in-window: ${RESERVATION_LATE_CHECK_IN_WINDOW:30m}
     pre-order-cutoff-window: ${RESERVATION_PRE_ORDER_CUTOFF_WINDOW:24h}
     base-guest-deposit: ${RESERVATION_BASE_GUEST_DEPOSIT:50000}
-    food-deposit-rate: ${RESERVATION_FOOD_DEPOSIT_RATE:0.30}
+    pre-order-deposit-rate: ${RESERVATION_PRE_ORDER_DEPOSIT_RATE:0.30}
 app:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}

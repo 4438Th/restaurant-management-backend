@@ -14,6 +14,7 @@ import com.hth4438.restaurant_management_backend.modules.order.dto.response.Orde
 import com.hth4438.restaurant_management_backend.modules.order.dto.response.OrderResponse;
 import com.hth4438.restaurant_management_backend.modules.order.entity.Order;
 import com.hth4438.restaurant_management_backend.modules.order.entity.OrderItem;
+import com.hth4438.restaurant_management_backend.modules.order.event.PreOrderCalculatedEvent;
 import com.hth4438.restaurant_management_backend.modules.order.mapper.OrderItemMapper;
 import com.hth4438.restaurant_management_backend.modules.order.mapper.OrderMapper;
 import com.hth4438.restaurant_management_backend.modules.order.repository.OrderItemRepository;
@@ -29,6 +30,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -58,6 +60,8 @@ public class OrderService {
     TableService tableService;
     DishService dishService;
     TableReservationService reservationService;
+
+    ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public Order getEntityById(String id) {
@@ -340,13 +344,20 @@ public class OrderService {
 
         List<OrderItemCreateRequest> orderItems = preOrderItems.stream()
                 .map(payload -> OrderItemCreateRequest.builder()
-                        .dishId(payload.menuItemId())
+                        .dishId(payload.dishId())
                         .quantity(payload.quantity())
                         .note(payload.note())
                         .build())
                 .toList();
 
         addItemsToOrder(savedOrder.getId(), orderItems);
+
+        Order updatedOrder = getEntityById(savedOrder.getId());
+
+        eventPublisher.publishEvent(new PreOrderCalculatedEvent(
+                reservation.getId(),
+                updatedOrder.getTotalAmount()
+        ));
     }
 
     public void activateOrderOnCheckIn(TableReservation reservation) {
@@ -356,6 +367,15 @@ public class OrderService {
         if (order.getStatus() == OrderStatus.PRE_ORDER) {
             order.setStatus(OrderStatus.DRAFT);
             order.setDepositAmount(reservation.getDepositAmount());
+        }
+        List<String> pendingItemIds = order.getItems().stream()
+                .filter(item -> item.getStatus() == OrderItemStatus.PENDING)
+                .map(item -> String.valueOf(item.getId()))
+                .toList();
+
+        if (!pendingItemIds.isEmpty()) {
+            sendItemsToPreparation(String.valueOf(order.getId()), pendingItemIds);
+        } else {
             orderRepository.save(order);
         }
     }
