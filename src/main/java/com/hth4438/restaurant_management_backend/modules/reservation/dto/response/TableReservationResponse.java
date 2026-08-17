@@ -29,14 +29,14 @@ public class TableReservationResponse {
     LocalDateTime reservationTime;
     TableReservationStatus status;
 
+    String note;
+    String cancelReason;
+
     BigDecimal depositAmount;
     Boolean isDepositPaid;
     PaymentMethod depositMethod;
     LocalDateTime depositPaidAt;
     String depositTransactionRef;
-
-    String note;
-    String cancelReason;
 
     String preOrderId;
     List<PreOrderItemResponse> preOrderItems;

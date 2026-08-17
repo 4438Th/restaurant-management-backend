@@ -24,6 +24,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -79,6 +80,16 @@ public class OrderItemService {
         Order order = item.getOrder();
 
         validateOrderModifiable(order);
+
+        if (newStatus == OrderItemStatus.CANCELLED && item.getStatus() != OrderItemStatus.CANCELLED) {
+            BigDecimal itemPrice = item.getPrice() != null ? item.getPrice() : BigDecimal.ZERO;
+            BigDecimal currentTotal = order.getTotalAmount() != null ? order.getTotalAmount() : BigDecimal.ZERO;
+
+            BigDecimal newTotal = currentTotal.subtract(itemPrice);
+            order.setTotalAmount(newTotal.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : newTotal);
+
+            item.setPrice(BigDecimal.ZERO);
+        }
 
         item.setStatus(newStatus);
         return orderItemMapper.toOrderItemResponse(orderItemRepository.save(item));

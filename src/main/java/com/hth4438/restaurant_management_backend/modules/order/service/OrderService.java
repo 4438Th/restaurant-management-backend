@@ -252,30 +252,6 @@ public class OrderService {
         return orderMapper.toOrderResponse(savedOrder);
     }
 
-    public OrderResponse changeTable(String orderId, OrderChangeTableRequest request) {
-        Order order = getEntityById(orderId);
-
-        if (order.getStatus() != OrderStatus.DRAFT) {
-            throw new AppException(ErrorCode.ORDER_CANNOT_BE_UPDATED);
-        }
-
-        if (order.getTable().getId().equals(request.getNewTableId())) {
-            return orderMapper.toOrderResponse(order);
-        }
-
-        Table newTable = tableService.getEntityById(request.getNewTableId());
-
-        if (newTable.getStatus() != TableStatus.AVAILABLE) {
-            throw new AppException(ErrorCode.TABLE_BOOKING_UNAVAILABLE);
-        }
-
-        tableService.updateStatus(order.getTable().getId(), TableStatus.AVAILABLE);
-        tableService.updateStatus(newTable.getId(), TableStatus.OCCUPIED);
-        order.setTable(newTable);
-
-        return orderMapper.toOrderResponse(order);
-    }
-
     public OrderResponse checkout(String id) {
         Order order = getEntityById(id);
 

@@ -37,13 +37,6 @@ public class TableReservationController {
                 .build();
     }
 
-    @GetMapping("/{id}")
-    public ApiResponse<TableReservationResponse> getById(@PathVariable String id) {
-        return ApiResponse.<TableReservationResponse>builder()
-                .result(tableReservationService.getById(id))
-                .build();
-    }
-
     @PatchMapping("/{id}")
     public ApiResponse<TableReservationResponse> update(
             @PathVariable String id,
@@ -76,13 +69,6 @@ public class TableReservationController {
             @Valid @RequestBody TableReservationCancelRequest request) {
         return ApiResponse.<TableReservationResponse>builder()
                 .result(tableReservationService.cancel(id, request))
-                .build();
-    }
-
-    @PutMapping("/{id}/no-show")
-    public ApiResponse<TableReservationResponse> noShow(@PathVariable String id) {
-        return ApiResponse.<TableReservationResponse>builder()
-                .result(tableReservationService.noShow(id))
                 .build();
     }
 }

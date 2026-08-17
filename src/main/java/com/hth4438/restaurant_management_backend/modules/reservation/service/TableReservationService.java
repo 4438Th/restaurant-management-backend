@@ -166,6 +166,7 @@ public class TableReservationService {
         validateCheckInConditions(reservation);
 
         reservation.setStatus(TableReservationStatus.ARRIVED);
+        tableService.updateStatus(reservation.getTable().getId(),TableStatus.OCCUPIED);
         TableReservation savedReservation = reservationRepository.save(reservation);
 
         eventPublisher.publishEvent(new ReservationCheckInEvent(savedReservation));

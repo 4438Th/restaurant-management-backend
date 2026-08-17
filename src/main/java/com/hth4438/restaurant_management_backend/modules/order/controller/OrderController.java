@@ -57,15 +57,6 @@ public class OrderController {
     }
 
 
-    @PatchMapping("/{id}/change-table")
-    public ApiResponse<OrderResponse> changeTable(
-            @PathVariable String id,
-            @Valid @RequestBody OrderChangeTableRequest request) {
-        return ApiResponse.<OrderResponse>builder()
-                .result(orderService.changeTable(id, request))
-                .build();
-    }
-
     @PostMapping("/{id}/items/send-to-preparation")
     public ApiResponse<OrderResponse> sendItemsToPreparation(
             @PathVariable String id,
