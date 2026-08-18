@@ -23,7 +23,7 @@ public class InvoiceSpecification {
                     cb.like(cb.lower(root.get("customerName")), likePattern),
                     cb.like(cb.lower(root.get("customerPhone")), likePattern),
                     cb.like(cb.lower(root.get("targetId")), likePattern),
-                    cb.like(cb.lower(root.get("id")), likePattern)
+                    cb.like(cb.lower(root.get("id").as(String.class)), likePattern)
             );
         };
     }
