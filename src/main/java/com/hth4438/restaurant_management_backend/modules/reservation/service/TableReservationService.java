@@ -6,14 +6,14 @@ import com.hth4438.restaurant_management_backend.common.dto.response.CursorPageR
 import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
-import com.hth4438.restaurant_management_backend.modules.payment.event.InvoiceCreateEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.config.ReservationProperties;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.*;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
-import com.hth4438.restaurant_management_backend.modules.reservation.event.PreOrderItemPayload;
+import com.hth4438.restaurant_management_backend.modules.reservation.event.CreateReservationEventCommand;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCheckInEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCreatedEvent;
+import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationDepositCalculatedEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.mapper.ReservationPaymentMapper;
 import com.hth4438.restaurant_management_backend.modules.reservation.mapper.TableReservationMapper;
 import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationRepository;
@@ -51,6 +51,7 @@ public class TableReservationService {
     ApplicationEventPublisher eventPublisher;
     EntityManager entityManager;
 
+    @Transactional
     public TableReservationResponse create(TableReservationCreateRequest request) {
         Table table = tableService.getEntityById(request.getTableId());
 
@@ -66,27 +67,34 @@ public class TableReservationService {
 
         TableReservation savedReservation = reservationRepository.save(reservation);
 
-        List<PreOrderItemPayload> preOrderPayloads = (request.getPreOrderItems() == null)
-                ? List.of()
-                : request.getPreOrderItems().stream()
-                .map(item -> new PreOrderItemPayload(
-                        item.getDishId(),
-                        item.getQuantity(),
-                        item.getNote()
-                ))
-                .toList();
+        boolean hasPreOrders = request.getPreOrderItems() != null && !request.getPreOrderItems().isEmpty();
 
-        eventPublisher.publishEvent(new ReservationCreatedEvent(savedReservation, preOrderPayloads));
-        InvoiceCreateEvent baseEvent = reservationPaymentMapper.toInvoiceCreateEvent(savedReservation);
-        InvoiceCreateEvent invoiceEvent = baseEvent.toBuilder()
-                .note("Thanh toán tiền cọc lịch đặt bàn #" + savedReservation.getId())
-                .build();
-        eventPublisher.publishEvent(invoiceEvent);
-        entityManager.flush();
-        entityManager.clear();
-        TableReservation updatedReservation = getEntityById(savedReservation.getId());
+        if (hasPreOrders) {
+            List<ReservationCreatedEvent.PreOrderItemPayload> preOrderPayloads = request.getPreOrderItems().stream()
+                    .map(item -> ReservationCreatedEvent.PreOrderItemPayload.builder()
+                            .dishId(item.getDishId())
+                            .quantity(item.getQuantity())
+                            .note(item.getNote())
+                            .build())
+                    .toList();
 
-        return reservationMapper.toTableReservationResponse(updatedReservation);
+            CreateReservationEventCommand command = new CreateReservationEventCommand(savedReservation, preOrderPayloads);
+            ReservationCreatedEvent event = reservationPaymentMapper.toReservationCreatedEvent(command);
+
+            eventPublisher.publishEvent(event);
+        } else {
+            ReservationDepositCalculatedEvent depositCalculatedEvent = new ReservationDepositCalculatedEvent(
+                    savedReservation.getId(),
+                    savedReservation.getCustomerName(),
+                    savedReservation.getCustomerPhone(),
+                    seatDeposit
+            );
+
+            eventPublisher.publishEvent(depositCalculatedEvent);
+        }
+
+        TableReservation finalReservation = getEntityById(savedReservation.getId());
+        return reservationMapper.toTableReservationResponse(finalReservation);
     }
 
     @Transactional(readOnly = true)

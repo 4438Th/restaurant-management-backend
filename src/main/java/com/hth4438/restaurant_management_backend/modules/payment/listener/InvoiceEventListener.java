@@ -36,7 +36,6 @@ public class InvoiceEventListener {
                 .taxAmount(event.taxAmount())
                 .note(event.note())
                 .build();
-
         invoiceService.create(request);
     }
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)

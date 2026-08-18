@@ -1,6 +1,5 @@
 package com.hth4438.restaurant_management_backend.modules.order.service;
 
-import com.hth4438.restaurant_management_backend.common.constant.business.InvoiceType;
 import com.hth4438.restaurant_management_backend.common.constant.business.OrderItemStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.OrderStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
@@ -25,10 +24,11 @@ import com.hth4438.restaurant_management_backend.modules.order.repository.OrderS
 import com.hth4438.restaurant_management_backend.modules.payment.event.InvoiceCreateEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
-import com.hth4438.restaurant_management_backend.modules.reservation.event.PreOrderItemPayload;
+import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCreatedEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.service.TableReservationService;
 import com.hth4438.restaurant_management_backend.modules.table.entity.Table;
 import com.hth4438.restaurant_management_backend.modules.table.service.TableService;
+import jakarta.persistence.EntityManager;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -66,6 +66,7 @@ public class OrderService {
     TableReservationService reservationService;
 
     ApplicationEventPublisher eventPublisher;
+    EntityManager entityManager;
 
     @Transactional(readOnly = true)
     public Order getEntityById(String id) {
@@ -315,12 +316,17 @@ public class OrderService {
         }
     }
 
-    public void createPreOrderFromReservation(TableReservation reservation, List<PreOrderItemPayload> preOrderItems) {
+    public void createPreOrderFromReservation(
+            ReservationCreatedEvent.ReservationPayload reservationPayload,
+            List<ReservationCreatedEvent.PreOrderItemPayload> preOrderItems) {
+        Table tableProxy = entityManager.getReference(Table.class, reservationPayload.tableId());
+        TableReservation reservationProxy = entityManager.getReference(TableReservation.class, reservationPayload.id());
+
         Order preOrder = Order.builder()
-                .table(reservation.getTable())
-                .reservation(reservation)
-                .customerName(reservation.getCustomerName())
-                .customerPhone(reservation.getCustomerPhone())
+                .table(tableProxy)
+                .reservation(reservationProxy)
+                .customerName(reservationPayload.customerName())
+                .customerPhone(reservationPayload.customerPhone())
                 .status(OrderStatus.PRE_ORDER)
                 .totalAmount(BigDecimal.ZERO)
                 .depositAmount(BigDecimal.ZERO)
@@ -341,7 +347,7 @@ public class OrderService {
         Order updatedOrder = getEntityById(savedOrder.getId());
 
         eventPublisher.publishEvent(new PreOrderCalculatedEvent(
-                reservation.getId(),
+                reservationPayload.id(),
                 updatedOrder.getTotalAmount()
         ));
     }

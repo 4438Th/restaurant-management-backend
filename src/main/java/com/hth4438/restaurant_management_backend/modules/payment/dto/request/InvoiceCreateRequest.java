@@ -24,8 +24,6 @@ public class InvoiceCreateRequest {
     @NotBlank(message = "FIELD_REQUIRED")
     String targetId;
 
-    String customerId;
-
     @Size(min = 2, max = 50, message = "USERNAME_SIZE_INVALID")
     String customerName;
 

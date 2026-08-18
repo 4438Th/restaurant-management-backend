@@ -6,12 +6,15 @@ import com.hth4438.restaurant_management_backend.modules.payment.event.InvoicePa
 import com.hth4438.restaurant_management_backend.modules.reservation.config.ReservationProperties;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.ConfirmDepositRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
+import com.hth4438.restaurant_management_backend.modules.reservation.event.InvoiceCreatedForReservationEvent;
+import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationDepositCalculatedEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationRepository;
 import com.hth4438.restaurant_management_backend.modules.reservation.service.TableReservationService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -26,6 +29,8 @@ public class ReservationEventListener {
     TableReservationRepository reservationRepository;
     ReservationProperties reservationProperties;
 
+    ApplicationEventPublisher eventPublisher;
+
     @EventListener
     public void handlePreOrderCalculated(PreOrderCalculatedEvent event) {
         TableReservation reservation = reservationService.getEntityById(event.reservationId());
@@ -34,8 +39,22 @@ public class ReservationEventListener {
         BigDecimal preOrderDeposit = event.preOrderTotalAmount().multiply(
                 reservationProperties.getPreOrderDepositRate()
         );
+        BigDecimal totalDeposit = seatDeposit.add(preOrderDeposit);
+        reservation.setDepositAmount(totalDeposit);
 
-        reservation.setDepositAmount(seatDeposit.add(preOrderDeposit));
+        reservationRepository.save(reservation);
+        eventPublisher.publishEvent(new ReservationDepositCalculatedEvent(
+                reservation.getId(),
+                reservation.getCustomerName(),
+                reservation.getCustomerPhone(),
+                totalDeposit
+        ));
+    }
+
+    @EventListener
+    public void handleInvoiceCreated(InvoiceCreatedForReservationEvent event) {
+        TableReservation reservation = reservationService.getEntityById(event.reservationId());
+        reservation.setInvoiceId(event.invoice().getId());
         reservationRepository.save(reservation);
     }
 

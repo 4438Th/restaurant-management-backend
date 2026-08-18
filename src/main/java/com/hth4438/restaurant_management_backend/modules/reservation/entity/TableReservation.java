@@ -74,4 +74,7 @@ public class TableReservation extends AuditEntity {
 
     @OneToOne(mappedBy = "reservation", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     Order preOrder;
+
+    @Column(length = 36)
+    String invoiceId;
 }

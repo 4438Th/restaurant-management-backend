@@ -22,7 +22,6 @@ public class InvoiceResponse {
     InvoiceType targetType;
     String targetId;
 
-    String customerId;
     String customerName;
     String customerPhone;
 

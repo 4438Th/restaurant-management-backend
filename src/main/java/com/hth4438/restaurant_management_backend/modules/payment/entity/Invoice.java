@@ -40,9 +40,6 @@ public class Invoice extends AuditEntity {
     @Column(nullable = false, length = 50)
     String targetId;
 
-    @Column(length = 50)
-    String customerId;
-
     @Column(length = 100)
     String customerName;
 
