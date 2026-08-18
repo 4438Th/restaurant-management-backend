@@ -122,7 +122,7 @@ public enum ErrorCode {
     DEPOSIT_AMOUNT_INVALID(32203, "Deposit amount must be greater than or equal to {value}.", HttpStatus.BAD_REQUEST),
     DEPOSIT_AMOUNT_INSUFFICIENT(32204, "Paid deposit amount is lower than the required minimum deposit.", HttpStatus.BAD_REQUEST),
     DEPOSIT_AMOUNT_EXCEEDED(32205, "Paid deposit amount exceeds the maximum allowed limit.", HttpStatus.BAD_REQUEST),
-    TRANSACTION_REF_TOO_LONG(32205, "Transaction reference code cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
+    TRANSACTION_REF_TOO_LONG(32206, "Transaction reference code cannot exceed {max} characters.", HttpStatus.BAD_REQUEST),
 
     // =========================================================================
     // 40xxx: ORDER & ORDER ITEM
@@ -141,7 +141,22 @@ public enum ErrorCode {
     // Validation Order
     ORDER_ITEM_QUANTITY_TOO_LOW(40301, "Order item quantity must be at least {value}.", HttpStatus.BAD_REQUEST),
     ORDER_ITEMS_LIST_EMPTY(40302, "At least one order item must be selected.", HttpStatus.BAD_REQUEST),
-    ORDER_ITEM_ID_REQUIRED(40303, "Order item ID must not be blank.", HttpStatus.BAD_REQUEST);
+    ORDER_ITEM_ID_REQUIRED(40303, "Order item ID must not be blank.", HttpStatus.BAD_REQUEST),
+
+    // =========================================================================
+    // 50xxx: PAYMENT & INVOICE
+    // =========================================================================
+    INVOICE_NOT_FOUND(50101, "Invoice was not found or has been permanently deleted.", HttpStatus.NOT_FOUND),
+    ACTIVE_INVOICE_ALREADY_EXISTS(50102, "An active invoice already exists for this target.", HttpStatus.BAD_REQUEST),
+    INVOICE_NOT_PAYABLE(50103, "Invoice is already paid or cancelled and cannot accept new payments.", HttpStatus.BAD_REQUEST),
+    PAID_INVOICE_CANNOT_BE_CANCELLED(50104, "Cannot cancel an invoice that has already been fully paid.", HttpStatus.BAD_REQUEST),
+    TRANSACTION_NOT_FOUND(50201, "Payment transaction was not found.", HttpStatus.NOT_FOUND),
+    TRANSACTION_FAILED(50202, "Payment transaction execution failed.", HttpStatus.BAD_REQUEST),
+
+    // Validation Payment & Invoice
+    AMOUNT_INVALID(50301, "Amount must be a non-negative value.", HttpStatus.BAD_REQUEST),
+    NOTE_SIZE_EXCEEDED(50302, "Note content exceeds the maximum allowed length.", HttpStatus.BAD_REQUEST);
+
     int code;
     String message;
     HttpStatus statusCode;
