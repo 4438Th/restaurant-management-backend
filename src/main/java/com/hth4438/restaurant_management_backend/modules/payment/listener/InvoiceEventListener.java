@@ -38,11 +38,9 @@ public class InvoiceEventListener {
                 .build();
         invoiceService.create(request);
     }
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void handleInvoicePaid(InvoicePaidEvent event) {
-        log.info("Nhận sự kiện thanh toán hoàn tất cho Invoice ID: {}", event.invoiceId());
 
-        invoiceService.markAsPaid(event.invoiceId(), event.amountPaid(),event.paymentMethod(), event.transactionRef());
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void handleInvoicePaid(InvoicePaidEvent event) {
+        invoiceService.markAsPaid(event.invoiceId(), event.amountPaid(), event.paymentMethod(), event.transactionRef());
     }
 }

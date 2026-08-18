@@ -1,6 +1,8 @@
 package com.hth4438.restaurant_management_backend.modules.order.listener;
 
+import com.hth4438.restaurant_management_backend.common.constant.business.InvoiceType;
 import com.hth4438.restaurant_management_backend.modules.order.service.OrderService;
+import com.hth4438.restaurant_management_backend.modules.payment.event.InvoicePaidEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCheckInEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCreatedEvent;
 import lombok.AccessLevel;
@@ -32,5 +34,13 @@ public class OrderEventListener {
     @Transactional
     public void handleReservationCheckIn(ReservationCheckInEvent event) {
         orderService.activateOrderOnCheckIn(event.reservation());
+    }
+
+    @EventListener
+    @Transactional
+    public void handleInvoicePaid(InvoicePaidEvent event) {
+        if (event.targetType() == InvoiceType.ORDER) {
+            orderService.completeOrderAfterPayment(event.targetId());
+        }
     }
 }
