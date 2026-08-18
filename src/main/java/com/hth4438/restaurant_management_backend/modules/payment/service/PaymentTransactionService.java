@@ -9,13 +9,17 @@ import com.hth4438.restaurant_management_backend.modules.payment.dto.request.Pay
 import com.hth4438.restaurant_management_backend.modules.payment.dto.response.PaymentTransactionResponse;
 import com.hth4438.restaurant_management_backend.modules.payment.entity.Invoice;
 import com.hth4438.restaurant_management_backend.modules.payment.entity.PaymentTransaction;
+import com.hth4438.restaurant_management_backend.modules.payment.event.InvoicePaidEvent;
 import com.hth4438.restaurant_management_backend.modules.payment.mapper.PaymentTransactionMapper;
 import com.hth4438.restaurant_management_backend.modules.payment.repository.PaymentTransactionRepository;
 import com.hth4438.restaurant_management_backend.modules.payment.repository.PaymentTransactionSpecification;
+import com.hth4438.restaurant_management_backend.modules.payment.strategy.PaymentStrategy;
+import com.hth4438.restaurant_management_backend.modules.payment.strategy.PaymentStrategyFactory;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -35,6 +39,9 @@ public class PaymentTransactionService {
     PaymentTransactionRepository transactionRepository;
     PaymentTransactionMapper transactionMapper;
     InvoiceService invoiceService;
+    PaymentStrategyFactory strategyFactory;
+
+    ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
     public PaymentTransaction getEntityById(String id) {
@@ -64,6 +71,7 @@ public class PaymentTransactionService {
     }
 
     public PaymentTransactionResponse processTransaction(PaymentTransactionCreateRequest request) {
+
         Invoice invoice = invoiceService.getEntityById(request.getInvoiceId());
 
         if (!invoice.isPayable()) {
@@ -74,9 +82,24 @@ public class PaymentTransactionService {
         transaction.setTransactionCode(generateTransactionCode());
         transaction.setInvoice(invoice);
 
-        transaction.markSuccess();
+        PaymentStrategy strategy = strategyFactory.getStrategy(request.getPaymentMethod());
+        strategy.process(transaction, invoice, request);
 
         PaymentTransaction savedTx = transactionRepository.save(transaction);
+
+        if (savedTx.isSuccess()) {
+            eventPublisher.publishEvent(new InvoicePaidEvent(
+                    invoice.getId(),
+                    invoice.getTargetType(),
+                    invoice.getTargetId(),
+                    savedTx.getAmount(),
+                    invoice.getStatus(),
+                    request.getPaymentMethod(),
+                    savedTx.getId()
+            ));
+        }
+
+        log.info("Xử lý giao dịch thanh toán thành công: {}", savedTx.getTransactionCode());
         return transactionMapper.toPaymentTransactionResponse(savedTx);
     }
 

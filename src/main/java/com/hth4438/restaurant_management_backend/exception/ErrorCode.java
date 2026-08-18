@@ -152,7 +152,7 @@ public enum ErrorCode {
     PAID_INVOICE_CANNOT_BE_CANCELLED(50104, "Cannot cancel an invoice that has already been fully paid.", HttpStatus.BAD_REQUEST),
     TRANSACTION_NOT_FOUND(50201, "Payment transaction was not found.", HttpStatus.NOT_FOUND),
     TRANSACTION_FAILED(50202, "Payment transaction execution failed.", HttpStatus.BAD_REQUEST),
-
+    UNSUPPORTED_PAYMENT_METHOD(50203, "Unsupported payment method.", HttpStatus.BAD_REQUEST),
     // Validation Payment & Invoice
     AMOUNT_INVALID(50301, "Amount must be a non-negative value.", HttpStatus.BAD_REQUEST),
     NOTE_SIZE_EXCEEDED(50302, "Note content exceeds the maximum allowed length.", HttpStatus.BAD_REQUEST);
