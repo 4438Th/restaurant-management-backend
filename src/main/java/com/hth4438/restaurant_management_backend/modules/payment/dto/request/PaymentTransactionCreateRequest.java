@@ -33,8 +33,6 @@ public class PaymentTransactionCreateRequest {
 
     String externalRefNo;
 
-    String cashierId;
-
     @Size(max = 255, message = "NOTE_SIZE_EXCEEDED")
     String note;
 }

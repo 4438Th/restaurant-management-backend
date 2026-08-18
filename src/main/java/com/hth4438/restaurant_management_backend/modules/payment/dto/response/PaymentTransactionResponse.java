@@ -24,7 +24,6 @@ public class PaymentTransactionResponse {
     PaymentMethod paymentMethod;
     TransactionStatus status;
     String externalRefNo;
-    String cashierId;
     String note;
 
     Instant createdAt;

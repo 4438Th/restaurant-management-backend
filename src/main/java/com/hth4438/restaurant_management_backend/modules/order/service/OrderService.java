@@ -1,5 +1,6 @@
 package com.hth4438.restaurant_management_backend.modules.order.service;
 
+import com.hth4438.restaurant_management_backend.common.constant.business.InvoiceType;
 import com.hth4438.restaurant_management_backend.common.constant.business.OrderItemStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.OrderStatus;
 import com.hth4438.restaurant_management_backend.common.constant.business.TableStatus;
@@ -17,9 +18,11 @@ import com.hth4438.restaurant_management_backend.modules.order.entity.OrderItem;
 import com.hth4438.restaurant_management_backend.modules.order.event.PreOrderCalculatedEvent;
 import com.hth4438.restaurant_management_backend.modules.order.mapper.OrderItemMapper;
 import com.hth4438.restaurant_management_backend.modules.order.mapper.OrderMapper;
+import com.hth4438.restaurant_management_backend.modules.order.mapper.OrderPaymentMapper;
 import com.hth4438.restaurant_management_backend.modules.order.repository.OrderItemRepository;
 import com.hth4438.restaurant_management_backend.modules.order.repository.OrderRepository;
 import com.hth4438.restaurant_management_backend.modules.order.repository.OrderSpecification;
+import com.hth4438.restaurant_management_backend.modules.payment.event.InvoiceCreateEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.TableReservationCancelRequest;
 import com.hth4438.restaurant_management_backend.modules.reservation.entity.TableReservation;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.PreOrderItemPayload;
@@ -56,6 +59,7 @@ public class OrderService {
     OrderMapper orderMapper;
     OrderItemRepository orderItemRepository;
     OrderItemMapper orderItemMapper;
+    OrderPaymentMapper orderPaymentMapper;
 
     TableService tableService;
     DishService dishService;
@@ -264,6 +268,12 @@ public class OrderService {
         }
 
         order.setStatus(OrderStatus.PENDING_PAYMENT);
+
+        InvoiceCreateEvent baseEvent = orderPaymentMapper.toInvoiceCreateEvent(order);
+        InvoiceCreateEvent invoiceEvent = baseEvent.toBuilder()
+                .note("Thanh toán đơn hàng #" + order.getId())
+                .build();
+        eventPublisher.publishEvent(invoiceEvent);
 
         return orderMapper.toOrderResponse(orderRepository.save(order));
     }

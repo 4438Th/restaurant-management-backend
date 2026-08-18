@@ -6,6 +6,7 @@ import com.hth4438.restaurant_management_backend.common.dto.response.CursorPageR
 import com.hth4438.restaurant_management_backend.common.util.PageUtils;
 import com.hth4438.restaurant_management_backend.exception.AppException;
 import com.hth4438.restaurant_management_backend.exception.ErrorCode;
+import com.hth4438.restaurant_management_backend.modules.payment.event.InvoiceCreateEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.config.ReservationProperties;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.request.*;
 import com.hth4438.restaurant_management_backend.modules.reservation.dto.response.TableReservationResponse;
@@ -13,6 +14,7 @@ import com.hth4438.restaurant_management_backend.modules.reservation.entity.Tabl
 import com.hth4438.restaurant_management_backend.modules.reservation.event.PreOrderItemPayload;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCheckInEvent;
 import com.hth4438.restaurant_management_backend.modules.reservation.event.ReservationCreatedEvent;
+import com.hth4438.restaurant_management_backend.modules.reservation.mapper.ReservationPaymentMapper;
 import com.hth4438.restaurant_management_backend.modules.reservation.mapper.TableReservationMapper;
 import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationRepository;
 import com.hth4438.restaurant_management_backend.modules.reservation.repository.TableReservationSpecification;
@@ -43,6 +45,8 @@ public class TableReservationService {
     TableReservationRepository reservationRepository;
     TableReservationMapper reservationMapper;
     TableService tableService;
+    ReservationPaymentMapper reservationPaymentMapper;
+
     ReservationProperties reservationProperties;
     ApplicationEventPublisher eventPublisher;
     EntityManager entityManager;
@@ -73,6 +77,11 @@ public class TableReservationService {
                 .toList();
 
         eventPublisher.publishEvent(new ReservationCreatedEvent(savedReservation, preOrderPayloads));
+        InvoiceCreateEvent baseEvent = reservationPaymentMapper.toInvoiceCreateEvent(savedReservation);
+        InvoiceCreateEvent invoiceEvent = baseEvent.toBuilder()
+                .note("Thanh toán tiền cọc lịch đặt bàn #" + savedReservation.getId())
+                .build();
+        eventPublisher.publishEvent(invoiceEvent);
         entityManager.flush();
         entityManager.clear();
         TableReservation updatedReservation = getEntityById(savedReservation.getId());
@@ -166,7 +175,7 @@ public class TableReservationService {
         validateCheckInConditions(reservation);
 
         reservation.setStatus(TableReservationStatus.ARRIVED);
-        tableService.updateStatus(reservation.getTable().getId(),TableStatus.OCCUPIED);
+        tableService.updateStatus(reservation.getTable().getId(), TableStatus.OCCUPIED);
         TableReservation savedReservation = reservationRepository.save(reservation);
 
         eventPublisher.publishEvent(new ReservationCheckInEvent(savedReservation));
